@@ -14,6 +14,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Data and game logic
         run: node tests/smoke.js
+      - name: Check bundled Kids audio
+        shell: bash
+        run: |
+          node -e 'global.window=global;require("./js/kids-data.js");const fs=require("fs");const words=new Set(["Hello, little explorer!"]);for(const w of KK.KIDS.worlds)for(const x of w.words){words.add(x.en);if(x.example)words.add(x.en+" — "+x.example)};for(const word of words){const slug=word.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");if(fs.statSync("audio/kids/"+slug+".mp3").size<1000)throw Error("Invalid clip "+slug)};console.log("Audio assets:",words.size)'
+          if command -v ffmpeg >/dev/null; then
+            for clip in audio/kids/*.mp3; do ffmpeg -v error -xerror -i "$clip" -f null - || exit 1; done
+          fi
       - name: Browser smoke test
         shell: bash
         run: |
