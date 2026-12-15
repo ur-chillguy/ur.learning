@@ -30,22 +30,22 @@
   const drag=(piece,target)=>{const a=center(piece),z=center(target);pointer(piece,'pointerdown',...a);pointer($('#main'),'pointermove',...z);pointer($('#main'),'pointerup',...z)};
   for(let round=0;round<6;round++){
    assert($('.sticker-level').textContent.includes('Stage '+(round+1)+' / 6'),'stage indicator');
-   assert(all('.drop-target').length===2,'sticker targets');
-   assert(all('.sticker-slot.hinted').length===(round<2?2:0),'incorrect silhouette count');
+   assert(all('.drop-target').length===3,'sticker targets');
+   assert(all('.sticker-slot.hinted').length===(round<2?3:0),'incorrect silhouette count');
    assert(all('.sticker-slot.blank .slot-art svg').length===0,'blank box has visual hint');
    assert(all('.slot-label').every(e=>e.textContent.trim()),'missing English clue');
    const first=$('.sticker-piece[data-i="0"]'),wrong=$('.drop-target[data-i="1"]');
    drag(first,wrong);assert(all('.sticker-slot.filled').length===0,'wrong drag accepted');
    drag($('.sticker-piece[data-i="0"]'),$('.drop-target[data-i="0"]'));assert(all('.sticker-slot.filled').length===1,'drag did not snap');
    // Tap fallback: a fresh pointer down clears click suppression after drag.
-   for(let i=1;i<2;i++){const piece=$('.sticker-piece[data-i="'+i+'"]');pointer(piece,'pointerdown',...center(piece));pointer(piece,'pointerup',...center(piece));piece.click();click('.drop-target[data-i="'+i+'"]')}
-   assert(all('.sticker-slot.filled').length===2,'tap fallback failed');click('[data-act="sticker-next"]');
+   for(let i=1;i<3;i++){const piece=$('.sticker-piece[data-i="'+i+'"]');pointer(piece,'pointerdown',...center(piece));pointer(piece,'pointerup',...center(piece));piece.click();click('.drop-target[data-i="'+i+'"]')}
+   assert(all('.sticker-slot.filled').length===3,'tap fallback failed');click('[data-act="sticker-next"]');
   }
   assert($('#stars').textContent==='3','sticker star');
   const rotationKey='ur.learning-kids-rotation-v1';
-  const firstSet=JSON.parse(localStorage.getItem(rotationKey))['home|sticker-assisted'].slice(-4);
+  const firstSet=JSON.parse(localStorage.getItem(rotationKey))['home|sticker-assisted'].slice(-6);
   click('[data-act="back-world"]');click('[data-act="start"][data-id="sticker"]');
-  const secondSet=JSON.parse(localStorage.getItem(rotationKey))['home|sticker'].slice(-6);
+  const secondSet=JSON.parse(localStorage.getItem(rotationKey))['home|sticker-assisted'].slice(-6);
   assert(secondSet.every(w=>!firstSet.includes(w)),'sticker replay repeated assisted words');
   await load('./kids.html');assert($('#stars').textContent==='3','Kids progress lost on reload');
   out.textContent='Checking tracing';click('[data-act="world"][data-id="colors"]');assert(all('.mode').length===8,'trace mode unavailable');
