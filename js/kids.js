@@ -19,6 +19,7 @@ const stars=()=>worlds.reduce((n,w)=>n+modes.filter(m=>done(w.id,m.id)).length,0
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(_){}starEl.textContent=stars()};
 let world=null,game=null,view='map',epoch=0,rec=null,voiceOp=0,adultVoice=false,notice='',speechTimer=null,ttsOp=0;
 const tts='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+let player=null,utterance=null,audioWatch=null;
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 const btn=(act,text,cls='primary',attrs='')=>'<button type="button" class="'+cls+'" data-act="'+act+'" '+attrs+'>'+text+'</button>';
 const picture=w=>'<div class="picture" role="img" aria-label="'+esc(w.id)+'">'+icons[w.icon]+'</div>';
@@ -29,7 +30,7 @@ const status=text=>{const el=document.getElementById('status');if(el)el.textCont
 const setTint=w=>root.style.setProperty('--tint',w?w.bg:'#f9e4a4');
 const focusTitle=()=>{const t=document.getElementById('screen-title');if(t)t.focus({preventScroll:true});window.scrollTo({top:0,behavior:'auto'})};
 const stopVoice=()=>{voiceOp++;clearTimeout(speechTimer);if(rec){const old=rec;rec=null;try{old.abort()}catch(_){}}};
-const stopAudio=()=>{ttsOp++;if(tts)try{speechSynthesis.cancel()}catch(_){}};
+const stopAudio=()=>{ttsOp++;clearTimeout(audioWatch);if(player){player.pause();player=null}if(tts)try{speechSynthesis.cancel()}catch(_){}utterance=null};
 function resetActivity(){epoch++;stopVoice();stopAudio();notice=''}
 function goMap(){resetActivity();game=null;world=null;view='map';renderMap();focusTitle()}
 function goWorld(w){if(!w)return;resetActivity();game=null;world=w;view='world';renderWorld();focusTitle()}
@@ -49,7 +50,7 @@ function renderParent(){
  resetActivity();game=null;view='parent';setTint(null);
  root.innerHTML='<div class="crumb">'+btn('map','← Kembali','back')+'</div><section class="playpanel parent-panel">'+title('h1','Temani petualangan mereka')+
  '<p>Playbook ini dibuat untuk anak usia dini sampai 7 tahun. Untuk anak yang belum bisa membaca, dampingi saat memilih gambar dan mendengar kata. Balita, terutama di bawah 2 tahun, sebaiknya belajar lewat interaksi langsung bersama orang dewasa.</p><div class="tally"><div><b>'+stars()+' / '+worlds.length*modes.length+'</b>Bintang kegiatan</div><div><b>'+worlds.filter(w=>modes.some(m=>done(w.id,m.id))).length+' / '+worlds.length+'</b>Dunia dimainkan</div></div>'+
- '<h2>Privasi & suara</h2><ul><li>Tidak ada akun, iklan, atau pelacak di Kids. Progres kegiatan disimpan di browser ini saja.</li><li>Suara contoh memakai pembaca suara bawaan browser. Tidak ada rekaman suara anak yang disimpan aplikasi.</li><li>Uji bicara otomatis bersifat opsional dan hanya berjalan jika browser mendukung pengenalan suara lokal di perangkat. Orang dewasa harus mengaktifkannya terlebih dahulu. Bila tidak tersedia, dampingi anak dan konfirmasi latihan secara manual.</li><li>Hasil uji bicara adalah kecocokan kata yang dikenali, bukan penilaian aksen atau diagnosis kemampuan berbahasa.</li></ul><p>Gunakan sesi pendek, ulangi kata dengan benda asli, dan berhenti saat anak ingin beristirahat.</p>'+
+ '<h2>Privasi & suara</h2><ul><li>Tidak ada akun, iklan, atau pelacak di Kids. Progres kegiatan disimpan di browser ini saja.</li><li>Suara contoh memakai file MP3 bawaan aplikasi; pembaca suara browser menjadi cadangan. Tidak ada rekaman suara anak yang disimpan aplikasi.</li><li>Uji bicara otomatis bersifat opsional dan hanya berjalan jika browser mendukung pengenalan suara lokal di perangkat. Orang dewasa harus mengaktifkannya terlebih dahulu. Bila tidak tersedia, dampingi anak dan konfirmasi latihan secara manual.</li><li>Hasil uji bicara adalah kecocokan kata yang dikenali, bukan penilaian aksen atau diagnosis kemampuan berbahasa.</li></ul><p>Gunakan sesi pendek, ulangi kata dengan benda asli, dan berhenti saat anak ingin beristirahat.</p>'+
  btn('reset','Hapus progres Kids','secondary')+'<p id="status" class="subtitle" role="status"></p></section>';
 }
 function start(mode){
@@ -69,16 +70,34 @@ function prepare(){
 const current=()=>game.words[game.i];
 const actualMode=()=>game.mode==='challenge'?(game.i%2===0?'listen':'match'):game.mode;
 function say(text,lang='en-US',onFail=()=>{}){
- if(!tts){onFail();return false}
+ stopAudio();const id=ttsOp;
+ let fallen=false;
+ const fallback=()=>{
+  if(id!==ttsOp||fallen)return;fallen=true;clearTimeout(audioWatch);
+  if(player){player.pause();player=null}
+  if(!tts){onFail();return}
+  try{
+   const u=new window.SpeechSynthesisUtterance(text);utterance=u;u.lang=lang;u.rate=.8;u.volume=1;
+   const synth=window.speechSynthesis,voices=synth.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
+   const v=voices.find(v=>v.localService&&v.lang===lang)||voices.find(v=>v.localService)||voices[0];if(v)u.voice=v;
+   u.onstart=()=>{if(id===ttsOp)clearTimeout(audioWatch)};
+   u.onend=()=>{if(id===ttsOp){clearTimeout(audioWatch);utterance=null}};
+   u.onerror=()=>{if(id===ttsOp){clearTimeout(audioWatch);onFail()}};
+   audioWatch=setTimeout(()=>{if(id===ttsOp){synth.cancel();onFail()}},4000);
+   synth.resume();synth.speak(u);
+  }catch(_){onFail()}
+ };
+ if(typeof window.Audio!=='function'){fallback();return false}
  try{
-  stopAudio();const id=ttsOp;
-  const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=.77;u.pitch=1.04;
-  const voices=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)));
-  // Prefer a voice installed on the device; only public lesson text is spoken.
-  const v=voices.find(v=>v.localService&&v.lang===lang)||voices.find(v=>v.localService)||voices[0];if(v)u.voice=v;
-  u.onerror=e=>{if(id===ttsOp&&!['canceled','interrupted'].includes(e.error))onFail()};
-  speechSynthesis.speak(u);return true;
- }catch(_){onFail();return false}
+  const slug=text.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const a=new window.Audio('audio/kids/'+slug+'.mp3?v=1.9.1');player=a;a.preload='auto';a.volume=1;a.muted=false;
+  a.onplaying=()=>{if(id===ttsOp)clearTimeout(audioWatch)};
+  a.onended=()=>{if(id===ttsOp){clearTimeout(audioWatch);player=null}};
+  a.onerror=fallback;
+  audioWatch=setTimeout(fallback,5000);
+  const pending=a.play();if(pending&&pending.catch)pending.catch(fallback);
+  return true;
+ }catch(_){fallback();return false}
 }
 function audioTarget(){
  if(!game)return;const g=game,w=current(),mode=actualMode();if(mode==='speak')stopVoice();
