@@ -2,6 +2,13 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v1.11 · 2026-12-15 · Variasi kosakata dan Sticker Safari bertahap
+- Sticker Safari tetap 6 target unik per sesi. Papan pertama hanya memiliki dua siluet dan satu kotak kosong; papan kedua seluruhnya berupa kotak kosong dengan petunjuk kata Inggris dan tombol audio.
+- Bank materi Kids diperluas dari 51 menjadi 102 entri: 12 per dunia, kecuali Rainbow World dengan 18. Number Island mencapai 1–12 dan Alphabet Garden A–L. Ilustrasi vektor dan MP3 pengucapan ditambahkan.
+- Rotasi kosakata per aktivitas disimpan di browser; kata yang paling lama tidak muncul diprioritaskan, tanpa pengulangan target pada dua sesi berturut-turut untuk mode dengan bank memadai. Opsi pengecoh menggunakan kata di luar target sesi, dibagi merata untuk mengurangi pengulangan.
+- Sesi playbook dan kuis tetap pendek (6 kata); Memory Match 3 pasangan, Magic Tracing 4 target. Bintang, progres sebelumnya, dan ur.learning English tetap utuh.
+- Tambah tes rotasi, kuota dua siluet, dan kelengkapan audio.
+ 
 ## v1.10 · 2026-12-15 · Hands-on Playbook Kids
 - Sticker Safari di seluruh 8 dunia: dua papan acak berisi tiga siluet dan petunjuk bahasa Inggris; seret stiker gambar ke tempat yang sesuai, atau ketuk stiker dan target. Gambar menempel dan kata diucapkan setelah cocok.
 - Magic Tracing di Rainbow World, Number Island dan Alphabet Garden: ikuti garis bentuk, angka 1–6 dan huruf A–F, dengan titik pemandu, progres goresan, ulang, serta bantuan alternatif.
