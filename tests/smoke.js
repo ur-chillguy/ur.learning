@@ -46,7 +46,7 @@ function dom(){
  return {document,nodes,node};
 }
 const senior=dom(),sw={claude:{hot:{ready(){},snapshot(){}}}},events=()=>{};
-const APP_HOOK="\n quickQuiz=(el,items,o)=>{probe.items=items;probe.done=o.onDone};\n renderCI=()=>{};renderSide=()=>{};renderLearnHead=()=>{};\n const probe=window.probe={S,lvOpen,lesOpen,finOpen,runMini,buildCI,markStudied,save};\n}\n",KIDS_HOOK="\nwindow.probe={modes,view:()=>view,game:()=>game,stars,actualMode};\n}\n";
+const APP_HOOK="\n quickQuiz=(el,items,o)=>{probe.items=items;probe.done=o.onDone};\n renderCI=()=>{};renderSide=()=>{};renderLearnHead=()=>{};\n const probe=window.probe={S,lvOpen,lesOpen,finOpen,runMini,buildCI,markStudied,save};\n}\n",KIDS_HOOK="\nwindow.probe={modes,modesFor,view:()=>view,game:()=>game,stars,actualMode};\n}\n";
 
 const app=read('js/app.js').replace(/\n}\s*$/,APP_HOOK);
 new Function('window','document','KK','localStorage','addEventListener',app)(sw,senior.document,KK,localStorage,events);
@@ -82,9 +82,18 @@ const click=(act,extra={})=>root.onclick({target:{closest:()=>({dataset:{act,...
 let games=0;
 for(const w of D.worlds){
  click('world',{id:w.id});assert(x.view()==='world','world navigation failed');
- for(const m of x.modes){
+ for(const m of x.modesFor(w)){
   click('start',{id:m.id});assert(x.view()==='game','game start failed '+m.id);const g=x.game();
-  if(m.id==='memory'){
+  if(m.id==='sticker'){
+   click('finish');assert(x.view()==='game','sticker completed early');
+   for(let round=0;round<2;round++){
+    click('sticker-pick',{i:'0'});click('sticker-drop',{i:'1'});assert(g.placed.length===0,'wrong sticker accepted');
+    for(let i=0;i<3;i++){if(g.selected!==i)click('sticker-pick',{i:String(i)});click('sticker-drop',{i:String(i)});assert(g.placed.length===i+1,'sticker did not snap')}
+    click('sticker-next');
+   }
+  }else if(m.id==='trace'){
+   for(let j=0;j<g.words.length;j++){assert(!g.ready,'trace starts complete');for(let k=0;k<40&&!g.ready;k++)click('trace-step');assert(g.ready,'trace did not complete');click('next')}
+  }else if(m.id==='memory'){
    click('finish');assert(x.view()==='game','memory completed early');
    const bad=g.mem.findIndex((v,i)=>i!==0&&v.pair!==g.mem[0].pair);
    click('flip',{i:'0'});click('flip',{i:String(bad)});assert(!g.lock&&g.matched.length===0,'memory mismatch failed');
@@ -108,8 +117,8 @@ for(const w of D.worlds){
  }
  click('map');assert(x.view()==='map','map return failed');
 }
-assert(games===48,'game count');assert(JSON.parse(store['ur.learning-kids-v1'])&&x.stars()===48,'progress not saved');
-click('world',{id:D.worlds[0].id});click('start',{id:'learn'});for(let j=0;j<x.game().words.length;j++)click('next');assert(x.stars()===48,'replay awarded duplicate star');
+assert(games===59,'game count');assert(JSON.parse(store['ur.learning-kids-v1'])&&x.stars()===59,'progress not saved');
+click('world',{id:D.worlds[0].id});click('start',{id:'learn'});for(let j=0;j<x.game().words.length;j++)click('next');assert(x.stars()===59,'replay awarded duplicate star');
 assert(store['kotakata-v1']===oldProgress,'Kids touched English progress');
 log({test:'kids',worlds:D.worlds.length,vocabulary:D.worlds.reduce((n,w)=>n+w.words.length,0),activities:games,stars:x.stars(),audioFallback:true,speakingManual:true,memory:true});
 kd.document.getElementById('parents').onclick();click('reset');assert(x.stars()===0&&store['kotakata-v1']===oldProgress,'reset changed wrong progress');
