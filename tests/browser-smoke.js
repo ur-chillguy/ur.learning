@@ -18,7 +18,7 @@
   try{
    const words=new Set(['Hello, little explorer!']);
    for(const w of frame.contentWindow.KK.KIDS.worlds)for(const x of w.words){words.add(x.en);if(x.example)words.add(x.en+' — '+x.example)}
-   assert(words.size===58,'audio clip count');
+   assert(words.size===115,'audio clip count');
    await Promise.all([...words].map(async word=>{
     const slug=word.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
     const response=await fetch('./audio/kids/'+slug+'.mp3');
@@ -42,6 +42,9 @@
   const drag=(piece,target)=>{const a=center(piece),z=center(target);pointer(piece,'pointerdown',...a);pointer($('#main'),'pointermove',...z);pointer($('#main'),'pointerup',...z)};
   for(let round=0;round<2;round++){
    assert(all('.drop-target').length===3,'sticker targets');
+   assert(all('.sticker-slot.hinted').length===(round===0?2:0),'incorrect silhouette count');
+   assert(all('.sticker-slot.blank .slot-art svg').length===0,'blank box has visual hint');
+   assert(all('.slot-label').every(e=>e.textContent.trim()),'missing English clue');
    const first=$('.sticker-piece[data-i="0"]'),wrong=$('.drop-target[data-i="1"]');
    drag(first,wrong);assert(all('.sticker-slot.filled').length===0,'wrong drag accepted');
    drag($('.sticker-piece[data-i="0"]'),$('.drop-target[data-i="0"]'));assert(all('.sticker-slot.filled').length===1,'drag did not snap');
@@ -50,6 +53,11 @@
    assert(all('.sticker-slot.filled').length===3,'tap fallback failed');click('[data-act="sticker-next"]');
   }
   assert($('#stars').textContent==='3','sticker star');
+  const rotationKey='ur.learning-kids-rotation-v1';
+  const firstSet=JSON.parse(localStorage.getItem(rotationKey))['home|sticker'].slice(-6);
+  click('[data-act="back-world"]');click('[data-act="start"][data-id="sticker"]');
+  const secondSet=JSON.parse(localStorage.getItem(rotationKey))['home|sticker'].slice(-6);
+  assert(secondSet.every(w=>!firstSet.includes(w)),'sticker replay repeated words');
   await load('./kids.html');assert($('#stars').textContent==='3','Kids progress lost on reload');
   out.textContent='Checking tracing';click('[data-act="world"][data-id="colors"]');assert(all('.mode').length===8,'trace mode unavailable');
   click('[data-act="start"][data-id="trace"]');fit();
