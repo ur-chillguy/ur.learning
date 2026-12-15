@@ -23,7 +23,7 @@ jobs:
           python3 - <<'PY'
           import json, re, subprocess
           from pathlib import Path
-          letters=dict(zip("ABCDEF",["ay","bee","see","dee","ee","eff"]))
+          letters=dict(zip("ABCDEFGHIJKL",["ay","bee","see","dee","ee","eff","gee","aitch","eye","jay","kay","ell"]))
           for word in json.load(open('/tmp/kids-words.json')):
               name=re.sub(r'[^a-z0-9]+','-',word.lower()).strip('-')
               spoken=word
@@ -32,6 +32,7 @@ jobs:
                   letter, example=word.split(' — ',1)
                   spoken=letters[letter]+'. '+example
               path=Path('audio/kids')/(name+'.mp3')
+              if path.exists() and path.stat().st_size>1000: continue
               subprocess.run(['flite','-voice','slt','-t',spoken,'-o','/tmp/kids.wav'],check=True)
               subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i','/tmp/kids.wav','-af','apad=pad_dur=0.15,loudnorm=I=-19:TP=-2:LRA=7','-ar','24000','-ac','1','-b:a','48k',str(path)],check=True)
               assert path.stat().st_size>1000,path
