@@ -5,6 +5,8 @@ const root=document.getElementById('main'),starEl=document.getElementById('stars
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mix=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
 const modes=[
+ {id:'sticker',title:'Sticker Safari',icon:'✦',desc:'Seret stiker ke siluet yang cocok'},
+ {id:'trace',title:'Magic Tracing',icon:'✎',desc:'Ikuti garis dengan jari atau mouse',only:['colors','numbers','letters']},
  {id:'learn',title:'Buka playbook',icon:'▤',desc:'Kenalan dengan gambar dan bunyinya'},
  {id:'listen',title:'Dengar & cari',icon:'♫',desc:'Dengar kata, pilih gambarnya'},
  {id:'match',title:'Pasangkan kata',icon:'↔',desc:'Pilih kata untuk gambar'},
@@ -12,10 +14,12 @@ const modes=[
  {id:'speak',title:'Ayo bicara',icon:'◉',desc:'Ucapkan kata bersama Buddy'},
  {id:'challenge',title:'Petualangan mini',icon:'★',desc:'Gabungkan tebak gambar dan suara'}
 ];
+const modesFor=w=>modes.filter(m=>!m.only||m.only.includes(w.id));
+const maxStars=worlds.reduce((n,w)=>n+modesFor(w).length,0);
 const KEY='ur.learning-kids-v1';
 let saved={};try{const p=JSON.parse(localStorage.getItem(KEY)||'{}');if(p&&typeof p==='object'&&!Array.isArray(p))saved=p}catch(_){}
 const done=(w,m)=>saved[w+'|'+m]===true;
-const stars=()=>worlds.reduce((n,w)=>n+modes.filter(m=>done(w.id,m.id)).length,0);
+const stars=()=>worlds.reduce((n,w)=>n+modesFor(w).filter(m=>done(w.id,m.id)).length,0);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(_){}starEl.textContent=stars()};
 let world=null,game=null,view='map',epoch=0,rec=null,voiceOp=0,adultVoice=false,notice='',speechTimer=null,ttsOp=0;
 const tts='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
@@ -31,34 +35,36 @@ const setTint=w=>root.style.setProperty('--tint',w?w.bg:'#f9e4a4');
 const focusTitle=()=>{const t=document.getElementById('screen-title');if(t)t.focus({preventScroll:true});window.scrollTo({top:0,behavior:'auto'})};
 const stopVoice=()=>{voiceOp++;clearTimeout(speechTimer);if(rec){const old=rec;rec=null;try{old.abort()}catch(_){}}};
 const stopAudio=()=>{ttsOp++;clearTimeout(audioWatch);if(player){player.pause();player=null}if(tts)try{speechSynthesis.cancel()}catch(_){}utterance=null};
-function resetActivity(){epoch++;stopVoice();stopAudio();notice=''}
+function resetActivity(){epoch++;cancelGesture();stopVoice();stopAudio();notice=''}
 function goMap(){resetActivity();game=null;world=null;view='map';renderMap();focusTitle()}
 function goWorld(w){if(!w)return;resetActivity();game=null;world=w;view='world';renderWorld();focusTitle()}
 function renderMap(){
  setTint(null);starEl.textContent=stars();
  root.innerHTML='<section class="hero"><div class="herocopy"><span class="eyebrow">Playbook 01 · English</span><h1 tabindex="-1" id="screen-title">Halo, little explorer!</h1><p>Buka dunia kecilmu. Dengar, lihat, sentuh, dan ucapkan kata baru bersama Buddy.</p><div class="controls" style="justify-content:flex-start">'+btn('welcome','♫ Dengar sapaan','audio')+'</div><p id="status" class="subtitle" role="status"></p></div><div class="heroart">'+hero+'</div></section>'+
  '<div class="sect-title"><div><span class="eyebrow">Pilih petualangan</span><h2>8 dunia untuk dijelajahi</h2></div><p>Setiap kegiatan membuka satu bintang.</p></div><div class="worlds">'+worlds.map(w=>{
-  const n=modes.filter(m=>done(w.id,m.id)).length;
-  return '<button type="button" class="world" data-act="world" data-id="'+w.id+'" style="--bg:'+w.bg+';--edge:'+w.edge+'"><div class="world-art">'+icons[w.cover]+'</div><div class="world-copy"><strong>'+esc(w.title)+'</strong><small>'+esc(w.desc)+' · '+w.words.length+' kata</small><div class="tinyprogress"><span class="track" aria-hidden="true"><i style="width:'+n/modes.length*100+'%"></i></span><span>★ '+n+'/'+modes.length+'</span></div></div></button>';
+  const n=modesFor(w).filter(m=>done(w.id,m.id)).length,total=modesFor(w).length;
+  return '<button type="button" class="world" data-act="world" data-id="'+w.id+'" style="--bg:'+w.bg+';--edge:'+w.edge+'"><div class="world-art">'+icons[w.cover]+'</div><div class="world-copy"><strong>'+esc(w.title)+'</strong><small>'+esc(w.desc)+' · '+w.words.length+' kata</small><div class="tinyprogress"><span class="track" aria-hidden="true"><i style="width:'+n/total*100+'%"></i></span><span>★ '+n+'/'+total+'</span></div></div></button>';
  }).join('')+'</div>';
 }
 function renderWorld(){
  setTint(world);const w=world;
- root.innerHTML='<div class="crumb">'+btn('map','← Semua dunia','back')+'</div><section class="chapter"><div><span class="eyebrow">English / '+esc(w.desc)+'</span>'+title('h1',esc(w.title))+'<p>'+w.words.length+' kata baru · Main dengan caramu sendiri.</p></div>'+icons[w.cover]+'</section><div class="sect-title"><h2>Mau bermain apa?</h2><p>Mulai dengan buka playbook atau pilih permainan.</p></div><div class="modes">'+modes.map(m=>'<button type="button" class="mode" data-act="start" data-id="'+m.id+'"><span class="mode-icon" aria-hidden="true">'+m.icon+'</span><span><strong>'+m.title+'</strong><small>'+m.desc+'</small>'+(done(w.id,m.id)?'<span class="earned">★ Sudah dimainkan</span>':'')+'</span></button>').join('')+'</div>';
+ root.innerHTML='<div class="crumb">'+btn('map','← Semua dunia','back')+'</div><section class="chapter"><div><span class="eyebrow">English / '+esc(w.desc)+'</span>'+title('h1',esc(w.title))+'<p>'+w.words.length+' kata baru · Main dengan caramu sendiri.</p></div>'+icons[w.cover]+'</section><div class="sect-title"><h2>Mau bermain apa?</h2><p>Mulai dengan buka playbook atau pilih permainan.</p></div><div class="modes">'+modesFor(w).map(m=>'<button type="button" class="mode" data-act="start" data-id="'+m.id+'"><span class="mode-icon" aria-hidden="true">'+m.icon+'</span><span><strong>'+m.title+'</strong><small>'+m.desc+'</small>'+(done(w.id,m.id)?'<span class="earned">★ Sudah dimainkan</span>':'')+'</span></button>').join('')+'</div>';
 }
 function renderParent(){
  resetActivity();game=null;view='parent';setTint(null);
  root.innerHTML='<div class="crumb">'+btn('map','← Kembali','back')+'</div><section class="playpanel parent-panel">'+title('h1','Temani petualangan mereka')+
- '<p>Playbook ini dibuat untuk anak usia dini sampai 7 tahun. Untuk anak yang belum bisa membaca, dampingi saat memilih gambar dan mendengar kata. Balita, terutama di bawah 2 tahun, sebaiknya belajar lewat interaksi langsung bersama orang dewasa.</p><div class="tally"><div><b>'+stars()+' / '+worlds.length*modes.length+'</b>Bintang kegiatan</div><div><b>'+worlds.filter(w=>modes.some(m=>done(w.id,m.id))).length+' / '+worlds.length+'</b>Dunia dimainkan</div></div>'+
+ '<p>Playbook ini dibuat untuk anak usia dini sampai 7 tahun. Untuk anak yang belum bisa membaca, dampingi saat memilih gambar dan mendengar kata. Balita, terutama di bawah 2 tahun, sebaiknya belajar lewat interaksi langsung bersama orang dewasa.</p><div class="tally"><div><b>'+stars()+' / '+maxStars+'</b>Bintang kegiatan</div><div><b>'+worlds.filter(w=>modes.some(m=>done(w.id,m.id))).length+' / '+worlds.length+'</b>Dunia dimainkan</div></div>'+
  '<h2>Privasi & suara</h2><ul><li>Tidak ada akun, iklan, atau pelacak di Kids. Progres kegiatan disimpan di browser ini saja.</li><li>Suara contoh memakai file MP3 bawaan aplikasi; pembaca suara browser menjadi cadangan. Tidak ada rekaman suara anak yang disimpan aplikasi.</li><li>Uji bicara otomatis bersifat opsional dan hanya berjalan jika browser mendukung pengenalan suara lokal di perangkat. Orang dewasa harus mengaktifkannya terlebih dahulu. Bila tidak tersedia, dampingi anak dan konfirmasi latihan secara manual.</li><li>Hasil uji bicara adalah kecocokan kata yang dikenali, bukan penilaian aksen atau diagnosis kemampuan berbahasa.</li></ul><p>Gunakan sesi pendek, ulangi kata dengan benda asli, dan berhenti saat anak ingin beristirahat.</p>'+
  btn('reset','Hapus progres Kids','secondary')+'<p id="status" class="subtitle" role="status"></p></section>';
 }
 function start(mode){
- if(!world||!modes.some(m=>m.id===mode))return;
+ if(!world||!modesFor(world).some(m=>m.id===mode))return;
  resetActivity();view='game';
- const words=mode==='learn'?world.words.slice():mix(world.words).slice(0,6);
+ const words=mode==='learn'?world.words.slice():mode==='trace'?mix(world.words.filter(w=>TRACE[w.icon])).slice(0,4):mix(world.words).slice(0,6);
  game={mode,words,i:0,ready:false,choices:[],bad:[],heard:false,audioFallback:false,turns:0,open:[],matched:[],lock:false,mem:[],voiceResult:'',fresh:false};
  if(mode==='memory'){const pairs=mix(world.words).slice(0,3);game.mem=mix(pairs.flatMap((w,pair)=>[{w,pair,type:'image'},{w,pair,type:'word'}]));}
+ else if(mode==='sticker')prepareSticker();
+ else if(mode==='trace')prepareTrace();
  else prepare();
  renderGame();focusTitle();
 }
@@ -112,9 +118,11 @@ function renderGame(){
  const g=game;if(!g)return;setTint(world);
  const m=modes.find(x=>x.id===g.mode),memory=g.mode==='memory',w=memory?null:current();
  const count=memory?g.matched.length/2:g.i,total=memory?3:g.words.length;
- const progress=memory?count:g.i;
+ const sticker=g.mode==='sticker',trace=g.mode==='trace';
+ const limit=sticker?g.words.length:total;
+ const progress=sticker?g.i+g.placed.length:memory?count:g.i+(trace&&g.ready?1:0);
  let body='';
- if(memory){
+ if(sticker){body=stickerBody(g)}else if(trace){body=traceBody(g)}else if(memory){
   body=title('h2','Temukan pasangannya!')+subtitle('Buka dua kartu. Pasangkan gambar dan kata yang sama. Kartu kata bisa berbunyi saat dibuka.')+
   '<div class="memory">'+g.mem.map((c,i)=>{
    const open=g.open.includes(i)||g.matched.includes(i),matched=g.matched.includes(i);
@@ -137,7 +145,8 @@ function renderGame(){
    '<details class="notice" '+(!g.ready?'open':'')+'><summary>Untuk pendamping: tes suara & pilihan manual</summary><p>Uji otomatis hanya memakai pengenalan suara di perangkat jika tersedia. Tidak ada rekaman yang disimpan. Hasil menunjukkan apakah kata dikenali, bukan kualitas aksen.</p>'+
    (!g.ready?'<div class="controls" style="justify-content:flex-start">'+btn('adult',adultVoice?'Pendamping: cek/pasang paket lokal':'Saya pendamping, izinkan uji lokal','secondary')+btn('adult-check','Saya pendamping, anak sudah berlatih','secondary')+'</div>':'<p>Latihan dicatat sebagai '+(g.voiceResult==='local'?'kata dikenali secara lokal.':'latihan bersama pendamping.')+'</p>')+'</details>';
  }
- root.innerHTML='<section class="game"><div class="gamebar">'+btn('back-world','← Dunia','back')+'<div class="track" role="progressbar" aria-label="Progres kegiatan" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+progress+'"><i style="width:'+progress/total*100+'%"></i></div><b>'+(memory?count:Math.min(g.i+1,total))+' / '+total+'</b></div><div class="playpanel"><span class="eyebrow">'+esc(world.title)+' · '+m.title+'</span>'+body+'</div></section>';
+ root.innerHTML='<section class="game"><div class="gamebar">'+btn('back-world','← Dunia','back')+'<div class="track" role="progressbar" aria-label="Progres kegiatan" aria-valuemin="0" aria-valuemax="'+limit+'" aria-valuenow="'+progress+'"><i style="width:'+progress/limit*100+'%"></i></div><b>'+(sticker?progress:memory?count:Math.min(g.i+1,total))+' / '+limit+'</b></div><div class="playpanel"><span class="eyebrow">'+esc(world.title)+' · '+m.title+'</span>'+body+'</div></section>';
+ if(trace)traceVisual();
 }
 function choose(i){
  const g=game;if(!g||g.ready||i<0||i>=g.choices.length||g.bad.includes(i))return;
@@ -153,7 +162,7 @@ function choose(i){
 function next(){
  const g=game;if(!g)return;if(g.mode!=='learn'&&!g.ready)return;
  if(g.i+1>=g.words.length){finish();return}
- g.i++;prepare();renderGame();focusTitle();
+ g.i++;if(g.mode==='trace')prepareTrace();else prepare();renderGame();focusTitle();
 }
 function flip(i){
  const g=game;if(!g||g.mode!=='memory'||g.lock||g.matched.includes(i)||g.open.includes(i)||!g.mem[i])return;
@@ -164,9 +173,12 @@ function flip(i){
  setTimeout(()=>{if(e!==epoch||game!==g)return;g.open=[];g.lock=false;g.turns++;notice='Coba pasangan lainnya.';renderGame();const next=root.querySelector('.mem:not(:disabled)');if(next)next.focus()},1200);
 }
 function finish(){
- const g=game;if(!g||g.mode==='memory'&&g.matched.length!==6||g.mode!=='memory'&&(g.i!==g.words.length-1||g.mode!=='learn'&&!g.ready))return;
+ const g=game;if(!g)return;
+ if(g.mode==='sticker'){if(g.i+g.placed.length!==g.words.length||!g.ready)return}
+ else if(g.mode==='memory'){if(g.matched.length!==6)return}
+ else if(g.i!==g.words.length-1||g.mode!=='learn'&&!g.ready)return;
  stopVoice();stopAudio();view='finish';const k=world.id+'|'+g.mode;g.fresh=!done(world.id,g.mode);saved[k]=true;save();
- root.innerHTML='<section class="game"><div class="crumb">'+btn('back-world','← Dunia','back')+'</div><div class="playpanel"><span class="eyebrow">Petualangan selesai</span><div class="finish-art" aria-hidden="true"><span>★</span> ★ <span>★</span></div>'+title('h2','Well done, explorer!')+subtitle(g.fresh?'Kamu mendapat satu bintang baru.':'Kamu sudah punya bintang ini. Mengulang latihan membuatmu makin jago.')+'<p class="translation">Koleksi bintang: '+stars()+' / '+worlds.length*modes.length+'</p><div class="controls">'+btn('again','Main lagi','secondary')+btn('back-world','Pilih permainan →')+'</div>'+btn('map','Jelajahi dunia lain','skip')+'</div></section>';
+ root.innerHTML='<section class="game"><div class="crumb">'+btn('back-world','← Dunia','back')+'</div><div class="playpanel"><span class="eyebrow">Petualangan selesai</span><div class="finish-art" aria-hidden="true"><span>★</span> ★ <span>★</span></div>'+title('h2','Well done, explorer!')+subtitle(g.fresh?'Kamu mendapat satu bintang baru.':'Kamu sudah punya bintang ini. Mengulang latihan membuatmu makin jago.')+'<p class="translation">Koleksi bintang: '+stars()+' / '+maxStars+'</p><div class="controls">'+btn('again','Main lagi','secondary')+btn('back-world','Pilih permainan →')+'</div>'+btn('map','Jelajahi dunia lain','skip')+'</div></section>';
  focusTitle();
 }
 const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
@@ -230,6 +242,7 @@ function adultCheck(){
 root.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;
  const a=b.dataset.act,i=Number(b.dataset.i);
+ if(suppressClick&&a==='sticker-pick'&&e.detail!==0){suppressClick=false;return}
  if(a==='map')goMap();
  else if(a==='world')goWorld(worlds.find(w=>w.id===b.dataset.id));
  else if(a==='back-world')goWorld(world);
@@ -239,6 +252,12 @@ root.addEventListener('click',e=>{
  else if(a==='hear')audioTarget();
  else if(a==='preview'&&game&&game.choices[i])say(game.choices[i].en,'en-US',()=>status('Audio belum tersedia.'));
  else if(a==='choose')choose(i);
+ else if(a==='sticker-pick')pickSticker(i);
+ else if(a==='sticker-drop')dropSticker(i);
+ else if(a==='sticker-hear'&&game&&game.slots[i])say(game.slots[i].en);
+ else if(a==='sticker-next')nextSticker();
+ else if(a==='trace-reset')resetTrace();
+ else if(a==='trace-step')stepTrace();
  else if(a==='next')next();
  else if(a==='flip')flip(i);
  else if(a==='finish')finish();
@@ -250,5 +269,141 @@ root.addEventListener('click',e=>{
 parentBtn.addEventListener('click',()=>{renderParent();focusTitle()});
 window.addEventListener('pagehide',()=>{stopVoice();stopAudio()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopVoice();stopAudio()}});
+
+// Original hands-on playbook games. No artwork or text imported from workbooks.
+const TRACE={
+ circle:'M80 23 A47 47 0 1 1 79.9 23',
+ square:'M36 24 H124 V112 H36 Z',
+ triangle:'M80 20 L132 110 H28 Z',
+ star:'M80 14 L96 49 L135 54 L106 80 L114 119 L80 99 L46 119 L54 80 L25 54 L64 49 Z',
+ letterA:'M30 116 L80 24 L130 116 M52 78 H108',
+ letterB:'M44 116 V24 H82 Q118 24 118 48 Q118 68 82 68 H44 M82 68 Q126 68 126 92 Q126 116 82 116 H44',
+ letterC:'M121 37 Q103 20 79 24 Q38 24 38 70 Q38 116 79 116 Q105 116 121 99',
+ letterD:'M43 24 V116 H72 Q125 116 125 70 Q125 24 72 24 H43',
+ letterE:'M121 24 H43 V116 H121 M43 70 H105',
+ letterF:'M121 24 H43 V116 M43 70 H105',
+ n1:'M57 46 L80 24 V116',
+ n2:'M42 43 Q44 23 80 23 Q116 23 116 49 Q116 66 88 84 L43 116 H121',
+ n3:'M45 31 Q82 13 111 36 Q129 56 91 69 Q126 76 115 103 Q98 126 45 112',
+ n4:'M102 24 L36 88 H126 M102 24 V116',
+ n5:'M115 24 H48 L43 69 Q76 54 103 69 Q131 89 107 111 Q80 130 44 109',
+ n6:'M111 30 Q82 9 54 42 Q35 69 45 97 Q58 126 91 115 Q123 105 117 79 Q110 56 80 60 Q56 63 45 84'
+};
+function silhouette(w,index){
+ let svg=icons[w.icon].replace(/<ellipse cx="80" cy="123" rx="55" ry="8"[^>]*\/>/,'');
+ if(w.icon.startsWith('letter'))return '<svg viewBox="0 0 160 140" aria-hidden="true"><text x="80" y="103" text-anchor="middle" font-size="91" font-weight="800" fill="#e5dfce" stroke="#748779" stroke-width="1.6" stroke-dasharray="4 3">'+esc(w.en)+'</text></svg>';
+ const id='sil-'+index;
+ const body=svg.replace(/^<svg[^>]*>|<\/svg>$/g,'');
+ // Alpha mask of the original vector art; an outer contour, not its internal colors.
+ return '<svg viewBox="0 0 160 140" aria-hidden="true"><defs><filter id="'+id+'" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="edge"/><feFlood flood-color="#83968a" result="line"/><feComposite in="line" in2="edge" operator="in" result="outer"/><feFlood flood-color="#e8e4d8" result="tone"/><feComposite in="tone" in2="SourceAlpha" operator="in" result="inner"/><feMerge><feMergeNode in="outer"/><feMergeNode in="inner"/></feMerge></filter></defs><g filter="url(#'+id+')">'+body+'</g></svg>';
+}
+function prepareSticker(){
+ const g=game;g.slots=g.words.slice(g.i,g.i+3);g.tray=mix(g.slots.map((_,i)=>i));g.placed=[];g.selected=-1;g.ready=false;notice='';
+}
+function stickerBody(g){
+ return title('h2','Isi papan stiker!')+subtitle('Seret gambar berwarna ke bayangannya. Boleh juga ketuk gambar, lalu ketuk tempatnya.')+
+ '<div class="sticker-board">'+g.slots.map((w,i)=>{
+  const filled=g.placed.includes(i);
+  return '<div class="sticker-slot'+(filled?' filled':'')+'"><button type="button" class="drop-target" data-act="sticker-drop" data-i="'+i+'" aria-label="'+(filled?'Sudah terpasang: ':'Tempel pada ')+esc(w.en)+'" '+(filled?'disabled':'')+'><span class="slot-art">'+(filled?icons[w.icon]:silhouette(w,i))+'</span><span class="slot-label" lang="en">'+esc(w.en)+'</span>'+(filled?'<span class="slot-check" aria-label="Benar">✓</span>':'')+'</button>'+btn('sticker-hear','♫ Dengar','preview','data-i="'+i+'" aria-label="Dengar '+esc(w.en)+'"')+'</div>';
+ }).join('')+'</div><div class="sticker-tray"><div class="tray-title"><b>Stiker kamu</b><span>'+g.placed.length+' / '+g.slots.length+' terpasang</span></div><div class="sticker-pieces">'+g.tray.map(i=>{
+  const w=g.slots[i],used=g.placed.includes(i);
+  return '<button type="button" class="sticker-piece'+(g.selected===i?' selected':'')+(used?' used':'')+'" data-act="sticker-pick" data-i="'+i+'" aria-label="Stiker '+esc(w.id)+'" aria-pressed="'+(g.selected===i)+'" '+(used?'disabled':'')+'>'+ (used?'<span aria-hidden="true">✓</span>':icons[w.icon])+'</button>';
+ }).join('')+'</div></div>'+feedback(notice||'Pilih satu stiker dari baki di bawah.')+(g.ready?'<div class="controls">'+btn('sticker-next',g.i+g.placed.length===g.words.length?'Selesai ★':'Papan berikutnya →')+'</div>':'');
+}
+function pickSticker(i){
+ const g=game;if(!g||g.mode!=='sticker'||g.ready||!g.slots[i]||g.placed.includes(i))return;
+ g.selected=g.selected===i?-1:i;notice=g.selected<0?'Pilih stiker lagi.':'Sekarang ketuk atau seret ke siluet yang cocok.';renderGame();
+ if(g.selected>=0){const target=root.querySelector('[data-act="sticker-pick"][data-i="'+i+'"]');if(target)target.focus()}
+}
+function dropSticker(i,piece){
+ const g=game;if(!g||g.mode!=='sticker'||g.ready||!g.slots[i]||g.placed.includes(i))return false;
+ const chosen=piece===undefined?g.selected:piece;
+ if(chosen<0||!g.slots[chosen]||g.placed.includes(chosen)){status('Ambil satu stiker dari baki dahulu.');return false}
+ if(chosen!==i){g.selected=chosen;notice='Belum pas. Coba bayangan lain!';renderGame();return false}
+ g.placed.push(i);g.selected=-1;g.ready=g.placed.length===g.slots.length;
+ notice=g.ready?'Hebat! Papan stikermu lengkap!':'Great! '+g.slots[i].en+' sudah menemukan tempatnya.';
+ say(g.slots[i].en);renderGame();
+ const focus=root.querySelector(g.ready?'[data-act="sticker-next"]':'.sticker-piece:not(:disabled)');if(focus)focus.focus({preventScroll:true});return true;
+}
+function nextSticker(){
+ const g=game;if(!g||g.mode!=='sticker'||!g.ready)return;
+ if(g.i+g.placed.length===g.words.length){finish();return}
+ g.i+=g.slots.length;stopAudio();prepareSticker();renderGame();focusTitle();
+}
+function prepareTrace(){
+ stopAudio();notice='';game.ready=false;game.traceStroke=0;game.tracePos=0;game.traceParts=TRACE[current().icon].match(/M[^M]+/g);
+}
+function traceBody(g){
+ const w=current(),parts=g.traceParts;
+ return title('h2','Ikuti jalan ajaib!')+subtitle('Mulai dari titik kuning. Ikuti garis putus-putus perlahan sampai ujung.')+
+ '<div class="trace-sheet"><svg id="trace-svg" viewBox="0 0 160 140" aria-label="Jalur latihan '+esc(w.en)+'">'+parts.map((p,i)=>'<path d="'+p+'" fill="none" stroke="#b7b9ac" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/><path id="trace-guide-'+i+'" d="'+p+'" fill="none" stroke="none"/><path id="trace-ink-'+i+'" d="'+p+'" fill="none" stroke="#3c9b76" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="'+(i<g.traceStroke?0:i===g.traceStroke?1-g.tracePos:1)+'"/>').join('')+
+ '<circle id="trace-dot" r="5" fill="#e8ad3d" stroke="#fff" stroke-width="2"/></svg></div><div class="word" lang="en">'+esc(w.en)+'</div><div class="controls">'+btn('hear','♫ Dengar','audio')+btn('trace-reset','Ulang garis','secondary')+(g.ready?btn('next',g.i===g.words.length-1?'Selesai ★':'Berikutnya →'):btn('trace-step','Bantu ikuti garis','secondary'))+'</div>'+feedback(notice||'Sentuh titik kuning untuk mulai.');
+}
+function traceVisual(){
+ const g=game;if(!g||g.mode!=='trace')return;
+ const dot=document.getElementById('trace-dot');if(!dot||typeof dot.setAttribute!=='function')return;
+ g.traceParts.forEach((_,i)=>{const ink=document.getElementById('trace-ink-'+i);if(ink)ink.setAttribute('stroke-dashoffset',i<g.traceStroke?0:i===g.traceStroke?1-g.tracePos:1)});
+ if(g.ready){dot.setAttribute('visibility','hidden');return}
+ const p=document.getElementById('trace-guide-'+g.traceStroke);if(p&&p.getTotalLength){const pt=p.getPointAtLength(p.getTotalLength()*g.tracePos);dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);dot.setAttribute('visibility','visible')}
+}
+function advanceTrace(pos){
+ const g=game;if(!g||g.mode!=='trace'||g.ready)return;
+ g.tracePos=Math.min(1,Math.max(g.tracePos,pos));if(g.tracePos>=.995){
+  g.traceStroke++;g.tracePos=0;
+  if(g.traceStroke===g.traceParts.length){g.ready=true;notice='Fantastic! Garis kamu selesai.';say(current().en);renderGame();const next=root.querySelector('[data-act="next"]');if(next)next.focus({preventScroll:true})}
+  else{status('Bagus! Mulai dari titik baru.');traceVisual()}
+ }else traceVisual();
+}
+function stepTrace(){const g=game;if(g&&g.mode==='trace'&&!g.ready)advanceTrace(g.tracePos+.2)}
+function resetTrace(){if(game&&game.mode==='trace'){cancelGesture();prepareTrace();renderGame()}}
+let gesture=null,suppressClick=false;
+function cancelGesture(){
+ if(!gesture)return;const old=gesture;gesture=null;
+ if(old.ghost)old.ghost.remove();if(old.hover)old.hover.classList.remove('hover');
+ if(old.source)old.source.classList.remove('dragging');
+ try{if(root.hasPointerCapture(old.id))root.releasePointerCapture(old.id)}catch(_){}
+}
+function hitSlot(e){const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.closest('.drop-target:not(:disabled)')}
+function tracePoint(e,first=false){
+ const g=game,svg=document.getElementById('trace-svg'),p=g&&document.getElementById('trace-guide-'+g.traceStroke);
+ if(!g||g.ready||!svg||!p||!p.getTotalLength)return;
+ const box=svg.getBoundingClientRect(),scale=Math.min(box.width/160,box.height/140);
+ if(!scale)return;const x=(e.clientX-box.left-(box.width-160*scale)/2)/scale,y=(e.clientY-box.top-(box.height-140*scale)/2)/scale;
+ const len=p.getTotalLength(),dist=f=>{const q=p.getPointAtLength(f*len);return Math.hypot(q.x-x,q.y-y)};
+ if(first&&dist(g.tracePos)>15){status('Mulai dari titik kuning, ya.');return false}
+ // Only look a short distance ahead. Jumping directly to the finish cannot pass.
+ let best=g.tracePos,err=Infinity;
+ const max=Math.min(1,g.tracePos+Math.min(.22,24/Math.max(len,1)));
+ for(let f=g.tracePos;f<=max+.0001;f+=.008){const d=dist(f);if(d<err){err=d;best=f}}
+ const end=dist(max);if(end<err){err=end;best=max}
+ if(err<12)advanceTrace(best>=.98&&dist(1)<12?1:best);
+ return true;
+}
+root.addEventListener('pointerdown',e=>{
+ suppressClick=false;if(!game||view!=='game'||e.button!==0||e.isPrimary===false)return;
+ const piece=e.target.closest('.sticker-piece:not(:disabled)');
+ if(game.mode==='sticker'&&piece){gesture={type:'sticker',id:e.pointerId,i:+piece.dataset.i,x:e.clientX,y:e.clientY,source:piece};return}
+ if(game.mode==='trace'&&!game.ready&&e.target.closest('#trace-svg')){
+  if(!tracePoint(e,true))return;gesture={type:'trace',id:e.pointerId};try{root.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();
+ }
+});
+root.addEventListener('pointermove',e=>{
+ const d=gesture;if(!d||d.id!==e.pointerId)return;
+ if(d.type==='trace'){e.preventDefault();tracePoint(e);return}
+ if(!d.ghost&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>7){
+  d.ghost=document.createElement('div');d.ghost.className='sticker-ghost';d.ghost.innerHTML=game.slots[d.i]?icons[game.slots[d.i].icon]:'';
+  document.body.appendChild(d.ghost);d.source.classList.add('dragging');try{root.setPointerCapture(e.pointerId)}catch(_){}
+ }
+ if(!d.ghost)return;e.preventDefault();d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px';
+ const hit=hitSlot(e);if(d.hover!==hit){if(d.hover)d.hover.classList.remove('hover');d.hover=hit;if(hit)hit.classList.add('hover')}
+});
+root.addEventListener('pointerup',e=>{
+ const d=gesture;if(!d||d.id!==e.pointerId)return;
+ if(d.type==='sticker'&&d.ghost){const hit=hitSlot(e),i=hit?+hit.dataset.i:-1;suppressClick=true;cancelGesture();if(i>=0)dropSticker(i,d.i);else status('Stiker kembali ke baki. Coba lagi!');return}
+ cancelGesture();
+});
+root.addEventListener('pointercancel',cancelGesture);
+root.addEventListener('lostpointercapture',cancelGesture);
+
 starEl.textContent=stars();renderMap();
 }
