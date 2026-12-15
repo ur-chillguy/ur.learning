@@ -36,7 +36,7 @@ for(const m of KK.MAP)for(const [label,refs] of m.items)for(const id of refs)ass
 assert(original===JSON.stringify(KK.COURSE),'generator mutated original data');assert(store['kotakata-v1']==='{"coins":321,"les":{}}','generator touched original progress');
 log({test:'mini-generator',lessons:ids.size,pool:num,minPerLesson:min,attempts,consecutiveOverlap:0});
 for(const path of ['index.html','english.html','kids.html']){
- const html=read(path);for(const m of html.matchAll(/<script[^>]+src="(js\/[^"]+)"/g)){const s=read(m[1]);assert(s.length>0,'missing script '+m[1]);new Function(s)}
+ const html=read(path);for(const m of html.matchAll(/<script[^>]+src="(js\/[^"]+)"/g)){const s=read(m[1].split('?')[0]);assert(s.length>0,'missing script '+m[1]);new Function(s)}
 }
 assert(read('index.html').includes('href="kids.html"')&&read('index.html').includes('href="english.html"'),'landing navigation missing');
 assert(read('english.html').indexOf('js/mini-generator.js')<read('english.html').indexOf('js/app.js'),'generator script order');
