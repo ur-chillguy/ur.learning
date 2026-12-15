@@ -20,6 +20,13 @@
   assert(manifest.count===58,'audio manifest count');
   const audioChecks=await Promise.all(manifest.clips.map(async key=>{const response=await fetch('assets/kids-audio/'+key+'.mp3');return response.ok&&(await response.arrayBuffer()).byteLength>=1000}));
   assert(audioChecks.every(Boolean),'missing MP3');
+  // Decode actual audio bytes and verify the waveform is not silent.
+  const audioContext=new OfflineAudioContext(1,24000,24000);
+  const wav=await audioContext.decodeAudioData(await (await fetch('assets/kids-audio/hello-little-explorer.mp3')).arrayBuffer());
+  assert(wav.duration>0.3&&wav.getChannelData(0).some(v=>Math.abs(v)>0.01),'MP3 silent or invalid');
+  // Headless virtual time cannot reliably drive audio output. Verify the app's media routing separately.
+  const played=[];
+  frame.contentWindow.Audio=class{constructor(src){this.src=src}play(){played.push(this.src);return Promise.resolve()}pause(){}removeAttribute(){}load(){}};
   click('[data-act="welcome"]');await waitFor(()=>$('#status').textContent.includes('Hello, little explorer!'),'welcome playback');
   click('[data-act="world"][data-id="home"]');fit();assert(all('.mode').length===6,'kids modes');
   click('[data-act="start"][data-id="learn"]');click('[data-act="hear"]');await waitFor(()=>$('#status').textContent.includes('Dengarkan pengucapannya'),'playbook audio');
@@ -28,7 +35,7 @@
   click('[data-act="back-world"]');click('[data-act="start"][data-id="listen"]');
   assert(all('.choice').every(b=>b.disabled),'listening unlocked before playback');
   click('[data-act="hear"]');await waitFor(()=>$('#listen-tip').textContent==='Pilih gambar yang sesuai dengan suara.','listening playback');
-  assert(all('.choice').some(b=>!b.disabled),'listening choices not enabled');
+  assert(all('.choice').some(b=>!b.disabled),'listening choices not enabled');assert(played[0].endsWith('hello-little-explorer.mp3')&&played[1].endsWith('book.mp3')&&played[2].endsWith('.mp3'),'incorrect audio routing');
   click('[data-act="back-world"]');click('[data-act="start"][data-id="match"]');
   for(let i=0;i<6;i++){
    for(let j=0;j<4&&!$('[data-act="next"]');j++){click('.choice:not(:disabled)')}
@@ -54,6 +61,6 @@
   click('#mAgain');const second=questions();assert(!second.some(x=>first.includes(x)),'mini question repeated');
   assert(JSON.parse(localStorage.getItem('kotakata-v1')).les.be===5,'mini progress not saved');
   frame.width='1120';await load('./index.html');fit();await load('./kids.html');fit();
-  document.body.dataset.testStatus='PASS';out.textContent='PASS: real browser navigation, mobile and desktop width, kids games/persistence, senior mini quiz/locks, 58 MP3 files and real media playback.';
+  document.body.dataset.testStatus='PASS';out.textContent='PASS: real browser navigation, mobile and desktop width, kids games/persistence, senior mini quiz/locks, 58 MP3 files, non-silent audio decode, and media routing.';
  }catch(e){document.body.dataset.testStatus='FAIL';out.textContent='FAIL: '+e.stack}
 })();
