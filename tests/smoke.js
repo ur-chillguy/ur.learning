@@ -88,10 +88,11 @@ for(const w of D.worlds){
   assert(new Set(g.words.map(w=>w.en)).size===g.words.length,'duplicate targets');
   if(m.id==='sticker'){
    click('finish');assert(x.view()==='game','sticker completed early');
-   for(let round=0;round<2;round++){
-    assert(g.hints.length===(round===0?2:0),'wrong silhouette quota');
+   for(let round=0;round<6;round++){
+    assert(g.slots.length===2,'wrong stage size');
+    assert(g.hints.length===(round<2?2:0),'wrong silhouette quota');
     click('sticker-pick',{i:'0'});click('sticker-drop',{i:'1'});assert(g.placed.length===0,'wrong sticker accepted');
-    for(let i=0;i<3;i++){if(g.selected!==i)click('sticker-pick',{i:String(i)});click('sticker-drop',{i:String(i)});assert(g.placed.length===i+1,'sticker did not snap')}
+    for(let i=0;i<2;i++){if(g.selected!==i)click('sticker-pick',{i:String(i)});click('sticker-drop',{i:String(i)});assert(g.placed.length===i+1,'sticker did not snap')}
     click('sticker-next');
    }
   }else if(m.id==='trace'){
@@ -122,12 +123,13 @@ for(const w of D.worlds){
 }
 // Verify rotation across multiple replays and balanced distractors within each session.
 for(const w of D.worlds){
- click('world',{id:w.id});let prev=[];
+ click('world',{id:w.id});let prev=[],assisted=[];
  for(let j=0;j<6;j++){
   click('start',{id:'sticker'});const words=x.game().words.map(w=>w.en);
-  assert(words.length===6&&new Set(words).size===6,'sticker target repeat');
-  assert(words.every(w=>!prev.includes(w)),'sticker replay repeated target '+w.id);
-  prev=words;click('back-world');
+  assert(words.length===12&&new Set(words).size===12,'sticker target repeat');
+  assert(words.slice(0,4).every(w=>!assisted.includes(w)),'assisted words repeated '+w.id);
+  assert(words.filter(w=>prev.includes(w)).length<=(prev.length?Math.max(0,24-w.words.length):0),'avoidable replay repeat '+w.id);
+  prev=words;assisted=words.slice(0,4);click('back-world');
  }
  click('start',{id:'match'});const g=x.game(),seen=new Map();
  for(let j=0;j<6;j++){const target=g.words[j];for(const item of g.choices.filter(q=>q!==target)){assert(!g.words.includes(item),'distractor reused target');seen.set(item.en,(seen.get(item.en)||0)+1)}
