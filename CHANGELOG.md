@@ -2,6 +2,15 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v1.9 · 2026-12-15 · Dua dunia belajar + ur.learning Kids
+- Beranda baru menjadi hub untuk ur.learning English (remaja/dewasa) dan ur.learning Kids (usia dini hingga 7 tahun, dengan pendamping untuk anak yang belum bisa membaca). Struktur siap ditambah mata pelajaran lain.
+- Kelas English pindah ke `english.html`; tautan lama dengan hash belajar/kota/ujian diarahkan ke halaman baru. Kunci progres `kotakata-v1`, check-in, kota, ujian, dan aturan kelulusan tetap dipertahankan.
+- Kids: 8 dunia, 51 entri kosakata/huruf/angka dengan ilustrasi SVG 2D orisinal, 6 jenis kegiatan per dunia (playbook, listening, matching, memory, speaking, petualangan campuran).
+- Audio contoh bahasa Inggris, 48 bintang kegiatan unik, progres lokal terpisah, panel pendamping, tampilan responsif dan dukungan pengurangan animasi.
+- Uji speaking opsional menggunakan pengenalan kata secara lokal di perangkat jika browser mendukung dan pendamping memberi izin; tersedia konfirmasi latihan manual. Tidak menyimpan rekaman suara. Bukan penilaian aksen.
+- Mini-test di semua 80 pelajaran kini mengambil 5 soal dari template terkurasi dan bank sulit lama, dengan 6.257 variasi kandidat; menghindari soal dari percobaan langsung sebelumnya, termasuk setelah reload. Tetap minimal 4/5, tanpa mengubah 5 soal asli untuk check-in maupun 5 soal sulit asli per pelajaran.
+- Tambah tes regresi tanpa dependency (`node tests/smoke.js`) dan skenario smoke browser di GitHub Actions. Aplikasi tetap HTML/CSS/JS tanpa npm, backend, atau build step.
+
 ## v1.8 · 2026-12-15 · Rilis di GitHub Pages
 - Nama aplikasi diganti dari Kota Kata menjadi **ur.learning**. Mode jalan-jalan tetap bernama Kota.
 - Label sumber materi dihapus dari peta cakupan.
