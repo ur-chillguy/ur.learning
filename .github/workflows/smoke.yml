@@ -1,0 +1,29 @@
+name: Smoke tests
+on:
+  push:
+    branches: [main, v1.9-learning-worlds]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Data and game logic
+        run: node tests/smoke.js
+      - name: Browser smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '<!doctype html><html><body><pre id="result">RUNNING</pre><script src="tests/browser-smoke.js"></script></body></html>' > .qa.html
+          python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/ur-learning-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true; rm -f .qa.html' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/.qa.html >/dev/null && break || sleep 1; done
+          chrome=$(command -v google-chrome || command -v chromium)
+          "$chrome" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --virtual-time-budget=35000 --dump-dom http://127.0.0.1:8000/.qa.html > /tmp/ur-learning-result.html
+          cat /tmp/ur-learning-result.html
+          grep -q 'data-test-status="PASS"' /tmp/ur-learning-result.html
