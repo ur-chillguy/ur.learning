@@ -1,0 +1,42 @@
+name: Generate Kids audio
+on:
+  push:
+    branches: [v1.9-learning-worlds]
+    paths: ['.github/workflows/kids-audio.yml']
+permissions:
+  contents: write
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install offline speech renderer
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq flite ffmpeg
+      - name: Generate bundled pronunciation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audio/kids
+          node -e 'global.window=global;require("./js/kids-data.js");let words=new Set(["Hello, little explorer!"]);for(let w of KK.KIDS.worlds)for(let x of w.words){words.add(x.en);if(x.example)words.add(x.en+" — "+x.example)};console.log(JSON.stringify([...words]))' > /tmp/kids-words.json
+          python3 - <<'PY'
+          import json, re, subprocess
+          from pathlib import Path
+          letters=dict(zip("ABCDEF",["ay","bee","see","dee","ee","eff"]))
+          for word in json.load(open('/tmp/kids-words.json')):
+              name=re.sub(r'[^a-z0-9]+','-',word.lower()).strip('-')
+              spoken=word
+              if word in letters: spoken=letters[word]
+              elif ' — ' in word:
+                  letter, example=word.split(' — ',1)
+                  spoken=letters[letter]+'. '+example
+              path=Path('audio/kids')/(name+'.mp3')
+              subprocess.run(['flite','-voice','slt','-t',spoken,'-o','/tmp/kids.wav'],check=True)
+              subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i','/tmp/kids.wav','-af','apad=pad_dur=0.15,loudnorm=I=-19:TP=-2:LRA=7','-ar','24000','-ac','1','-b:a','48k',str(path)],check=True)
+              assert path.stat().st_size>1000,path
+          print('Generated',len(list(Path('audio/kids').glob('*.mp3'))),'MP3 clips')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio/kids
+          git commit -m "Bundle offline Kids pronunciation audio"
+          git push origin HEAD:v1.9-learning-worlds
