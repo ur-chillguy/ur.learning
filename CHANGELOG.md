@@ -2,6 +2,11 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v1.11.2 · 2026-12-15 · Tiga stiker per stage
+- Pulihkan tiga target dan tiga stiker per stage. Enam stage: stage 1–2 seluruhnya bersiluet, stage 3–6 seluruhnya kotak kosong dengan kata Inggris dan audio.
+- Total 18 target unik per sesi. Bank materi menjadi 144 entri (18 per dunia), dilengkapi ilustrasi orisinal dan audio; angka 1–18 dan huruf A–R juga tersedia di tracing.
+- Susunan stage diacak dan kelompok yang dibantu siluet berganti antarsesi. Bintang dan progres lama tidak berubah.
+
 ## v1.11.1 · 2026-12-15 · Bantuan Sticker Safari per stage
 - Enam stage per sesi, masing-masing dua stiker. Stage 1–2 seluruh target bersiluet; stage 3–6 seluruh target berupa kotak kosong dengan kata Inggris dan audio.
 - Total 12 target berbeda per sesi tanpa pengulangan. Kosakata yang mendapat siluet berganti saat bermain ulang; pengulangan antarsesi mengikuti kapasitas bank materi.
