@@ -160,7 +160,7 @@ function renderGame(){
   body=title('h2','Gambar mana yang benar?')+'<p id="listen-tip" class="subtitle">'+(g.audioFallback?'Audio tidak tersedia. Cari: '+esc(w.en)+' ('+esc(w.id)+').':g.heard?'Pilih gambar yang sesuai dengan suara.':'Ketuk tombol suara terlebih dahulu.')+'</p>'+
    '<div class="controls">'+btn('hear','♫ '+(g.heard?'Dengar lagi':'Dengarkan kata'),'audio')+'</div><div class="choices">'+g.choices.map((x,j)=>'<button type="button" data-act="choose" data-i="'+j+'" class="choice'+(g.ready&&x===w?' good':g.bad.includes(j)?' wrong':'')+'" aria-label="Gambar '+esc(x.id)+'" '+(!g.heard||g.ready||g.bad.includes(j)?'disabled':'')+'>'+icons[x.icon]+'</button>').join('')+'</div>'+feedback(notice)+(g.ready?'<div class="controls">'+btn('next','Lanjut →')+'</div>':'');
  }else if(actualMode()==='match'){
-  body=title('h2',world.id==='numbers'?'Ada berapa bintang?':'Apa bahasa Inggrisnya?')+subtitle('Pilih kata yang cocok. Ketuk ♫ untuk mendengar pilihan.')+picture(w)+
+  body=title('h2',world.id==='numbers'?'Ada berapa jumlahnya?':'Apa bahasa Inggrisnya?')+subtitle('Pilih kata yang cocok. Ketuk ♫ untuk mendengar pilihan.')+picture(w)+
    '<div class="choices">'+g.choices.map((x,j)=>'<div class="choice-group"><button type="button" class="choice'+(g.ready&&x===w?' good':g.bad.includes(j)?' wrong':'')+'" data-act="choose" data-i="'+j+'" lang="en" '+(g.ready||g.bad.includes(j)?'disabled':'')+'>'+esc(x.en)+'</button>'+btn('preview','♫ Dengar','preview','data-i="'+j+'" aria-label="Dengar '+esc(x.en)+'"')+'</div>').join('')+'</div>'+feedback(notice)+(g.ready?'<div class="controls">'+btn('next','Lanjut →')+'</div>':'');
  }else if(actualMode()==='speak'){
   body=title('h2','Ucapkan bersama Buddy')+picture(w)+'<div class="word" lang="en">'+esc(w.en)+'</div><p class="translation">'+esc(w.id)+'</p>'+
@@ -207,7 +207,7 @@ function finish(){
 const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 function accepted(w,s){
  const t=norm(s),target=norm(w.en);if(t===target)return true;
- const alt={a:['ay','eh'],b:['bee','be'],c:['see','sea'],d:['dee'],e:['ee'],f:['eff'],one:['1'],two:['2','to','too'],three:['3'],four:['4','for'],five:['5'],six:['6'],goodbye:['good bye'],bike:['bicycle'],plane:['airplane','aeroplane']};
+ const alt={a:['ay','eh'],b:['bee','be'],c:['see','sea'],d:['dee'],e:['ee'],f:['eff'],g:['gee','je'],h:['aitch','age'],i:['eye','aye'],j:['jay'],k:['kay'],l:['ell','el'],one:['1'],two:['2','to','too'],three:['3'],four:['4','for'],five:['5'],six:['6'],seven:['7'],eight:['8','ate'],nine:['9'],ten:['10'],eleven:['11'],twelve:['12'],goodbye:['good bye'],bike:['bicycle'],plane:['airplane','aeroplane']};
  return (alt[target]||[]).includes(t);
 }
 async function checkLocal(install=false){
