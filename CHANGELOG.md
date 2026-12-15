@@ -2,6 +2,12 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v1.11.1 · 2026-12-15 · Bantuan Sticker Safari per stage
+- Enam stage per sesi, masing-masing dua stiker. Stage 1–2 seluruh target bersiluet; stage 3–6 seluruh target berupa kotak kosong dengan kata Inggris dan audio.
+- Total 12 target berbeda per sesi tanpa pengulangan. Kosakata yang mendapat siluet berganti saat bermain ulang; pengulangan antarsesi mengikuti kapasitas bank materi.
+- Progress bar menghitung stage yang selesai; bintang lama, audio, dan aktivitas lain tetap utuh.
+- Uji regresi enam stage, rotasi bantuan dan drag/tap.
+ 
 ## v1.11 · 2026-12-15 · Variasi kosakata dan Sticker Safari bertahap
 - Sticker Safari tetap 6 target unik per sesi. Papan pertama hanya memiliki dua siluet dan satu kotak kosong; papan kedua seluruhnya berupa kotak kosong dengan petunjuk kata Inggris dan tombol audio.
 - Bank materi Kids diperluas dari 51 menjadi 102 entri: 12 per dunia, kecuali Rainbow World dengan 18. Number Island mencapai 1–12 dan Alphabet Garden A–L. Ilustrasi vektor dan MP3 pengucapan ditambahkan.
