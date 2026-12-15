@@ -8,14 +8,27 @@
  const $=s=>d.querySelector(s);
  const all=s=>[...d.querySelectorAll(s)];
  const click=s=>{const b=$(s);assert(b&&!b.disabled,'missing/disabled: '+s);b.click()};
+ const waitFor=async(predicate,label)=>{for(let i=0;i<80;i++){if(predicate())return;await new Promise(r=>setTimeout(r,100))}throw Error('Audio check: '+label)};
  const fit=()=>assert(d.documentElement.scrollWidth<=frame.contentWindow.innerWidth+3,'horizontal overflow: '+frame.src);
  try{
   localStorage.clear();localStorage.setItem('kotakata-v1',JSON.stringify({coins:321,les:{}}));
   await load('./index.html');fit();assert($('.world.kids')&&$('.world.english'),'landing links');
   await load('./kids.html');fit();assert(all('.world').length===8,'kids worlds');
+  // Force browser speech synthesis to be unavailable: MP3 path must work independently.
+  Object.defineProperty(frame.contentWindow,'speechSynthesis',{value:undefined,configurable:true});
+  const manifest=await (await fetch('assets/kids-audio/manifest.json')).json();
+  assert(manifest.count===58,'audio manifest count');
+  const audioChecks=await Promise.all(manifest.clips.map(async key=>{const response=await fetch('assets/kids-audio/'+key+'.mp3');return response.ok&&(await response.arrayBuffer()).byteLength>=1000}));
+  assert(audioChecks.every(Boolean),'missing MP3');
+  click('[data-act="welcome"]');await waitFor(()=>$('#status').textContent.includes('Hello, little explorer!'),'welcome playback');
   click('[data-act="world"][data-id="home"]');fit();assert(all('.mode').length===6,'kids modes');
-  click('[data-act="start"][data-id="learn"]');for(let i=0;i<6;i++){assert($('.picture svg'),'playbook illustration');click('[data-act="next"]')}
+  click('[data-act="start"][data-id="learn"]');click('[data-act="hear"]');await waitFor(()=>$('#status').textContent.includes('Dengarkan pengucapannya'),'playbook audio');
+  for(let i=0;i<6;i++){assert($('.picture svg'),'playbook illustration');click('[data-act="next"]')}
   assert($('#stars').textContent==='1','learn star');
+  click('[data-act="back-world"]');click('[data-act="start"][data-id="listen"]');
+  assert(all('.choice').every(b=>b.disabled),'listening unlocked before playback');
+  click('[data-act="hear"]');await waitFor(()=>$('#listen-tip').textContent==='Pilih gambar yang sesuai dengan suara.','listening playback');
+  assert(all('.choice').some(b=>!b.disabled),'listening choices not enabled');
   click('[data-act="back-world"]');click('[data-act="start"][data-id="match"]');
   for(let i=0;i<6;i++){
    for(let j=0;j<4&&!$('[data-act="next"]');j++){click('.choice:not(:disabled)')}
@@ -41,6 +54,6 @@
   click('#mAgain');const second=questions();assert(!second.some(x=>first.includes(x)),'mini question repeated');
   assert(JSON.parse(localStorage.getItem('kotakata-v1')).les.be===5,'mini progress not saved');
   frame.width='1120';await load('./index.html');fit();await load('./kids.html');fit();
-  document.body.dataset.testStatus='PASS';out.textContent='PASS: real browser navigation, mobile and desktop width, kids games/persistence, senior mini quiz/locks.';
+  document.body.dataset.testStatus='PASS';out.textContent='PASS: real browser navigation, mobile and desktop width, kids games/persistence, senior mini quiz/locks, 58 MP3 files and real media playback.';
  }catch(e){document.body.dataset.testStatus='FAIL';out.textContent='FAIL: '+e.stack}
 })();
