@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ur.learning</title>
+<meta name="claude:search" content="ur.learning, aplikasi belajar bahasa Inggris tiga mode: teori grammar empat level dari Beginner sampai Advanced plus strategi ujian TOEFL dan IELTS, dengan rumus, contoh, mini-test, ujian akhir, dan check-in harian yang mengulang teori terakhir; kota 3D low-poly tempat pemain jalan dan ngobrol dengan warga di rumah, halte, kantor, warung, pasar, dan klinik; serta latihan ujian gaya TOEFL ITP, TOEIC, IELTS, dan tes penempatan CEFR dengan timer, audio, skor perkiraan, dan pembahasan. Mirip gabungan kursus online dan game RPG santai.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f3b3a;--ink:#eef6f2;--sub:#a7c8bf;--acc:#ff6b4a;--sun:#ffd23f;--deep:#0a2a29;--paper:#ffffff;--pink:#1b2b2a;--soft:#557069;--line:#e3ece8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.psg:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(16px,3vw)}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-block:18px 10px}
+h1{font:800 clamp(34px,4.6vw,48px)/1.05 'Baloo 2',Nunito,sans-serif;margin:0;color:var(--sun)}
+.tabs{display:flex;gap:4px;background:var(--deep);padding:4px;border-radius:999px;flex-wrap:wrap}
+.tab{border:0;background:transparent;color:var(--ink);padding:8px 18px;border-radius:999px;min-height:44px;font-weight:800}
+.tab[aria-current=page]{background:var(--sun);color:var(--pink)}
+.pill{background:var(--deep);border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px}
+.view{padding-bottom:40px}
+.view[hidden]{display:none}
+.vh{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between;padding-block:14px 16px}
+.vh h2{font:800 clamp(30px,4vw,42px)/1.05 'Baloo 2',sans-serif;margin:0}
+.vh p{margin:4px 0 0;color:var(--sub);max-width:62ch}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:10px 20px;min-height:44px;font-weight:800}
+.btn:disabled{opacity:.45;cursor:default}
+.sec{background:#eef3f1;color:var(--pink);border:0;border-radius:12px;padding:10px 18px;min-height:44px;font-weight:800;display:inline-flex;gap:6px;align-items:center}
+.sec:disabled{opacity:.5;cursor:default}
+.sec svg,.say svg{width:16px;height:16px}
+.acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
+/* belajar */
+#lProg{display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--sub);font-weight:700;margin:0 0 14px}
+.pbar{width:220px;height:10px;border-radius:9px;background:var(--deep);overflow:hidden}.pbar i{display:block;height:100%;background:var(--sun)}
+.lgrid{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;align-items:start}
+#lesList{display:grid;gap:8px;position:sticky;top:12px}
+.lesb{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:var(--deep);color:var(--ink);border:0;border-radius:12px;padding:10px 12px;min-height:52px;font-weight:700}
+.lesb .n{font:800 18px/1 'Baloo 2',sans-serif;color:var(--sun)}
+.lesb[aria-current=true]{background:var(--sun);color:var(--pink)}.lesb[aria-current=true] .n{color:var(--pink)}
+.lesb small{display:block;font-weight:600;color:var(--sub);font-size:13px}
+.lesb .okk{color:#8ff0b2;font-size:13px;font-weight:800}.lesb[aria-current=true] .okk{color:#1f7a47}
+.lesb .st{font-size:13px;color:var(--sub)}
+.lesb.fin{border:2px dashed var(--sun);background:transparent}
+.paper{background:var(--paper);color:var(--pink);border-radius:20px;padding:clamp(18px,3vw,34px)}
+.kick{margin:0;color:var(--soft);font-weight:700;font-size:14px}
+.paper h2{font:800 clamp(30px,4vw,44px)/1.05 'Baloo 2',sans-serif;margin:4px 0 8px}
+.paper h3{font:800 22px/1.2 'Baloo 2',sans-serif;margin:24px 0 10px}
+.lead{font-size:18px;max-width:65ch;margin:0}
+.fx{list-style:none;padding:0;margin:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.fx li{background:#fff4d1;border-radius:12px;padding:10px 14px;font-weight:700}
+.exr{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.exr b{font-size:18px}.exr span{display:block;color:var(--soft)}
+.mr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+.mr s{color:#c23b22}.mr b{color:#1f7a47}.mr small{flex-basis:100%;color:var(--soft);font-size:14px}
+.mt{margin-top:26px;background:#eef7f3;border-radius:16px;padding:18px}
+.mth{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}.mth h3{margin:0}.mth p{margin:4px 0 0;color:var(--soft)}
+.res .big{margin:0}
+/* soal */
+.task{font-weight:800;margin:16px 0 10px;display:block}
+.opts{display:grid;gap:10px}
+.opts.row4{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}
+.opt{display:flex;gap:12px;align-items:baseline;text-align:left;background:#fff;border:2px solid #d3e3dd;border-radius:12px;padding:12px 16px;min-height:48px;color:var(--pink)}
+.opt b{color:var(--soft);flex:none}
+.row4 .opt{justify-content:center}.row4 .opt b{color:var(--pink);font-size:18px}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt.ok{background:#dbf5e3;border-color:#2a9d5c}.opt.no{background:#ffe3dc;border-color:#e04f2f}
+.opt[aria-pressed=true]{background:#fff4d1;border-color:#e0a100}
+.opt:disabled{cursor:default}
+.ans{min-height:62px;border:2px dashed #b9cfc8;border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff}
+.ans:empty::before{content:'Ketuk kata di bawah sesuai urutan';color:#8aa39c;padding-left:6px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:2px solid #d3e3dd;background:#fff;color:var(--pink);border-radius:10px;padding:8px 12px;min-height:44px;font-weight:700}
+.ans .chip{background:#fff4d1;border-color:#f0c93a}
+.chip.used{visibility:hidden}
+.fbx{margin-top:14px;border-radius:12px;padding:12px 14px}.fbx.ok{background:#dbf5e3}.fbx.no{background:#ffe3dc}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:12px;flex-wrap:wrap}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#d3e3dd}.dots i.d{background:#2a9d5c}.dots i.c{background:var(--acc)}
+.big{font:800 52px/1.05 'Baloo 2',sans-serif;margin:10px 0 4px;color:var(--pink)}
+.stars{color:#e0a100;letter-spacing:6px}
+.say{display:inline-flex;gap:6px;align-items:center;border:0;background:#e8f5ef;color:#1b6b5c;border-radius:999px;padding:6px 12px;min-height:40px;font-weight:800;font-size:14px;flex:none}
+.bub .say{background:#fff;margin-top:8px}
+/* kota */
+.seg-wrap{display:flex;gap:6px;flex-wrap:wrap}
+.seg{border:0;background:var(--deep);color:var(--ink);border-radius:12px;padding:8px 14px;min-height:52px;text-align:left}
+.seg b{display:block;font-weight:800}.seg small{color:var(--sub);font-size:13px}
+.seg[aria-pressed=true]{background:var(--sun);color:var(--pink)}.seg[aria-pressed=true] small{color:#5a4a00}
+.tnote{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:#fff4d1;color:var(--pink);border-radius:14px;padding:12px 16px;margin-bottom:12px}
+.tnote[hidden]{display:none}.tnote p{margin:0}
+#stage{position:relative;aspect-ratio:16/10;border-radius:18px;overflow:hidden;border:6px solid var(--deep);background:#a9def0;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:manipulation}
+.labs{position:absolute;inset:0;pointer-events:none}
+.lab{position:absolute;left:0;top:0;background:#fff;color:var(--pink);font:800 13px/1.2 Nunito,sans-serif;padding:4px 10px;border-radius:8px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.lab s{text-decoration:none;color:#d99a00;margin-left:4px}
+.nogl{position:absolute;inset:auto 16px 16px;background:#fff;color:var(--pink);border-radius:12px;padding:12px 14px;margin:0}
+.under{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-block:12px;min-height:68px}
+#hint{margin:0;color:var(--sub)}
+.day h3{font:800 28px/1.1 'Baloo 2',sans-serif;margin:10px 0}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;background:var(--deep);color:var(--ink);border:0;border-radius:14px;padding:12px 16px;min-height:64px}
+.row .t{font:800 22px/1 'Baloo 2',sans-serif;color:var(--sun)}
+.row b{display:block}.row small{color:var(--sub);font-size:14px}
+.row .st{color:var(--sun);font-size:18px;letter-spacing:2px}
+/* ujian */
+.disc{background:var(--deep);border-radius:14px;padding:12px 16px;color:var(--sub);font-size:14px;margin:0 0 16px}
+#exGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.exc{background:var(--paper);color:var(--pink);border-radius:18px;padding:20px;display:flex;flex-direction:column}
+.exc .tag{margin:0;color:var(--soft);font-size:14px;font-weight:700}
+.exc h3{font:800 28px/1.05 'Baloo 2',sans-serif;margin:4px 0 6px}
+.exc>p{margin:0 0 10px}
+.exc dl{margin:0 0 10px;display:grid;gap:0}
+.exc dl div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.exc dt{color:var(--soft)}.exc dd{margin:0;font-weight:700}
+.mini{font-size:14px;color:var(--soft);margin:0 0 14px}
+.exf{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(4,24,23,.74);display:grid;place-items:center;padding:12px;z-index:9}
+.modal[hidden]{display:none}
+.sheet{width:min(720px,100%);max-height:100%;overflow:auto;background:#fff;color:var(--pink);border-radius:20px;padding:clamp(16px,3vw,26px)}
+.sheet.wide{width:min(920px,100%)}
+.sh{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.sh>div{flex:1}
+.sh h2{font:800 30px/1.05 'Baloo 2',sans-serif;margin:0}
+.meta{margin:4px 0 0;color:var(--soft);font-size:14px}
+.x{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#eef3f1;font-size:24px;line-height:1;color:var(--pink)}
+.tm{flex:none;background:var(--pink);color:#fff;border-radius:999px;padding:9px 14px;font-weight:800;font-variant-numeric:tabular-nums}
+.tm.low{background:#e04f2f}
+.warn{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:#ffe3dc;border-radius:12px;padding:10px 14px;margin-top:12px}
+.warn span{flex:1 1 220px}
+.who{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start;margin-top:16px}
+.pt{width:96px;height:96px;display:block}
+.nm{margin:0 0 4px;font-weight:800;color:var(--soft);font-size:14px}
+.bub{background:#e8f5ef;border-radius:4px 16px 16px 16px;padding:12px 14px}
+.bub p{margin:0;font-size:19px;font-weight:700;line-height:1.35}
+.intro{padding-block:12px}.intro h3{font:800 26px/1.1 'Baloo 2',sans-serif;margin:8px 0}
+.psg{max-height:40vh;overflow:auto;background:#f4f8f6;border-radius:12px;padding:6px 16px;margin-top:14px;line-height:1.65;white-space:normal}
+.aud{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;color:var(--soft);font-size:14px}
+.qno{margin:16px 0 0;color:var(--soft);font-weight:700;font-size:14px}
+.esent{font-size:19px;line-height:2.1;margin:0 0 12px}
+.u{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}.u sub{font-weight:800;color:#c23b22;font-size:12px;margin-left:2px}
+.gap,textarea{width:100%;font:inherit;font-size:16px;border:2px solid #d3e3dd;border-radius:12px;padding:12px 14px;color:var(--pink);background:#fff}
+textarea{resize:vertical;line-height:1.6}
+.cue{background:#fff4d1;border-radius:14px;padding:14px 18px;margin-top:14px}.cue p{margin:0 0 6px}.cue ul{margin:0}
+.enav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.qgrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.qn{width:44px;height:44px;border-radius:10px;border:2px solid #d3e3dd;background:#fff;color:var(--pink);font-weight:800}
+.qn.a{background:#dbe9ff;border-color:#9dbcf0}.qn.c{border-color:var(--acc)}
+.score{background:#f4f8f6;border-radius:16px;padding:16px 18px;margin:14px 0}.score p{margin:0}
+.parts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.parts div{background:#fff;border-radius:12px;padding:10px 14px;display:grid;min-width:120px}
+.parts b{font:800 28px/1.1 'Baloo 2',sans-serif}.parts small{color:var(--soft);font-size:13px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,2fr) auto;gap:12px;align-items:center;padding:6px 0}
+.trk{height:12px;border-radius:9px;background:#e3ece8;overflow:hidden}.trk i{display:block;height:100%;background:#2a9d5c}
+.wbox{border-top:1px solid var(--line);margin-top:16px;padding-top:6px}.wbox h3,.wbox h4{font-family:'Baloo 2',sans-serif;margin:10px 0 6px}
+.essay{white-space:pre-wrap;font:inherit;background:#f4f8f6;border-radius:12px;padding:12px 14px;max-height:30vh;overflow:auto}
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}.chk li{display:flex;gap:10px;align-items:start}.chk input{width:22px;height:22px;margin-top:2px;flex:none}
+.note2{color:var(--soft);font-size:14px}
+.rev summary{cursor:pointer;font:800 22px/1.2 'Baloo 2',sans-serif;padding:10px 0;min-height:44px}
+.rev h3{font-family:'Baloo 2',sans-serif;margin:14px 0 6px}
+.ri{border-left:4px solid #2a9d5c;padding:6px 0 6px 14px;margin:10px 0}.ri.no{border-color:#e04f2f}
+.ri p{margin:4px 0}.ri .rh{font-weight:800;font-size:14px;color:var(--soft)}.ri .why{color:var(--soft)}
+.ri details summary{cursor:pointer;color:#1b6b5c;font-weight:800;font-size:14px}
+.hud{display:flex;gap:6px;flex-wrap:wrap}
+.ci{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;background:var(--sun);color:var(--pink);border-radius:18px;padding:16px 20px;margin-bottom:16px}
+.ci h3{font:800 24px/1.1 'Baloo 2',sans-serif;margin:0 0 4px}.ci p{margin:0;max-width:70ch}.ci .meta2{font-weight:800;margin-top:4px;color:#5a4a00}
+.ctag{display:inline-block;margin:14px 0 0;padding:4px 10px;border-radius:999px;background:#eef3f1;color:var(--soft);font-weight:800;font-size:13px}.ctag.f{background:#fff4d1;color:#7a5a00}
+.lesb.lk,.seg.lk{opacity:.55}.seg small svg,.lesb svg{vertical-align:-2px}
+.lock{text-align:center;padding:24px 8px}.lock .lead{margin:0 auto}.lock .acts{justify-content:center}.lkic{color:var(--soft);margin:0}
+.cov{margin-top:18px}.cov summary{cursor:pointer;font:800 22px/1.2 'Baloo 2',sans-serif;min-height:44px;padding:6px 0}.cov h3{font:800 20px/1.2 'Baloo 2',sans-serif;margin:18px 0 6px}
+.covr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px 14px;padding:8px 0;border-top:1px solid var(--line);align-items:center}.covl{display:flex;flex-wrap:wrap;gap:6px}
+.chipl{border:0;background:#fff4d1;color:var(--pink);border-radius:999px;padding:6px 12px;min-height:36px;font-weight:700;font-size:14px;text-align:left}
+@media(max-width:600px){.covr{grid-template-columns:minmax(0,1fr)}}
+.h3s{font:800 20px/1.2 'Baloo 2',sans-serif;margin:16px 0 0}
+@media(max-width:860px){
+ .lgrid{grid-template-columns:minmax(0,1fr)}
+ #lesList{position:static;display:flex;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+ .lesb{flex:none;width:230px;scroll-snap-align:start}
+}
+@media(max-width:600px){#stage{aspect-ratio:4/5}.who{grid-template-columns:72px minmax(0,1fr)}.pt{width:72px;height:72px}.big{font-size:44px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+ <h1><a href="./" style="color:inherit;text-decoration:none" aria-label="Kembali ke beranda ur.learning">ur.learning</a></h1>
+ <nav class="tabs" aria-label="Mode"><button class="tab" data-v="belajar">Belajar</button><button class="tab" data-v="kota">Kota</button><button class="tab" data-v="ujian">Ujian</button></nav>
+ <div class="hud"><span class="pill" id="hStreak">Streak 0 hari</span><span class="pill" id="hCoin">0 koin</span></div>
+</header>
+
+<main class="wrap">
+ <section class="view" id="v-belajar">
+  <div class="vh"><div><h2>Teori, satu per satu</h2><p>Empat level grammar dari Beginner (A1) sampai Advanced (B2–C1), plus strategi ujian TOEFL, TOEIC, dan IELTS. Baca rumus dan contohnya, dengar pengucapannya, lalu buktikan lewat mini-test sebelum lanjut.</p></div><div class="seg-wrap" id="cSeg" role="group" aria-label="Level teori"></div></div>
+  <section class="ci" id="ciCard" aria-label="Check-in harian"></section>
+  <div id="lProg"></div>
+  <div class="lgrid"><nav id="lesList" aria-label="Daftar pelajaran"></nav><article class="paper" id="lesson"></article></div>
+  <details class="cov paper" id="cov"></details>
+ </section>
+
+ <section class="view" id="v-kota" hidden>
+  <div class="vh"><div><h2>Sehari di Kota Kata</h2><p>Latihan ngobrol dari pagi sampai malam. Jalan pakai panah atau WASD, atau ketuk gedungnya.</p></div><div class="seg-wrap" id="lvSeg" role="group" aria-label="Level"></div></div>
+  <div class="tnote" id="tNote" hidden></div>
+  <div id="stage" aria-label="Kota 3D. Ketuk gedung untuk berjalan ke sana."></div>
+  <div class="under"><p id="hint">Jalan pakai panah / WASD, atau ketuk gedung yang mau didatangi.</p><button class="btn" id="bEnter" hidden>Masuk</button></div>
+  <div class="day"><h3>Jadwal hari ini</h3><div id="list"></div></div>
+ </section>
+
+ <section class="view" id="v-ujian" hidden>
+  <div class="vh"><div><h2>Latihan ujian internasional</h2><p>Versi mini dengan format dan gaya soal seperti ujian resmi, lengkap dengan timer, audio, skor perkiraan, dan pembahasan tiap soal.</p></div></div>
+  <p class="disc">Semua soal di sini buatan sendiri, bukan soal resmi, dan skornya hanya perkiraan. TOEFL dan TOEIC adalah merek dagang ETS; IELTS dimiliki British Council, IDP, dan Cambridge University Press &amp; Assessment. ur.learning tidak berafiliasi dengan lembaga-lembaga tersebut.</p>
+  <div id="exGrid"></div>
+ </section>
+</main>
+
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/town-data.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/lessons-a2.js"></script>
+<script src="js/lessons-b1.js"></script>
+<script src="js/lessons-c1.js"></script>
+<script src="js/lessons-hard.js"></script>
+<script src="js/lessons-more.js"></script>
+<script src="js/lessons-exam.js"></script>
+<script src="js/lessons-eim.js"></script>
+<script src="js/exams.js"></script>
+<script src="js/town3d.js"></script>
+<script src="js/mini-generator.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
