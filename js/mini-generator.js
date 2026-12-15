@@ -15,7 +15,7 @@ poss~The two teachers share a room at #. It is the ___ room.~teachers'~teacher's
 poss~The children left their bags at #. These are the ___ bags.~children's~childrens'~childrens~childrens's~Children jamak tak berakhiran s, jadi tambahkan 's.
 art~@ needs ___ hour to finish the %.~an~a~the~—~Hour dimulai dengan bunyi vokal; an.
 art~@ is ___ university student.~a~an~—~some~University diawali bunyi /y/, jadi a.
-art~@ bought a %. ___ % was expensive.~The~A~An~Some~Benda telah dikenalkan, gunakan the.
+art~@ bought a new %. ___ % was expensive.~The~A~An~Some~Benda telah dikenalkan, gunakan the.
 dem~@ is holding one % in their hand. ___ is heavy.~This~These~Those~They~This untuk satu benda dekat.
 dem~@ points to two bags across the room. ___ are mine.~Those~That~This~It~Those untuk benda jamak jauh.
 dem~@ holds several photos nearby. ___ photos are new.~These~This~That~It~These untuk benda jamak dekat.
@@ -66,7 +66,7 @@ quant~How ___ pages did @ read?~many~much~little~any~Pages jamak terhitung.
 quant~@ needs ___ more information before deciding.~some~a few~many~an~Information tak terhitung; some cocok.
 indef~@ checked every room, but found ___ inside. (tak seorang pun)~nobody~anybody~everybody~somebody~Nobody berarti tak seorang pun.
 indef~@ has ___ important to tell you. (sesuatu)~something~anything~nothing~everything~Something berarti sesuatu.
-indef~@ didn't see ___ at #.~anyone~no one~everyone~someone~Konteks negatif biasa memakai anyone, tanpa negasi ganda.
+indef~@ didn't see ___ at #. (tak seorang pun)~anyone~no one~everyone~someone~Konteks negatif biasa memakai anyone, tanpa negasi ganda.
 refl~@ repaired the % without help. @ did it ___. (perempuan)~herself~her~hers~she~Herself menekankan tindakan sendiri.
 refl~@ and I introduced ___ to the new teacher.~ourselves~ourself~usself~themselves~Subjek we memakai ourselves.
 refl~The children at # dressed ___.~themselves~themself~theirselves~them~Reflexive jamak untuk they adalah themselves.
@@ -203,7 +203,7 @@ tl1~@ says: 'The % wasn't nearly as hard as I expected.' Meaning?~It was easier 
 tl1~@ says: 'I barely made it to # on time.' Meaning?~They arrived just in time.~They arrived very early.~They missed it completely.~They stayed home.~Barely menandai hampir gagal.
 tl1~@ says: 'The % could have been clearer.' Meaning?~It was not as clear as desired.~It was perfectly clear.~It was never written.~It was too short to exist.~Could have been clearer menyiratkan kekurangan.
 tl2~@ says: 'Why don't you check the % again?' Function?~Giving advice.~Refusing permission.~Reporting an accident.~Asking for a location.~Why don't you memberi saran.
-tl2~At #, @ says: 'Your prescription is ready.' Most likely speaker?~A pharmacist.~A pilot.~A musician.~A carpenter.~Prescription mengarah pada apoteker.
+tl2~At a pharmacy, @ says: 'Your prescription is ready.' Most likely speaker?~A pharmacist.~A pilot.~A musician.~A carpenter.~Prescription mengarah pada apoteker.
 tl2~@ hears: 'The % was signed by the director.' Who signed it?~The director.~The person listening.~Nobody.~The receptionist.~By menunjukkan pelaku pasif.
 tl3~@ says: 'I couldn't agree more.' Meaning?~Complete agreement.~Strong disagreement.~Uncertainty about the topic.~A request to leave.~Couldn't agree more berarti sangat setuju.
 tl3~@ gives a talk: 'First we'll discuss the problem, then two solutions.' What should you track?~The sequence of problem and solutions.~Every spelling detail.~Only the speaker's name.~Unrelated background noise.~Penanda urutan menunjukkan struktur.
@@ -216,7 +216,7 @@ tr2~Passage: The % was concise, containing only essential details. Concise means
 tr2~Where would you expect to find @'s definition of a new term in an article?~Near its first use.~Always in the final sentence.~Only in the page number.~Never near the term.~Definisi biasanya dekat kemunculan pertama.
 il1~You hear @ say: 'Not Monday—Tuesday, at #.' Which day is correct?~Tuesday~Monday~Wednesday~Friday~Koreksi setelah not menentukan jawaban.
 il1~@ says: 'Go past the library and turn left.' Which action follows passing the library?~Turn left.~Turn right.~Stop before it.~Go back home.~Ikuti urutan arah.
-il1~The form asks for a surname. @ says: 'My first name is Sam, my surname is Lee.' Answer?~Lee~Sam~Sam Lee~First~Surname berarti nama keluarga.
+il1~The form asks for a surname. The speaker says: 'My first name is @, my surname is Lee.' Answer?~Lee~@~@ Lee~First~Surname berarti nama keluarga.
 il2~@ says: 'I expected problems, but the project worked surprisingly well.' Attitude?~Pleasantly surprised.~Completely indifferent.~Very disappointed.~Certain it failed.~But dan surprisingly menunjukkan perubahan sikap.
 il2~@ explains: 'Wash the samples, then dry them, then label them.' What follows washing?~Drying.~Labeling.~Discarding.~Mixing.~Then menandai urutan proses.
 il2~@ says: 'Unlike last year, demand at # is falling.' What changed?~Demand is now falling.~Demand is now guaranteed to rise.~There was no change.~The location vanished.~Unlike menunjukkan kontras waktu.
@@ -226,8 +226,8 @@ ir1~Passage: @ created a % for new employees. Statement: It was designed for new
 ir2~Passage: @ argues that remote work can reduce commuting time. Claim: Remote work always improves health. Answer?~Not Given~True~False~Both True and False~Klaim kesehatan tidak dibahas.
 ir2~Passage: @ supports extending library hours at #. Claim: @ opposes longer opening hours. Answer?~No~Yes~Not Given~Both Yes and No~Klaim bertentangan dengan pendapat.
 ir2~Passage: Entry to # is free on Sunday only. Claim: Entry is free on Monday. Answer?~False~True~Not Given~Both True and False~Only Sunday secara eksplisit mengecualikan Monday.
-iw1~Chart: @ records sales of 20 in May and 40 in June. Accurate summary?~Sales doubled.~Sales fell by half.~Sales were unchanged.~Sales tripled.~40 adalah dua kali 20.
-iw1~Chart: At #, category A has 60 units, B has 30. Accurate comparison?~A has twice as many units as B.~B has twice as many as A.~Both have equal units.~A has three times as many.~60/30 = 2.
+iw1~Chart: @ records sales of {base} in May and {double} in June. Accurate summary?~Sales doubled.~Sales fell by half.~Sales were unchanged.~Sales tripled.~{double} adalah dua kali {base}.
+iw1~Chart: At #, category A has {double} units, B has {base}. Accurate comparison?~A has twice as many units as B.~B has twice as many as A.~Both have equal units.~A has three times as many.~{double}/{base} = 2.
 iw1~For a Task 1 report on a chart, what belongs in an overview?~The major trends and contrasts.~An unsupported personal opinion.~Every number in random order.~A fictional cause.~Overview menyoroti pola besar.
 iw2~Process at #: collect, filter, then heat water. Correct description?~After filtration, the water is heated.~The water is heated before collection.~Water is never filtered.~The process has no order.~Proses mengikuti urutan yang diberikan.
 iw2~Map: A park at # becomes a car park. Accurate sentence?~The park was replaced by a car park.~The park doubled in size.~The car park was removed before the park.~Nothing changed.~Was replaced by menjelaskan penggantian.
@@ -260,6 +260,9 @@ const expanded=(row)=>{
  for(const [symbol,values] of Object.entries(variables)){
   if(!JSON.stringify(row).includes(symbol))continue;
   list=list.flatMap(q=>values.map(v=>{const sub=s=>s.split(symbol).join(v);return {q:sub(q.q),o:q.o.map(sub),w:sub(q.w)}}));
+ }
+ if(JSON.stringify(row).includes('{base}')){
+  list=list.flatMap(q=>[12,15,20,25,30,40,50,75].map(n=>{const sub=s=>s.replaceAll('{base}',String(n)).replaceAll('{double}',String(n*2));return {q:sub(q.q),o:q.o.map(sub),w:sub(q.w)}}));
  }
  return list;
 };
