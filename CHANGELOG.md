@@ -2,6 +2,11 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v1.9.1 · 2026-12-15 · Perbaikan audio Kids
+- Audio pengucapan memakai MP3 yang disertakan di aplikasi, tidak lagi bergantung pada suara bawaan perangkat.
+- Pembaca suara browser tetap menjadi cadangan, dengan deteksi gagal putar dan batas waktu.
+- Progres Kids dan English tetap utuh.
+
 ## v1.9 · 2026-12-15 · Dua dunia belajar + ur.learning Kids
 - Beranda baru menjadi hub untuk ur.learning English (remaja/dewasa) dan ur.learning Kids (usia dini hingga 7 tahun, dengan pendamping untuk anak yang belum bisa membaca). Struktur siap ditambah mata pelajaran lain.
 - Kelas English pindah ke `english.html`; tautan lama dengan hash belajar/kota/ujian diarahkan ke halaman baru. Kunci progres `kotakata-v1`, check-in, kota, ujian, dan aturan kelulusan tetap dipertahankan.
