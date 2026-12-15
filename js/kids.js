@@ -142,8 +142,8 @@ function renderGame(){
  const m=modes.find(x=>x.id===g.mode),memory=g.mode==='memory',w=memory?null:current();
  const count=memory?g.matched.length/2:g.i,total=memory?3:g.words.length;
  const sticker=g.mode==='sticker',trace=g.mode==='trace';
- const limit=sticker?g.words.length/2:total;
- const progress=sticker?g.i/2+Number(g.ready):memory?count:g.i+(trace&&g.ready?1:0);
+ const limit=sticker?g.words.length/3:total;
+ const progress=sticker?g.i/3+Number(g.ready):memory?count:g.i+(trace&&g.ready?1:0);
  let body='';
  if(sticker){body=stickerBody(g)}else if(trace){body=traceBody(g)}else if(memory){
   body=title('h2','Temukan pasangannya!')+subtitle('Buka dua kartu. Pasangkan gambar dan kata yang sama. Kartu kata bisa berbunyi saat dibuka.')+
@@ -207,7 +207,7 @@ function finish(){
 const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 function accepted(w,s){
  const t=norm(s),target=norm(w.en);if(t===target)return true;
- const alt={a:['ay','eh'],b:['bee','be'],c:['see','sea'],d:['dee'],e:['ee'],f:['eff'],g:['gee','je'],h:['aitch','age'],i:['eye','aye'],j:['jay'],k:['kay'],l:['ell','el'],one:['1'],two:['2','to','too'],three:['3'],four:['4','for'],five:['5'],six:['6'],seven:['7'],eight:['8','ate'],nine:['9'],ten:['10'],eleven:['11'],twelve:['12'],goodbye:['good bye'],bike:['bicycle'],plane:['airplane','aeroplane']};
+ const alt={a:['ay','eh'],b:['bee','be'],c:['see','sea'],d:['dee'],e:['ee'],f:['eff'],g:['gee','je'],h:['aitch','age'],i:['eye','aye'],j:['jay'],k:['kay'],l:['ell','el'],m:['em'],n:['en'],o:['oh'],p:['pee','pea'],q:['cue','queue'],r:['ar','are'],one:['1'],two:['2','to','too'],three:['3'],four:['4','for'],five:['5'],six:['6'],seven:['7'],eight:['8','ate'],nine:['9'],ten:['10'],eleven:['11'],twelve:['12'],thirteen:['13'],fourteen:['14'],fifteen:['15'],sixteen:['16'],seventeen:['17'],eighteen:['18'],goodbye:['good bye'],bike:['bicycle'],plane:['airplane','aeroplane']};
  return (alt[target]||[]).includes(t);
 }
 async function checkLocal(install=false){
@@ -295,6 +295,18 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopVoice(
 
 // Original hands-on playbook games. No artwork or text imported from workbooks.
 const TRACE={
+ letterM:'M34 116 V24 L80 84 L126 24 V116',
+ letterN:'M43 116 V24 L117 116 V24',
+ letterO:'M80 24 C22 24 22 116 80 116 C138 116 138 24 80 24',
+ letterP:'M43 116 V24 H87 Q124 24 124 49 Q124 74 87 74 H43',
+ letterQ:'M80 24 C22 24 22 116 80 116 C138 116 138 24 80 24 M91 91 L127 124',
+ letterR:'M43 116 V24 H87 Q124 24 124 49 Q124 74 87 74 H43 M80 74 L125 116',
+ n13:'M18 42 L39 24 V116 M74 31 Q109 13 133 36 Q151 56 114 69 Q149 76 138 103 Q121 126 74 112',
+ n14:'M18 42 L39 24 V116 M120 24 L70 88 H142 M120 24 V116',
+ n15:'M18 42 L39 24 V116 M139 24 H78 L74 69 Q106 54 128 69 Q151 89 131 111 Q105 130 75 109',
+ n16:'M18 42 L39 24 V116 M136 30 Q111 9 87 42 Q69 69 79 97 Q91 126 120 115 Q149 105 142 79 Q136 56 109 60 Q87 63 79 84',
+ n17:'M18 42 L39 24 V116 M73 24 H143 L94 116',
+ n18:'M18 42 L39 24 V116 M108 70 C60 70 60 24 108 24 C156 24 156 70 108 70 C60 70 60 116 108 116 C156 116 156 70 108 70',
  heart:'M80 116 C-3 65 34 17 80 45 C126 17 163 65 80 116 Z',
  rectangle:'M21 37 H139 V103 H21 Z',
  oval:'M80 33 A54 36 0 1 1 79.9 33',
@@ -336,21 +348,21 @@ function silhouette(w,index){
  // Alpha mask of the original vector art; an outer contour, not its internal colors.
  return '<svg viewBox="0 0 160 140" aria-hidden="true"><defs><filter id="'+id+'" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="edge"/><feFlood flood-color="#83968a" result="line"/><feComposite in="line" in2="edge" operator="in" result="outer"/><feFlood flood-color="#e8e4d8" result="tone"/><feComposite in="tone" in2="SourceAlpha" operator="in" result="inner"/><feMerge><feMergeNode in="outer"/><feMergeNode in="inner"/></feMerge></filter></defs><g filter="url(#'+id+')">'+body+'</g></svg>';
 }
-// Six stages of two distinct stickers. Rotate which words receive visual support.
+// Six stages of three distinct stickers. Rotate which words receive visual support.
 function stickerWords(w){
- const words=takeWords(w,'sticker',12),key=w.id+'|sticker-assisted';
+ const words=takeWords(w,'sticker',18),key=w.id+'|sticker-assisted';
  const previous=new Set(Array.isArray(rotation[key])?rotation[key]:[]);
  const ordered=mix(words).sort((a,b)=>Number(previous.has(a.en))-Number(previous.has(b.en)));
- const assisted=ordered.slice(0,4),independent=mix(ordered.slice(4));
+ const assisted=ordered.slice(0,6),independent=mix(ordered.slice(6));
  rotation[key]=assisted.map(x=>x.en);saveRotation();
  return [...mix(assisted),...independent];
 }
 function prepareSticker(){
- const g=game;g.slots=g.words.slice(g.i,g.i+2);g.tray=mix(g.slots.map((_,i)=>i));g.placed=[];g.selected=-1;g.ready=false;notice='';g.hints=g.i<4?g.slots.map((_,i)=>i):[];
+ const g=game;g.slots=g.words.slice(g.i,g.i+3);g.tray=mix(g.slots.map((_,i)=>i));g.placed=[];g.selected=-1;g.ready=false;notice='';g.hints=g.i<6?g.slots.map((_,i)=>i):[];
 }
 function stickerBody(g){
- return title('h2','Isi papan stiker!')+subtitle(g.i<4?'Seret gambar ke siluet yang cocok. Baca atau dengarkan kata Inggrisnya.':'Sekarang tanpa siluet! Baca atau dengarkan kata, lalu tempel gambar yang tepat.')+
- '<p class="sticker-level">Stage '+(g.i/2+1)+' / 6 · '+(g.i<4?'Dengan bantuan':'Mandiri')+'</p>'+
+ return title('h2','Isi papan stiker!')+subtitle(g.i<6?'Seret gambar ke siluet yang cocok. Baca atau dengarkan kata Inggrisnya.':'Sekarang tanpa siluet! Baca atau dengarkan kata, lalu tempel gambar yang tepat.')+
+ '<p class="sticker-level">Stage '+(g.i/3+1)+' / 6 · '+(g.i<6?'Dengan bantuan':'Mandiri')+'</p>'+
  '<div class="sticker-board">'+g.slots.map((w,i)=>{
   const filled=g.placed.includes(i),hint=g.hints.includes(i);
   return '<div class="sticker-slot'+(filled?' filled':hint?' hinted':' blank')+'"><button type="button" class="drop-target" data-act="sticker-drop" data-i="'+i+'" aria-label="'+(filled?'Sudah terpasang: ':'Tempel pada ')+esc(w.en)+'" '+(filled?'disabled':'')+'><span class="slot-art">'+(filled?icons[w.icon]:hint?silhouette(w,i):'')+'</span><span class="slot-label" lang="en">'+esc(w.en)+'</span>'+(filled?'<span class="slot-check" aria-label="Benar">✓</span>':'')+'</button>'+btn('sticker-hear','♫ Dengar','preview','data-i="'+i+'" aria-label="Dengar '+esc(w.en)+'"')+'</div>';
