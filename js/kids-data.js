@@ -61,6 +61,72 @@ const W=[
  {id:'letters',title:'Alphabet Garden',desc:'Huruf A–F dan kata',bg:'#e3dcf3',edge:'#c5b7dd',cover:'letterA',words:letters.map(([l,w,id])=>word(l,'Huruf '+l,'letter'+l,{example:w,exampleID:id,exampleIcon:w}))},
  {id:'talk',title:'Talking Buddy',desc:'Kata ramah sehari-hari',bg:'#f5d8c2',edge:'#e1bda2',cover:'hello',words:[word('hello','halo','hello'),word('goodbye','sampai jumpa','bye'),word('thank you','terima kasih','thanks'),word('please','tolong / silakan','please'),word('yes','iya','yes'),word('no','tidak','no'),word('sorry','maaf','sorry')]}
 ];
+
+// More original, simple vector illustrations. Each vocabulary item has its own visual.
+const more={
+ spoon:['sendok','<ellipse cx="80" cy="42" rx="23" ry="30" fill="#a5c4cc" stroke="#6e929e" stroke-width="3"/><rect x="73" y="68" width="14" height="55" rx="7" fill="#81a8b3"/>'],
+ plate:['piring','<circle cx="80" cy="69" r="53" fill="#e9e9e0" stroke="#8da7a5" stroke-width="3"/><circle cx="80" cy="69" r="36" fill="#fffdf4" stroke="#b9c8c0" stroke-width="3"/>'],
+ clock:['jam','<circle cx="80" cy="68" r="53" fill="#e3a96d"/><circle cx="80" cy="68" r="44" fill="#fff4da"/><path d="M80 36v32l25 10" stroke="#48655b" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#48655b"><circle cx="80" cy="29" r="3"/><circle cx="119" cy="68" r="3"/><circle cx="80" cy="107" r="3"/><circle cx="41" cy="68" r="3"/></g>'],
+ lamp:['lampu','<path d="M53 20h54l23 63H30Z" fill="#f1c76a" stroke="#d5a34f" stroke-width="2"/><path d="M80 83v33" stroke="#866b56" stroke-width="9"/><ellipse cx="80" cy="119" rx="35" ry="7" fill="#866b56"/>'],
+ pillow:['bantal','<rect x="24" y="33" width="112" height="78" rx="22" fill="#91b6d2" stroke="#6e9cb8" stroke-width="3"/><path d="M34 45q46 12 92 0M34 99q46-12 92 0" fill="none" stroke="#c9dfeb" stroke-width="3"/>'],
+ shoes:['sepatu','<g fill="#d77c68" stroke="#a65e50" stroke-width="2"><path d="M14 60h35l7 22 23 9q12 6 8 20H14Z"/><path d="M87 41h34l7 23 20 10q10 7 6 19H87Z"/></g><path d="M15 104h70M89 86h63" stroke="#f8e5c7" stroke-width="8"/><path d="m35 68 19 0m-15 9 18 0m48-28 17 0m-14 10 18 0" stroke="#fff4da" stroke-width="3"/>'],
+ lion:['singa','<path d="M80 10 92 20 109 16 114 33 132 38 129 55 143 69 129 83 132 100 114 106 109 123 92 119 80 130 68 119 51 123 46 106 28 100 31 83 17 69 31 55 28 38 46 33 51 16 68 20Z" fill="#d78a43"/><circle cx="80" cy="70" r="42" fill="#f4c579"/>'+face(80,62)],
+ frog:['katak','<ellipse cx="80" cy="88" rx="54" ry="34" fill="#79b978"/><circle cx="49" cy="47" r="22" fill="#79b978"/><circle cx="111" cy="47" r="22" fill="#79b978"/><circle cx="49" cy="43" r="11" fill="#fff3d5"/><circle cx="111" cy="43" r="11" fill="#fff3d5"/><circle cx="49" cy="43" r="5" fill="#344c46"/><circle cx="111" cy="43" r="5" fill="#344c46"/><path d="M57 87q23 20 46 0" fill="none" stroke="#344c46" stroke-width="4" stroke-linecap="round"/>'],
+ turtle:['kura-kura','<ellipse cx="64" cy="99" rx="20" ry="10" fill="#7baa70"/><ellipse cx="103" cy="99" rx="19" ry="10" fill="#7baa70"/><path d="M26 77 9 91 35 91" fill="#7baa70"/><ellipse cx="78" cy="71" rx="49" ry="37" fill="#58966d"/><path d="m78 42 21 18-8 28H65l-8-28Z" fill="#a9c982" stroke="#457958" stroke-width="3"/><circle cx="132" cy="76" r="19" fill="#8fbe80"/><circle cx="138" cy="71" r="3.5" fill="#344c46"/>'],
+ duck:['bebek','<ellipse cx="70" cy="89" rx="48" ry="32" fill="#f4c458"/><circle cx="104" cy="49" r="32" fill="#f8d16e"/><path d="M127 48 153 55 128 65Z" fill="#dc8c45"/><path d="M40 84q33-12 55 10-29 21-55-10Z" fill="#e9a94f"/><circle cx="111" cy="42" r="4.5" fill="#344c46"/>'],
+ butterfly:['kupu-kupu','<path d="M75 67Q19 3 15 48 9 93 68 91 28 132 64 120L80 83 96 120Q132 132 92 91 151 93 145 48 141 3 85 67Z" fill="#ce98cf" stroke="#9f70ac" stroke-width="3"/><circle cx="40" cy="54" r="12" fill="#f3c87d"/><circle cx="120" cy="54" r="12" fill="#f3c87d"/><rect x="74" y="40" width="12" height="65" rx="6" fill="#6a645b"/><path d="m79 43-13-22m15 22 13-22" stroke="#6a645b" stroke-width="3"/>'],
+ cow:['sapi','<path d="M48 34 34 14 25 35 43 48M112 34l14-20 9 21-18 13" fill="#d5ba88"/><ellipse cx="35" cy="53" rx="23" ry="13" fill="#bca18c"/><ellipse cx="125" cy="53" rx="23" ry="13" fill="#bca18c"/><rect x="40" y="24" width="80" height="91" rx="35" fill="#f8efdc"/><path d="M40 48q29-32 40 1-8 26-40 23" fill="#68685d"/><ellipse cx="80" cy="92" rx="36" ry="22" fill="#e7aaa0"/><circle cx="64" cy="65" r="4" fill="#344c46"/><circle cx="96" cy="65" r="4" fill="#344c46"/><circle cx="67" cy="91" r="4" fill="#9c6761"/><circle cx="93" cy="91" r="4" fill="#9c6761"/>'],
+ orange:['jeruk','<circle cx="80" cy="75" r="47" fill="#eea348"/><path d="M79 30q10-24 32-17-8 22-32 17" fill="#6a9f69"/><path d="M77 34 81 19" stroke="#86694a" stroke-width="4"/><g fill="#f7c16c"><circle cx="50" cy="60" r="4"/><circle cx="64" cy="85" r="3"/><circle cx="104" cy="93" r="4"/></g>'],
+ grapes:['anggur','<path d="M80 27q-1-17 18-18" stroke="#6b925a" stroke-width="5" fill="none"/><path d="M82 28Q49 2 44 22q12 19 38 6" fill="#82b677"/><g fill="#a783c0" stroke="#8b6aa7" stroke-width="2"><circle cx="54" cy="46" r="19"/><circle cx="82" cy="44" r="19"/><circle cx="108" cy="48" r="19"/><circle cx="66" cy="74" r="19"/><circle cx="94" cy="75" r="19"/><circle cx="80" cy="101" r="19"/></g>'],
+ rice:['nasi','<path d="M26 64q4-20 22-23 12-18 32-12 19-6 31 10 23 2 24 25Z" fill="#fffaf0" stroke="#d7cbb6" stroke-width="2"/><path d="M20 65h120q-9 50-60 50T20 65Z" fill="#7eafc0"/><path d="M31 80h98" stroke="#b8d8df" stroke-width="5"/>'],
+ cheese:['keju','<path d="M21 64 109 23 140 65 140 115H21Z" fill="#f4c55d" stroke="#d7a746" stroke-width="3"/><path d="M21 64h119L109 23Z" fill="#ffe49a"/><g fill="#d7a746"><circle cx="53" cy="86" r="9"/><circle cx="91" cy="101" r="8"/><circle cx="117" cy="80" r="6"/><ellipse cx="96" cy="48" rx="11" ry="5"/></g>'],
+ water:['air putih','<path d="M42 20h76l-12 101H54Z" fill="#d8eff1" stroke="#75abbc" stroke-width="3"/><path d="M48 58q32-9 64 0l-8 59H56Z" fill="#81c4db"/><path d="M59 36l3 41" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'],
+ tomato:['tomat','<path d="M80 39C23 11 11 83 44 111q36 22 72 0C149 83 137 11 80 39Z" fill="#d96e5e"/><path d="m80 41-30-12 19-4 11-18 9 18 21 4Z" fill="#619b65"/>'],
+ truck:['truk','<rect x="12" y="34" width="88" height="65" rx="8" fill="#76aeb9"/><path d="M100 56h25l21 25v18h-46Z" fill="#e3a45f"/><path d="M108 62h14l14 18h-28Z" fill="#d7efeb"/><circle cx="40" cy="104" r="16" fill="#405a55"/><circle cx="119" cy="104" r="16" fill="#405a55"/><circle cx="40" cy="104" r="6" fill="#b4c7bf"/><circle cx="119" cy="104" r="6" fill="#b4c7bf"/>'],
+ scooter:['skuter','<circle cx="37" cy="108" r="13" fill="#405a55"/><circle cx="123" cy="108" r="13" fill="#405a55"/><path d="M37 102h78l-15-76h25" stroke="#d7876e" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M91 26h37" stroke="#405a55" stroke-width="8" stroke-linecap="round"/>'],
+ rocket:['roket','<path d="M80 9Q41 41 51 95h58Q119 41 80 9Z" fill="#dbe8e7" stroke="#85a5a9" stroke-width="3"/><path d="M80 9Q62 22 55 44h50Q98 22 80 9Z" fill="#df8876"/><circle cx="80" cy="59" r="15" fill="#7fb8c9"/><path d="M51 73 29 105h26m54-32 22 32h-26" fill="#df8876"/><path d="M65 96q-3 19 15 32 18-13 15-32" fill="#f4c05f"/>'],
+ helicopter:['helikopter','<ellipse cx="70" cy="77" rx="46" ry="29" fill="#e3a664"/><path d="M104 71 145 44 150 58 111 85" fill="#e3a664"/><path d="M31 76q8-25 32-25v32H31Z" fill="#b7dce2"/><path d="M70 48V24M21 24h98M37 112h72m-60-10-7 10m54-10 7 10" stroke="#526c65" stroke-width="5" stroke-linecap="round"/>'],
+ taxi:['taksi','<path d="M25 64 43 31h64l31 33Z" fill="#e1ad45"/><path d="m45 57 13-25h21v25Zm41-25h20l19 25H86Z" fill="#d1e9e4"/><rect x="14" y="58" width="133" height="43" rx="16" fill="#efc356"/><rect x="61" y="20" width="38" height="13" rx="3" fill="#fff0c8" stroke="#a88343"/><text x="80" y="29" font-size="9" text-anchor="middle" fill="#695234" font-weight="bold">TAXI</text><circle cx="43" cy="103" r="16" fill="#344c46"/><circle cx="117" cy="103" r="16" fill="#344c46"/>'],
+ ship:['kapal besar','<path d="M9 96h142l-23 25H33Z" fill="#648fa2"/><rect x="38" y="58" width="84" height="38" rx="4" fill="#e6e3d3"/><rect x="53" y="38" width="50" height="20" fill="#e6e3d3"/><rect x="70" y="14" width="15" height="24" fill="#e28d72"/><path d="M47 71h64M8 129q18-6 36 0t36 0 36 0 36 0" stroke="#87bbc9" stroke-width="5" fill="none"/>'],
+ heart:['hati','<path d="M80 116C-3 65 34 17 80 45 126 17 163 65 80 116Z" fill="#e18c9a" stroke="#be687b" stroke-width="3"/>'],
+ rectangle:['persegi panjang','<rect x="21" y="37" width="118" height="66" rx="3" fill="#fff4d6" stroke="#986bba" stroke-width="9"/>'],
+ oval:['oval','<ellipse cx="80" cy="69" rx="54" ry="36" fill="#fff4d6" stroke="#986bba" stroke-width="9"/>'],
+ diamond:['belah ketupat','<path d="m80 15 54 55-54 55-54-55Z" fill="#fff4d6" stroke="#986bba" stroke-width="9" stroke-linejoin="round"/>']
+};
+for(const [id,entry] of Object.entries(more))I[id]=art(shadow+entry[1]);
+const colorMore={purple:['ungu','#a27ac4'],pink:['merah muda','#eb95ad'],brown:['cokelat','#a17b58'],black:['hitam','#333e3b'],white:['putih','#fffefa'],gray:['abu-abu','#9da9a8']};
+for(const [id,[translation,fill]] of Object.entries(colorMore))I[id]=art(shadow+'<circle cx="80" cy="66" r="50" fill="'+fill+'" stroke="#8b9690" stroke-width="1.5"/>');
+const phrases=[
+ ['good morning','selamat pagi','morning','<path d="M16 105h128" stroke="#659c81" stroke-width="6"/><path d="M37 101a43 43 0 0 1 86 0" fill="#f3bb51"/><path d="M80 20v15M24 45l12 12m100-12-12 12M10 80h14m126 0h-14" stroke="#e7aa47" stroke-width="6" stroke-linecap="round"/>'],
+ ['good night','selamat malam','night','<path d="M102 14a51 51 0 1 0 37 84A50 50 0 0 1 102 14Z" fill="#e6bb6a"/><path d="m125 21 5 12 13 2-10 9 3 13-11-7-11 7 3-13-10-9 13-2Z" fill="#9b87bd"/>'],
+ ['good job','bagus sekali','goodjob','<path d="M30 65h24l22-37q9-12 17 0l-6 30h42q13 0 9 16l-12 38H54l-24-12Z" fill="#e7b582" stroke="#b99066" stroke-width="3"/><rect x="18" y="61" width="34" height="53" rx="7" fill="#7eb6b0"/>'],
+ ['help','tolong','help','<circle cx="80" cy="65" r="48" fill="#83b9c8"/><path d="M80 35v60M50 65h60" stroke="#fff8e6" stroke-width="15" stroke-linecap="round"/>'],
+ ['happy','senang','happy','<circle cx="80" cy="66" r="50" fill="#f4c96e"/>'+face(80,62)+'<path d="M60 86q20 23 40 0" fill="#b96b5e"/>']
+];
+for(const [en,id,icon,body] of phrases)I[icon]=art(shadow+body);
+const extraByWorld={home:['spoon','plate','clock','lamp','pillow','shoes'],animals:['lion','frog','turtle','duck','butterfly','cow'],food:['orange','grapes','rice','cheese','water','tomato'],city:['truck','scooter','rocket','helicopter','taxi','ship']};
+for(const w of W){
+ for(const id of extraByWorld[w.id]||[])w.words.push(word(id,more[id][0],id));
+ if(w.id==='colors'){for(const [id,[translation]] of Object.entries(colorMore))w.words.push(word(id,translation,id));for(const id of ['heart','rectangle','oval','diamond'])w.words.push(word(id,more[id][0],id))}
+ if(w.id==='talk')for(const [en,id,icon] of phrases)w.words.push(word(en,id,icon));
+}
+// Number stickers extend to twelve; use readable 4-column groups for larger amounts.
+const extraNums=['seven','eight','nine','ten','eleven','twelve'],extraNumID=['tujuh','delapan','sembilan','sepuluh','sebelas','dua belas'];
+const numberWorld=W.find(w=>w.id==='numbers');
+for(let n=7;n<=12;n++){
+ let body='';for(let i=0;i<n;i++){let col=i%4,row=Math.floor(i/4);body+='<circle cx="'+(30+col*33)+'" cy="'+(28+row*40)+'" r="12" fill="#efb742" stroke="#cc963a" stroke-width="2"/>'}
+ I['n'+n]=art(body);numberWorld.words.push(word(extraNums[n-7],extraNumID[n-7],'n'+n));
+}
+numberWorld.desc='Berhitung 1–12';
+// Extend alphabet with familiar example words using existing original drawings.
+const extraLetters=[['G','grapes','anggur'],['H','heart','hati'],['I','ice cream','es krim'],['J','juice','jus'],['K','kite','layang-layang'],['L','lion','singa']];
+I['ice cream']=art(shadow+'<path d="M48 64h64L80 127Z" fill="#d9a262"/><path d="M41 63a39 39 0 0 1 78 0Z" fill="#eba3b2"/><path d="m61 83 31 22m7-22-28 22" stroke="#b5824c" stroke-width="2"/>');
+I.juice=art(shadow+'<path d="M45 28h70l-9 95H54Z" fill="#f3b756" stroke="#cf9945" stroke-width="2"/><path d="m83 29 10-22h22" stroke="#6ba89a" stroke-width="5" fill="none"/><circle cx="80" cy="77" r="18" fill="#f7dc92"/>');
+I.kite=art(shadow+'<path d="M80 10 130 58 80 105 30 58Z" fill="#90bfc8" stroke="#6995a3" stroke-width="3"/><path d="M80 10v95M30 58h100" stroke="#e8f1e6" stroke-width="3"/><path d="M80 105q18 10 0 27" stroke="#ba8069" stroke-width="3" fill="none"/>');
+const alphabet=W.find(w=>w.id==='letters');
+for(const [l,w,id] of extraLetters){I['letter'+l]=art('<rect x="13" y="12" width="134" height="116" rx="24" fill="#fff7de" stroke="#c4b4df" stroke-width="3"/><text x="80" y="103" fill="#8464b0" font-family="system-ui,sans-serif" font-size="91" font-weight="800" text-anchor="middle">'+l+'</text>');alphabet.words.push(word(l,'Huruf '+l,'letter'+l,{example:w,exampleID:id,exampleIcon:w}))}
+alphabet.desc='Huruf A–L dan kata';
+
 const hero='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 275" aria-hidden="true"><circle cx="215" cy="128" r="111" fill="#f8e8a6"/><path d="M0 238q105-48 217-10t213-6v53H0" fill="#90c49b"/><g transform="translate(136 42) scale(.98)">'+I.cat.replace(/^<svg[^>]*>|<\/svg>$/g,'')+'</g><g transform="translate(115 153) scale(1.23)">'+I.book.replace(/^<svg[^>]*>|<\/svg>$/g,'')+'</g><g transform="translate(47 134) rotate(-15)"><rect width="63" height="63" rx="15" fill="#e7a085"/><text x="31.5" y="45" text-anchor="middle" fill="#fff5d9" font-family="system-ui" font-size="39" font-weight="900">A</text></g><g transform="translate(325 110) rotate(12)"><rect width="61" height="61" rx="15" fill="#74aebf"/><text x="30.5" y="44" text-anchor="middle" fill="#fff5d9" font-family="system-ui" font-size="38" font-weight="900">B</text></g><g fill="#fff8df"><path d="m83 45 5 12 13 1-10 9 3 12-11-6-11 6 3-12-10-9 13-1z"/><path d="m343 35 5 12 13 1-10 9 3 12-11-6-11 6 3-12-10-9 13-1z"/></g></svg>';
 KK.KIDS={worlds:W,icons:I,hero};
 }
