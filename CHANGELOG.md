@@ -2,6 +2,12 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v1.10 · 2026-12-15 · Hands-on Playbook Kids
+- Sticker Safari di seluruh 8 dunia: dua papan acak berisi tiga siluet dan petunjuk bahasa Inggris; seret stiker gambar ke tempat yang sesuai, atau ketuk stiker dan target. Gambar menempel dan kata diucapkan setelah cocok.
+- Magic Tracing di Rainbow World, Number Island dan Alphabet Garden: ikuti garis bentuk, angka 1–6 dan huruf A–F, dengan titik pemandu, progres goresan, ulang, serta bantuan alternatif.
+- Total 59 aktivitas/bintang unik; bintang lama, kosakata, audio MP3 dan progres English tetap dipertahankan. Ilustrasi dan jalur dibuat dari aset orisinal ur.learning, tanpa mengimpor materi workbook.
+- Tambah pengujian gesture, fallback ketuk, penelusuran garis, dan regresi progres.
+ 
 ## v1.9.1 · 2026-12-15 · Perbaikan audio Kids
 - Audio pengucapan memakai MP3 yang disertakan di aplikasi, tidak lagi bergantung pada suara bawaan perangkat.
 - Pembaca suara browser tetap menjadi cadangan, dengan deteksi gagal putar dan batas waktu.
