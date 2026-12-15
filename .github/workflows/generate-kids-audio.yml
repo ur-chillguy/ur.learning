@@ -1,0 +1,34 @@
+name: Generate Kids audio assets (one-time)
+on:
+  push:
+    branches: [v1.9.1-kids-audio]
+    paths: [.github/workflows/generate-kids-audio.yml]
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v1.9.1-kids-audio
+      - name: Generate all clips and validate media
+        run: |
+          set -euo pipefail
+          if ! ffmpeg -hide_banner -filters 2>/dev/null | grep ' flite ' >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          node scripts/generate-kids-audio.js
+          test "$(find assets/kids-audio -name '*.mp3' | wc -l)" -eq 58
+          du -sh assets/kids-audio
+      - name: Run regression tests
+        run: node tests/smoke.js
+      - name: Commit static clips to this branch
+        run: |
+          git config user.name "ur-chillguy"
+          git config user.email "317591372+ur-chillguy@users.noreply.github.com"
+          git add assets/kids-audio
+          git diff --cached --quiet || git commit -m "Add 58 offline English pronunciation MP3 clips"
+          git push origin HEAD:v1.9.1-kids-audio
