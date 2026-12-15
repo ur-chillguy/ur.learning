@@ -56,14 +56,14 @@ function start(mode){
  if(!world||!modes.some(m=>m.id===mode))return;
  resetActivity();view='game';
  const words=mode==='learn'?world.words.slice():mix(world.words).slice(0,6);
- game={mode,words,i:0,ready:false,choices:[],bad:-1,heard:false,turns:0,open:[],matched:[],lock:false,mem:[],voiceResult:'',fresh:false};
+ game={mode,words,i:0,ready:false,choices:[],bad:-1,heard:false,audioFallback:false,turns:0,open:[],matched:[],lock:false,mem:[],voiceResult:'',fresh:false};
  if(mode==='memory'){const pairs=mix(world.words).slice(0,3);game.mem=mix(pairs.flatMap((w,pair)=>[{w,pair,type:'image'},{w,pair,type:'word'}]));}
  else prepare();
  renderGame();focusTitle();
 }
 function prepare(){
  if(!game||game.i>=game.words.length)return;
- stopVoice();stopAudio();notice='';game.ready=false;game.bad=-1;game.heard=false;game.voiceResult='';
+ stopVoice();stopAudio();notice='';game.ready=false;game.bad=-1;game.heard=false;game.audioFallback=false;game.voiceResult='';
  const w=game.words[game.i];game.choices=mix([w,...mix(world.words.filter(x=>x!==w)).slice(0,2)]);
 }
 const current=()=>game.words[game.i];
@@ -81,11 +81,11 @@ function say(text,lang='en-US',onFail=()=>{}){
  }catch(_){onFail();return false}
 }
 function audioTarget(){
- if(!game)return;const g=game,w=current(),mode=actualMode();
- if(mode==='listen'){g.heard=true;const choices=root.querySelectorAll('.choice');if(!g.ready)choices.forEach((b,j)=>{b.disabled=j===g.bad});const prompt=document.getElementById('listen-tip');if(prompt)prompt.textContent='Pilih gambar yang sesuai dengan suara.';}
+ if(!game)return;const g=game,w=current(),mode=actualMode();if(mode==='speak')stopVoice();
+ if(mode==='listen'){g.heard=true;g.audioFallback=false;const choices=root.querySelectorAll('.choice');if(!g.ready)choices.forEach((b,j)=>{b.disabled=j===g.bad});const prompt=document.getElementById('listen-tip');if(prompt)prompt.textContent='Pilih gambar yang sesuai dengan suara.';}
  say(mode==='learn'&&w.example?w.en+' — '+w.example:w.en,'en-US',()=>{
   if(game!==g)return;
-  if(mode==='listen'){const prompt=document.getElementById('listen-tip');if(prompt)prompt.textContent='Audio tidak tersedia. Cari: '+w.en+' ('+w.id+').';}
+  if(mode==='listen'){g.audioFallback=true;const prompt=document.getElementById('listen-tip');if(prompt)prompt.textContent='Audio tidak tersedia. Cari: '+w.en+' ('+w.id+').';}
   else status('Suara belum tersedia. Minta orang dewasa membacakan kata ini.');
  });
 }
@@ -107,7 +107,7 @@ function renderGame(){
    (w.example?'<div style="display:flex;align-items:center;justify-content:center;gap:10px"><div style="width:70px">'+icons[w.exampleIcon]+'</div><p><b lang="en">'+esc(w.example)+'</b><br>'+esc(w.exampleID)+'</p></div>':'')+
    '<div class="controls">'+btn('hear','♫ Dengar','audio')+btn('next',g.i===total-1?'Selesai ★':'Halaman berikutnya →')+'</div>'+feedback(notice);
  }else if(actualMode()==='listen'){
-  body=title('h2','Gambar mana yang benar?')+'<p id="listen-tip" class="subtitle">'+(g.heard?'Pilih gambar yang sesuai dengan suara.':'Ketuk tombol suara terlebih dahulu.')+'</p>'+
+  body=title('h2','Gambar mana yang benar?')+'<p id="listen-tip" class="subtitle">'+(g.audioFallback?'Audio tidak tersedia. Cari: '+esc(w.en)+' ('+esc(w.id)+').':g.heard?'Pilih gambar yang sesuai dengan suara.':'Ketuk tombol suara terlebih dahulu.')+'</p>'+
    '<div class="controls">'+btn('hear','♫ '+(g.heard?'Dengar lagi':'Dengarkan kata'),'audio')+'</div><div class="choices">'+g.choices.map((x,j)=>'<button type="button" data-act="choose" data-i="'+j+'" class="choice'+(g.ready&&x===w?' good':g.bad===j?' wrong':'')+'" aria-label="Gambar '+esc(x.id)+'" '+(!g.heard||g.ready||g.bad===j?'disabled':'')+'>'+icons[x.icon]+'</button>').join('')+'</div>'+feedback(notice)+(g.ready?'<div class="controls">'+btn('next','Lanjut →')+'</div>':'');
  }else if(actualMode()==='match'){
   body=title('h2',world.id==='numbers'?'Ada berapa bintang?':'Apa bahasa Inggrisnya?')+subtitle('Pilih kata yang cocok. Ketuk ♫ untuk mendengar pilihan.')+picture(w)+
@@ -116,7 +116,7 @@ function renderGame(){
   body=title('h2','Ucapkan bersama Buddy')+picture(w)+'<div class="word" lang="en">'+esc(w.en)+'</div><p class="translation">'+esc(w.id)+'</p>'+
    '<div class="controls">'+btn('hear','♫ Contoh suara','audio')+(g.ready?btn('next','Lanjut →'):btn('mic','◉ Ucapkan','primary',adultVoice?'':'aria-label="Ucapkan, perlu izin orang tua"'))+'</div>'+feedback(notice)+
    '<details class="notice" '+(!g.ready?'open':'')+'><summary>Untuk pendamping: tes suara & pilihan manual</summary><p>Uji otomatis hanya memakai pengenalan suara di perangkat jika tersedia. Tidak ada rekaman yang disimpan. Hasil menunjukkan apakah kata dikenali, bukan kualitas aksen.</p>'+
-   (!g.ready?'<div class="controls" style="justify-content:flex-start">'+(!adultVoice?btn('adult','Saya pendamping, izinkan uji lokal','secondary'):'')+btn('adult-check','Saya pendamping, anak sudah berlatih','secondary')+'</div>':'<p>Latihan dicatat sebagai '+(g.voiceResult==='local'?'kata dikenali secara lokal.':'latihan bersama pendamping.')+'</p>')+'</details>';
+   (!g.ready?'<div class="controls" style="justify-content:flex-start">'+btn('adult',adultVoice?'Pendamping: cek/pasang paket lokal':'Saya pendamping, izinkan uji lokal','secondary')+btn('adult-check','Saya pendamping, anak sudah berlatih','secondary')+'</div>':'<p>Latihan dicatat sebagai '+(g.voiceResult==='local'?'kata dikenali secara lokal.':'latihan bersama pendamping.')+'</p>')+'</details>';
  }
  root.innerHTML='<section class="game"><div class="gamebar">'+btn('back-world','← Dunia','back')+'<div class="track" role="progressbar" aria-label="Progres kegiatan" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+progress+'"><i style="width:'+progress/total*100+'%"></i></div><b>'+(memory?count:Math.min(g.i+1,total))+' / '+total+'</b></div><div class="playpanel"><span class="eyebrow">'+esc(world.title)+' · '+m.title+'</span>'+body+'</div></section>';
 }
