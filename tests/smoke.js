@@ -70,7 +70,8 @@ const kidsWindow={KK:{},scrollTo(){},confirm(){return true},addEventListener(){}
 new Function('window','KK',read('js/kids-data.js'))(kidsWindow,kidsWindow.KK);
 const D=kidsWindow.KK.KIDS;
 assert(D.worlds.length===8,'kids world count');
-for(const w of D.worlds){assert(new Set(w.words.map(x=>x.en)).size===w.words.length,'duplicate kids word '+w.id);for(const x of w.words){assert(D.icons[x.icon]&&D.icons[x.icon].startsWith('<svg'),'missing icon '+x.icon);if(x.exampleIcon)assert(D.icons[x.exampleIcon],'missing letter example')}}
+assert(D.worlds.reduce((n,w)=>n+w.words.length,0)===102,'vocabulary total');
+for(const w of D.worlds){assert(w.words.length>=12,'world pool too small');assert(new Set(w.words.map(x=>x.en)).size===w.words.length,'duplicate kids word '+w.id);for(const x of w.words){assert(D.icons[x.icon]&&D.icons[x.icon].startsWith('<svg'),'missing icon '+x.icon);if(x.exampleIcon)assert(D.icons[x.exampleIcon],'missing letter example')}}
 const kd=dom(),root=kd.document.getElementById('main');
 root.querySelectorAll=function(sel){return sel==='.choice'?Array.from({length:3},()=>kd.node()):[]};
 root.querySelector=function(){return kd.node()};
@@ -84,9 +85,11 @@ for(const w of D.worlds){
  click('world',{id:w.id});assert(x.view()==='world','world navigation failed');
  for(const m of x.modesFor(w)){
   click('start',{id:m.id});assert(x.view()==='game','game start failed '+m.id);const g=x.game();
+  assert(new Set(g.words.map(w=>w.en)).size===g.words.length,'duplicate targets');
   if(m.id==='sticker'){
    click('finish');assert(x.view()==='game','sticker completed early');
    for(let round=0;round<2;round++){
+    assert(g.hints.length===(round===0?2:0),'wrong silhouette quota');
     click('sticker-pick',{i:'0'});click('sticker-drop',{i:'1'});assert(g.placed.length===0,'wrong sticker accepted');
     for(let i=0;i<3;i++){if(g.selected!==i)click('sticker-pick',{i:String(i)});click('sticker-drop',{i:String(i)});assert(g.placed.length===i+1,'sticker did not snap')}
     click('sticker-next');
@@ -116,6 +119,21 @@ for(const w of D.worlds){
   click('back-world');assert(x.view()==='world','return from game failed');
  }
  click('map');assert(x.view()==='map','map return failed');
+}
+// Verify rotation across multiple replays and balanced distractors within each session.
+for(const w of D.worlds){
+ click('world',{id:w.id});let prev=[];
+ for(let j=0;j<6;j++){
+  click('start',{id:'sticker'});const words=x.game().words.map(w=>w.en);
+  assert(words.length===6&&new Set(words).size===6,'sticker target repeat');
+  assert(words.every(w=>!prev.includes(w)),'sticker replay repeated target '+w.id);
+  prev=words;click('back-world');
+ }
+ click('start',{id:'match'});const g=x.game(),seen=new Map();
+ for(let j=0;j<6;j++){const target=g.words[j];for(const item of g.choices.filter(q=>q!==target)){assert(!g.words.includes(item),'distractor reused target');seen.set(item.en,(seen.get(item.en)||0)+1)}
+  click('choose',{i:String(g.choices.indexOf(target))});click('next');
+ }
+ assert(Math.max(...seen.values())<=2,'excessive distractor repetition');click('map');
 }
 assert(games===59,'game count');assert(JSON.parse(store['ur.learning-kids-v1'])&&x.stars()===59,'progress not saved');
 click('world',{id:D.worlds[0].id});click('start',{id:'learn'});for(let j=0;j<x.game().words.length;j++)click('next');assert(x.stars()===59,'replay awarded duplicate star');
