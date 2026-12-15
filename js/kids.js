@@ -29,7 +29,13 @@ const status=text=>{const el=document.getElementById('status');if(el)el.textCont
 const setTint=w=>root.style.setProperty('--tint',w?w.bg:'#f9e4a4');
 const focusTitle=()=>{const t=document.getElementById('screen-title');if(t)t.focus({preventScroll:true});window.scrollTo({top:0,behavior:'auto'})};
 const stopVoice=()=>{voiceOp++;clearTimeout(speechTimer);if(rec){const old=rec;rec=null;try{old.abort()}catch(_){}}};
-const stopAudio=()=>{ttsOp++;if(tts)try{speechSynthesis.cancel()}catch(_){}};
+let player=null,utterance=null,audioTimer=null;
+const stopAudio=()=>{
+ ttsOp++;clearTimeout(audioTimer);
+ if(player){const p=player;player=null;p.onplaying=p.onended=p.onerror=null;try{p.pause();p.removeAttribute('src');p.load()}catch(_){}}
+ if(tts)try{window.speechSynthesis.cancel()}catch(_){}
+ utterance=null;
+};
 function resetActivity(){epoch++;stopVoice();stopAudio();notice=''}
 function goMap(){resetActivity();game=null;world=null;view='map';renderMap();focusTitle()}
 function goWorld(w){if(!w)return;resetActivity();game=null;world=w;view='world';renderWorld();focusTitle()}
@@ -49,7 +55,7 @@ function renderParent(){
  resetActivity();game=null;view='parent';setTint(null);
  root.innerHTML='<div class="crumb">'+btn('map','← Kembali','back')+'</div><section class="playpanel parent-panel">'+title('h1','Temani petualangan mereka')+
  '<p>Playbook ini dibuat untuk anak usia dini sampai 7 tahun. Untuk anak yang belum bisa membaca, dampingi saat memilih gambar dan mendengar kata. Balita, terutama di bawah 2 tahun, sebaiknya belajar lewat interaksi langsung bersama orang dewasa.</p><div class="tally"><div><b>'+stars()+' / '+worlds.length*modes.length+'</b>Bintang kegiatan</div><div><b>'+worlds.filter(w=>modes.some(m=>done(w.id,m.id))).length+' / '+worlds.length+'</b>Dunia dimainkan</div></div>'+
- '<h2>Privasi & suara</h2><ul><li>Tidak ada akun, iklan, atau pelacak di Kids. Progres kegiatan disimpan di browser ini saja.</li><li>Suara contoh memakai pembaca suara bawaan browser. Tidak ada rekaman suara anak yang disimpan aplikasi.</li><li>Uji bicara otomatis bersifat opsional dan hanya berjalan jika browser mendukung pengenalan suara lokal di perangkat. Orang dewasa harus mengaktifkannya terlebih dahulu. Bila tidak tersedia, dampingi anak dan konfirmasi latihan secara manual.</li><li>Hasil uji bicara adalah kecocokan kata yang dikenali, bukan penilaian aksen atau diagnosis kemampuan berbahasa.</li></ul><p>Gunakan sesi pendek, ulangi kata dengan benda asli, dan berhenti saat anak ingin beristirahat.</p>'+
+ '<h2>Privasi & suara</h2><ul><li>Tidak ada akun, iklan, atau pelacak di Kids. Progres kegiatan disimpan di browser ini saja.</li><li>Suara contoh memakai file MP3 sintetis bahasa Inggris yang disimpan di situs. Pembaca suara browser hanya cadangan. Tidak ada rekaman suara anak yang disimpan aplikasi.</li><li>Uji bicara otomatis bersifat opsional dan hanya berjalan jika browser mendukung pengenalan suara lokal di perangkat. Orang dewasa harus mengaktifkannya terlebih dahulu. Bila tidak tersedia, dampingi anak dan konfirmasi latihan secara manual.</li><li>Hasil uji bicara adalah kecocokan kata yang dikenali, bukan penilaian aksen atau diagnosis kemampuan berbahasa.</li></ul><p>Gunakan sesi pendek, ulangi kata dengan benda asli, dan berhenti saat anak ingin beristirahat.</p>'+
  btn('reset','Hapus progres Kids','secondary')+'<p id="status" class="subtitle" role="status"></p></section>';
 }
 function start(mode){
@@ -68,26 +74,53 @@ function prepare(){
 }
 const current=()=>game.words[game.i];
 const actualMode=()=>game.mode==='challenge'?(game.i%2===0?'listen':'match'):game.mode;
-function say(text,lang='en-US',onFail=()=>{}){
- if(!tts){onFail();return false}
+function say(text,lang='en-US',onFail=()=>{},onPlay=()=>{}){
+ stopAudio();const id=ttsOp;let begun=false,fallback=false,failed=false;
+ const valid=()=>id===ttsOp&&!failed;
+ const fail=()=>{if(!valid())return;failed=true;clearTimeout(audioTimer);onFail()};
+ const played=()=>{if(!valid()||begun)return;begun=true;clearTimeout(audioTimer);onPlay()};
+ function native(){
+  if(!valid()||fallback)return;fallback=true;clearTimeout(audioTimer);
+  if(player){const p=player;player=null;p.onplaying=p.onended=p.onerror=null;try{p.pause();p.removeAttribute('src');p.load()}catch(_){}}
+  if(!tts){fail();return}
+  try{
+   const synth=window.speechSynthesis,u=new window.SpeechSynthesisUtterance(text);
+   utterance=u;u.lang=lang;u.rate=.77;u.pitch=1.04;
+   const voices=synth.getVoices().filter(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)));
+   const v=voices.find(v=>v.localService&&v.lang===lang)||voices.find(v=>v.localService)||voices[0];if(v)u.voice=v;
+   u.onstart=played;u.onend=()=>{if(valid()){played();utterance=null}};
+   u.onerror=()=>{if(valid())fail()};
+   audioTimer=setTimeout(()=>{if(valid()&&!begun){try{synth.cancel()}catch(_){}fail()}},3500);
+   synth.resume();synth.speak(u);
+  }catch(_){fail()}
+ }
+ if(typeof window.Audio!=='function'){native();return}
+ const slug=text.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
  try{
-  stopAudio();const id=ttsOp;
-  const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=.77;u.pitch=1.04;
-  const voices=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)));
-  // Prefer a voice installed on the device; only public lesson text is spoken.
-  const v=voices.find(v=>v.localService&&v.lang===lang)||voices.find(v=>v.localService)||voices[0];if(v)u.voice=v;
-  u.onerror=e=>{if(id===ttsOp&&!['canceled','interrupted'].includes(e.error))onFail()};
-  speechSynthesis.speak(u);return true;
- }catch(_){onFail();return false}
+  const a=new window.Audio('assets/kids-audio/'+slug+'.mp3');player=a;a.preload='auto';a.volume=1;a.muted=false;
+  a.onplaying=()=>{if(valid()&&player===a)played()};
+  a.onended=()=>{if(valid()&&player===a){played();player=null}};
+  a.onerror=()=>{if(valid()&&player===a)native()};
+  audioTimer=setTimeout(()=>{if(valid()&&!begun&&player===a)native()},6000);
+  const promise=a.play();
+  if(promise&&typeof promise.then==='function')promise.then(()=>{if(valid()&&player===a)played()},()=>{if(valid()&&player===a)native()});
+ }catch(_){native()}
 }
 function audioTarget(){
- if(!game)return;const g=game,w=current(),mode=actualMode();if(mode==='speak')stopVoice();
- if(mode==='listen'){g.heard=true;g.audioFallback=false;const choices=root.querySelectorAll('.choice');if(!g.ready)choices.forEach((b,j)=>{b.disabled=g.bad.includes(j)});const prompt=document.getElementById('listen-tip');if(prompt)prompt.textContent='Pilih gambar yang sesuai dengan suara.';}
+ if(!game)return;const g=game,w=current(),mode=actualMode(),step=g.i;if(mode==='speak')stopVoice();
+ const same=()=>game===g&&g.i===step&&view==='game';
+ function enable(fallback){
+  if(!same())return;g.heard=true;g.audioFallback=fallback;
+  const choices=root.querySelectorAll('.choice');if(!g.ready)choices.forEach((b,j)=>{b.disabled=g.bad.includes(j)});
+  const prompt=document.getElementById('listen-tip');if(prompt)prompt.textContent=fallback?'Suara belum tersedia. Cari: '+w.en+' ('+w.id+').':'Pilih gambar yang sesuai dengan suara.';
+ }
+ if(mode==='listen'){const p=document.getElementById('listen-tip');if(p)p.textContent='Memuat suara…';}
+ else status('Memuat suara…');
  say(mode==='learn'&&w.example?w.en+' — '+w.example:w.en,'en-US',()=>{
-  if(game!==g)return;
-  if(mode==='listen'){g.audioFallback=true;const prompt=document.getElementById('listen-tip');if(prompt)prompt.textContent='Audio tidak tersedia. Cari: '+w.en+' ('+w.id+').';}
-  else status('Suara belum tersedia. Minta orang dewasa membacakan kata ini.');
- });
+  if(!same())return;
+  if(mode==='listen')enable(true);
+  status('Suara gagal diputar. Coba tombol Dengar lagi; cek volume atau mute tab browser.');
+ },()=>{if(!same())return;if(mode==='listen')enable(false);else status('♫ Dengarkan pengucapannya.')});
 }
 function renderGame(){
  const g=game;if(!g)return;setTint(world);
@@ -216,9 +249,9 @@ root.addEventListener('click',e=>{
  else if(a==='back-world')goWorld(world);
  else if(a==='start')start(b.dataset.id);
  else if(a==='again'&&game)start(game.mode);
- else if(a==='welcome')say('Hello, little explorer!','en-US',()=>status('Audio belum tersedia di browser ini.'));
+ else if(a==='welcome'){status('Memuat suara…');say('Hello, little explorer!','en-US',()=>status('Suara gagal diputar. Cek volume atau mute tab, lalu coba lagi.'),()=>status('♫ Hello, little explorer!'))}
  else if(a==='hear')audioTarget();
- else if(a==='preview'&&game&&game.choices[i])say(game.choices[i].en,'en-US',()=>status('Audio belum tersedia.'));
+ else if(a==='preview'&&game&&game.choices[i]){status('Memuat suara…');say(game.choices[i].en,'en-US',()=>status('Suara gagal diputar. Coba lagi.'),()=>status('♫ Dengarkan kata.'))}
  else if(a==='choose')choose(i);
  else if(a==='next')next();
  else if(a==='flip')flip(i);
