@@ -2,6 +2,12 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v1.9.1 · 2026-12-15 · Hotfix audio Kids
+- Suara contoh Kids kini memakai 58 file MP3 statis (kata, huruf, contoh alfabet, sapaan) dengan suara sintetis US English. Tidak lagi bergantung pada voice bahasa Inggris yang terpasang di perangkat.
+- Pembaca suara browser menjadi fallback; status pemutaran dan kegagalan terlihat. Pada listening, pilihan gambar terbuka setelah playback dimulai atau fallback teks ditampilkan.
+- Audio dihentikan saat pindah kegiatan atau mulai memakai mikrofon. Progres Kids dan English tidak berubah.
+- Tambah generator aset audio dan pengujian ketersediaan serta pemutaran MP3 di Chromium.
+
 ## v1.9 · 2026-12-15 · Dua dunia belajar + ur.learning Kids
 - Beranda baru menjadi hub untuk ur.learning English (remaja/dewasa) dan ur.learning Kids (usia dini hingga 7 tahun, dengan pendamping untuk anak yang belum bisa membaca). Struktur siap ditambah mata pelajaran lain.
 - Kelas English pindah ke `english.html`; tautan lama dengan hash belajar/kota/ujian diarahkan ke halaman baru. Kunci progres `kotakata-v1`, check-in, kota, ujian, dan aturan kelulusan tetap dipertahankan.
