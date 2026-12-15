@@ -56,14 +56,14 @@ function start(mode){
  if(!world||!modes.some(m=>m.id===mode))return;
  resetActivity();view='game';
  const words=mode==='learn'?world.words.slice():mix(world.words).slice(0,6);
- game={mode,words,i:0,ready:false,choices:[],bad:-1,heard:false,audioFallback:false,turns:0,open:[],matched:[],lock:false,mem:[],voiceResult:'',fresh:false};
+ game={mode,words,i:0,ready:false,choices:[],bad:[],heard:false,audioFallback:false,turns:0,open:[],matched:[],lock:false,mem:[],voiceResult:'',fresh:false};
  if(mode==='memory'){const pairs=mix(world.words).slice(0,3);game.mem=mix(pairs.flatMap((w,pair)=>[{w,pair,type:'image'},{w,pair,type:'word'}]));}
  else prepare();
  renderGame();focusTitle();
 }
 function prepare(){
  if(!game||game.i>=game.words.length)return;
- stopVoice();stopAudio();notice='';game.ready=false;game.bad=-1;game.heard=false;game.audioFallback=false;game.voiceResult='';
+ stopVoice();stopAudio();notice='';game.ready=false;game.bad=[];game.heard=false;game.audioFallback=false;game.voiceResult='';
  const w=game.words[game.i];game.choices=mix([w,...mix(world.words.filter(x=>x!==w)).slice(0,2)]);
 }
 const current=()=>game.words[game.i];
@@ -82,7 +82,7 @@ function say(text,lang='en-US',onFail=()=>{}){
 }
 function audioTarget(){
  if(!game)return;const g=game,w=current(),mode=actualMode();if(mode==='speak')stopVoice();
- if(mode==='listen'){g.heard=true;g.audioFallback=false;const choices=root.querySelectorAll('.choice');if(!g.ready)choices.forEach((b,j)=>{b.disabled=j===g.bad});const prompt=document.getElementById('listen-tip');if(prompt)prompt.textContent='Pilih gambar yang sesuai dengan suara.';}
+ if(mode==='listen'){g.heard=true;g.audioFallback=false;const choices=root.querySelectorAll('.choice');if(!g.ready)choices.forEach((b,j)=>{b.disabled=g.bad.includes(j)});const prompt=document.getElementById('listen-tip');if(prompt)prompt.textContent='Pilih gambar yang sesuai dengan suara.';}
  say(mode==='learn'&&w.example?w.en+' — '+w.example:w.en,'en-US',()=>{
   if(game!==g)return;
   if(mode==='listen'){g.audioFallback=true;const prompt=document.getElementById('listen-tip');if(prompt)prompt.textContent='Audio tidak tersedia. Cari: '+w.en+' ('+w.id+').';}
@@ -108,10 +108,10 @@ function renderGame(){
    '<div class="controls">'+btn('hear','♫ Dengar','audio')+btn('next',g.i===total-1?'Selesai ★':'Halaman berikutnya →')+'</div>'+feedback(notice);
  }else if(actualMode()==='listen'){
   body=title('h2','Gambar mana yang benar?')+'<p id="listen-tip" class="subtitle">'+(g.audioFallback?'Audio tidak tersedia. Cari: '+esc(w.en)+' ('+esc(w.id)+').':g.heard?'Pilih gambar yang sesuai dengan suara.':'Ketuk tombol suara terlebih dahulu.')+'</p>'+
-   '<div class="controls">'+btn('hear','♫ '+(g.heard?'Dengar lagi':'Dengarkan kata'),'audio')+'</div><div class="choices">'+g.choices.map((x,j)=>'<button type="button" data-act="choose" data-i="'+j+'" class="choice'+(g.ready&&x===w?' good':g.bad===j?' wrong':'')+'" aria-label="Gambar '+esc(x.id)+'" '+(!g.heard||g.ready||g.bad===j?'disabled':'')+'>'+icons[x.icon]+'</button>').join('')+'</div>'+feedback(notice)+(g.ready?'<div class="controls">'+btn('next','Lanjut →')+'</div>':'');
+   '<div class="controls">'+btn('hear','♫ '+(g.heard?'Dengar lagi':'Dengarkan kata'),'audio')+'</div><div class="choices">'+g.choices.map((x,j)=>'<button type="button" data-act="choose" data-i="'+j+'" class="choice'+(g.ready&&x===w?' good':g.bad.includes(j)?' wrong':'')+'" aria-label="Gambar '+esc(x.id)+'" '+(!g.heard||g.ready||g.bad.includes(j)?'disabled':'')+'>'+icons[x.icon]+'</button>').join('')+'</div>'+feedback(notice)+(g.ready?'<div class="controls">'+btn('next','Lanjut →')+'</div>':'');
  }else if(actualMode()==='match'){
   body=title('h2',world.id==='numbers'?'Ada berapa bintang?':'Apa bahasa Inggrisnya?')+subtitle('Pilih kata yang cocok. Ketuk ♫ untuk mendengar pilihan.')+picture(w)+
-   '<div class="choices">'+g.choices.map((x,j)=>'<div class="choice-group"><button type="button" class="choice'+(g.ready&&x===w?' good':g.bad===j?' wrong':'')+'" data-act="choose" data-i="'+j+'" lang="en" '+(g.ready||g.bad===j?'disabled':'')+'>'+esc(x.en)+'</button>'+btn('preview','♫ Dengar','preview','data-i="'+j+'" aria-label="Dengar '+esc(x.en)+'"')+'</div>').join('')+'</div>'+feedback(notice)+(g.ready?'<div class="controls">'+btn('next','Lanjut →')+'</div>':'');
+   '<div class="choices">'+g.choices.map((x,j)=>'<div class="choice-group"><button type="button" class="choice'+(g.ready&&x===w?' good':g.bad.includes(j)?' wrong':'')+'" data-act="choose" data-i="'+j+'" lang="en" '+(g.ready||g.bad.includes(j)?'disabled':'')+'>'+esc(x.en)+'</button>'+btn('preview','♫ Dengar','preview','data-i="'+j+'" aria-label="Dengar '+esc(x.en)+'"')+'</div>').join('')+'</div>'+feedback(notice)+(g.ready?'<div class="controls">'+btn('next','Lanjut →')+'</div>':'');
  }else if(actualMode()==='speak'){
   body=title('h2','Ucapkan bersama Buddy')+picture(w)+'<div class="word" lang="en">'+esc(w.en)+'</div><p class="translation">'+esc(w.id)+'</p>'+
    '<div class="controls">'+btn('hear','♫ Contoh suara','audio')+(g.ready?btn('next','Lanjut →'):btn('mic','◉ Ucapkan','primary',adultVoice?'':'aria-label="Ucapkan, perlu izin orang tua"'))+'</div>'+feedback(notice)+
@@ -121,13 +121,13 @@ function renderGame(){
  root.innerHTML='<section class="game"><div class="gamebar">'+btn('back-world','← Dunia','back')+'<div class="track" role="progressbar" aria-label="Progres kegiatan" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+progress+'"><i style="width:'+progress/total*100+'%"></i></div><b>'+(memory?count:Math.min(g.i+1,total))+' / '+total+'</b></div><div class="playpanel"><span class="eyebrow">'+esc(world.title)+' · '+m.title+'</span>'+body+'</div></section>';
 }
 function choose(i){
- const g=game;if(!g||g.ready||i<0||i>=g.choices.length||g.bad===i)return;
+ const g=game;if(!g||g.ready||i<0||i>=g.choices.length||g.bad.includes(i))return;
  if(actualMode()==='listen'&&!g.heard)return;
  if(g.choices[i]===current()){
   g.ready=true;notice='Hebat! '+current().en+' — '+current().id+'.';
   say(current().en);renderGame();const next=root.querySelector('[data-act="next"]');if(next)next.focus();
  }else{
-  g.bad=i;notice='Hampir! Yuk coba pilihan lain.';renderGame();
+  g.bad.push(i);notice='Hampir! Yuk coba pilihan lain.';renderGame();
   const next=root.querySelector('.choice:not(:disabled)');if(next)next.focus();
  }
 }
