@@ -17,6 +17,28 @@ const modes=[
 const modesFor=w=>modes.filter(m=>!m.only||m.only.includes(w.id));
 const maxStars=worlds.reduce((n,w)=>n+modesFor(w).length,0);
 const KEY='ur.learning-kids-v1';
+const ROT_KEY='ur.learning-kids-rotation-v1';
+let rotation={};try{const v=JSON.parse(localStorage.getItem(ROT_KEY)||'{}');if(v&&typeof v==='object'&&!Array.isArray(v))rotation=v}catch(_){}
+function saveRotation(){try{localStorage.setItem(ROT_KEY,JSON.stringify(rotation))}catch(_){}}
+function takeWords(w,mode,count,pool=w.words){
+ const key=w.id+'|'+mode,shared=w.id+'|recent';
+ const order=Array.isArray(rotation[key])?rotation[key]:[];
+ const recent=Array.isArray(rotation[shared])?rotation[shared]:[];
+ const rank=(arr,v)=>arr.indexOf(v.en);
+ const selected=mix(pool).sort((a,b)=>rank(order,a)-rank(order,b)||rank(recent,a)-rank(recent,b)).slice(0,count);
+ const used=new Set(selected.map(v=>v.en));
+ rotation[key]=[...order.filter(v=>!used.has(v)),...selected.map(v=>v.en)].slice(-pool.length);
+ rotation[shared]=[...recent.filter(v=>!used.has(v)),...selected.map(v=>v.en)].slice(-w.words.length);
+ saveRotation();return mix(selected);
+}
+function distractors(g,w){
+ const pool=world.words.filter(x=>x!==w&&!g.words.includes(x));
+ const available=pool.length>=2?pool:world.words.filter(x=>x!==w);
+ const last=g.lastDistractors||[],counts=g.distractorCounts||(g.distractorCounts={});
+ const next=mix(available).sort((a,b)=>(counts[a.en]||0)-(counts[b.en]||0)||Number(last.includes(a))-Number(last.includes(b))).slice(0,2);
+ for(const x of next)counts[x.en]=(counts[x.en]||0)+1;
+ g.lastDistractors=next;return next;
+}
 let saved={};try{const p=JSON.parse(localStorage.getItem(KEY)||'{}');if(p&&typeof p==='object'&&!Array.isArray(p))saved=p}catch(_){}
 const done=(w,m)=>saved[w+'|'+m]===true;
 const stars=()=>worlds.reduce((n,w)=>n+modesFor(w).filter(m=>done(w.id,m.id)).length,0);
@@ -60,9 +82,10 @@ function renderParent(){
 function start(mode){
  if(!world||!modesFor(world).some(m=>m.id===mode))return;
  resetActivity();view='game';
- const words=mode==='learn'?world.words.slice():mode==='trace'?mix(world.words.filter(w=>TRACE[w.icon])).slice(0,4):mix(world.words).slice(0,6);
+ const pool=mode==='trace'?world.words.filter(w=>TRACE[w.icon]):world.words;
+ const words=takeWords(world,mode,mode==='memory'?3:mode==='trace'?4:6,pool);
  game={mode,words,i:0,ready:false,choices:[],bad:[],heard:false,audioFallback:false,turns:0,open:[],matched:[],lock:false,mem:[],voiceResult:'',fresh:false};
- if(mode==='memory'){const pairs=mix(world.words).slice(0,3);game.mem=mix(pairs.flatMap((w,pair)=>[{w,pair,type:'image'},{w,pair,type:'word'}]));}
+ if(mode==='memory'){const pairs=words;game.mem=mix(pairs.flatMap((w,pair)=>[{w,pair,type:'image'},{w,pair,type:'word'}]));}
  else if(mode==='sticker')prepareSticker();
  else if(mode==='trace')prepareTrace();
  else prepare();
@@ -71,7 +94,7 @@ function start(mode){
 function prepare(){
  if(!game||game.i>=game.words.length)return;
  stopVoice();stopAudio();notice='';game.ready=false;game.bad=[];game.heard=false;game.audioFallback=false;game.voiceResult='';
- const w=game.words[game.i];game.choices=mix([w,...mix(world.words.filter(x=>x!==w)).slice(0,2)]);
+ const w=game.words[game.i];game.choices=mix([w,...distractors(game,w)]);
 }
 const current=()=>game.words[game.i];
 const actualMode=()=>game.mode==='challenge'?(game.i%2===0?'listen':'match'):game.mode;
@@ -264,7 +287,7 @@ root.addEventListener('click',e=>{
  else if(a==='adult')grant();
  else if(a==='mic')mic();
  else if(a==='adult-check')adultCheck();
- else if(a==='reset'&&view==='parent'&&window.confirm('Hapus semua bintang Kids di browser ini? Progres English tidak ikut terhapus.')){saved={};save();renderParent();focusTitle()}
+ else if(a==='reset'&&view==='parent'&&window.confirm('Hapus semua bintang Kids di browser ini? Progres English tidak ikut terhapus.')){saved={};rotation={};saveRotation();save();renderParent();focusTitle()}
 });
 parentBtn.addEventListener('click',()=>{renderParent();focusTitle()});
 window.addEventListener('pagehide',()=>{stopVoice();stopAudio()});
@@ -272,6 +295,22 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopVoice(
 
 // Original hands-on playbook games. No artwork or text imported from workbooks.
 const TRACE={
+ heart:'M80 116 C-3 65 34 17 80 45 C126 17 163 65 80 116 Z',
+ rectangle:'M21 37 H139 V103 H21 Z',
+ oval:'M80 33 A54 36 0 1 1 79.9 33',
+ diamond:'M80 15 L134 70 L80 125 L26 70 Z',
+ letterG:'M121 37 Q103 20 79 24 Q38 24 38 70 Q38 116 79 116 Q111 116 121 92 V72 H86',
+ letterH:'M43 24 V116 M117 24 V116 M43 70 H117',
+ letterI:'M48 24 H112 M80 24 V116 M48 116 H112',
+ letterJ:'M112 24 V86 Q112 116 80 116 Q48 116 48 90',
+ letterK:'M43 24 V116 M117 24 L43 74 L117 116',
+ letterL:'M43 24 V116 H117',
+ n7:'M40 24 H120 L64 116',
+ n8:'M80 70 C25 70 25 24 80 24 C135 24 135 70 80 70 C25 70 25 116 80 116 C135 116 135 70 80 70',
+ n9:'M115 58 Q115 24 80 24 Q45 24 45 58 Q45 88 80 88 Q115 88 115 58 V87 Q115 116 68 116',
+ n10:'M26 42 L45 24 V116 M105 24 C70 24 70 116 105 116 C140 116 140 24 105 24',
+ n11:'M22 42 L43 24 V116 M86 42 L107 24 V116',
+ n12:'M18 42 L39 24 V116 M73 43 Q74 24 108 24 Q140 24 140 49 Q140 66 115 85 L74 116 H141',
  circle:'M80 23 A47 47 0 1 1 79.9 23',
  square:'M36 24 H124 V112 H36 Z',
  triangle:'M80 20 L132 110 H28 Z',
@@ -298,13 +337,14 @@ function silhouette(w,index){
  return '<svg viewBox="0 0 160 140" aria-hidden="true"><defs><filter id="'+id+'" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="edge"/><feFlood flood-color="#83968a" result="line"/><feComposite in="line" in2="edge" operator="in" result="outer"/><feFlood flood-color="#e8e4d8" result="tone"/><feComposite in="tone" in2="SourceAlpha" operator="in" result="inner"/><feMerge><feMergeNode in="outer"/><feMergeNode in="inner"/></feMerge></filter></defs><g filter="url(#'+id+')">'+body+'</g></svg>';
 }
 function prepareSticker(){
- const g=game;g.slots=g.words.slice(g.i,g.i+3);g.tray=mix(g.slots.map((_,i)=>i));g.placed=[];g.selected=-1;g.ready=false;notice='';
+ const g=game;g.slots=g.words.slice(g.i,g.i+3);g.tray=mix(g.slots.map((_,i)=>i));g.placed=[];g.selected=-1;g.ready=false;notice='';g.hints=g.i===0?mix([0,1,2]).slice(0,2):[];
 }
 function stickerBody(g){
- return title('h2','Isi papan stiker!')+subtitle('Seret gambar berwarna ke bayangannya. Boleh juga ketuk gambar, lalu ketuk tempatnya.')+
+ return title('h2','Isi papan stiker!')+subtitle(g.i===0?'Dua siluet membantumu. Cocokkan juga kotak kosong dengan kata Inggrisnya.':'Sekarang tanpa siluet! Baca atau dengarkan kata, lalu tempel gambar yang tepat.')+
+ '<p class="sticker-level">'+(g.i===0?'Papan 1 / 2 · Dengan bantuan':'Papan 2 / 2 · Mandiri')+'</p>'+
  '<div class="sticker-board">'+g.slots.map((w,i)=>{
-  const filled=g.placed.includes(i);
-  return '<div class="sticker-slot'+(filled?' filled':'')+'"><button type="button" class="drop-target" data-act="sticker-drop" data-i="'+i+'" aria-label="'+(filled?'Sudah terpasang: ':'Tempel pada ')+esc(w.en)+'" '+(filled?'disabled':'')+'><span class="slot-art">'+(filled?icons[w.icon]:silhouette(w,i))+'</span><span class="slot-label" lang="en">'+esc(w.en)+'</span>'+(filled?'<span class="slot-check" aria-label="Benar">✓</span>':'')+'</button>'+btn('sticker-hear','♫ Dengar','preview','data-i="'+i+'" aria-label="Dengar '+esc(w.en)+'"')+'</div>';
+  const filled=g.placed.includes(i),hint=g.hints.includes(i);
+  return '<div class="sticker-slot'+(filled?' filled':hint?' hinted':' blank')+'"><button type="button" class="drop-target" data-act="sticker-drop" data-i="'+i+'" aria-label="'+(filled?'Sudah terpasang: ':'Tempel pada ')+esc(w.en)+'" '+(filled?'disabled':'')+'><span class="slot-art">'+(filled?icons[w.icon]:hint?silhouette(w,i):'')+'</span><span class="slot-label" lang="en">'+esc(w.en)+'</span>'+(filled?'<span class="slot-check" aria-label="Benar">✓</span>':'')+'</button>'+btn('sticker-hear','♫ Dengar','preview','data-i="'+i+'" aria-label="Dengar '+esc(w.en)+'"')+'</div>';
  }).join('')+'</div><div class="sticker-tray"><div class="tray-title"><b>Stiker kamu</b><span>'+g.placed.length+' / '+g.slots.length+' terpasang</span></div><div class="sticker-pieces">'+g.tray.map(i=>{
   const w=g.slots[i],used=g.placed.includes(i);
   return '<button type="button" class="sticker-piece'+(g.selected===i?' selected':'')+(used?' used':'')+'" data-act="sticker-pick" data-i="'+i+'" aria-label="Stiker '+esc(w.id)+'" aria-pressed="'+(g.selected===i)+'" '+(used?'disabled':'')+'>'+ (used?'<span aria-hidden="true">✓</span>':icons[w.icon])+'</button>';
