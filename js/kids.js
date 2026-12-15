@@ -83,7 +83,7 @@ function start(mode){
  if(!world||!modesFor(world).some(m=>m.id===mode))return;
  resetActivity();view='game';
  const pool=mode==='trace'?world.words.filter(w=>TRACE[w.icon]):world.words;
- const words=takeWords(world,mode,mode==='memory'?3:mode==='trace'?4:6,pool);
+ const words=mode==='sticker'?stickerWords(world):takeWords(world,mode,mode==='memory'?3:mode==='trace'?4:6,pool);
  game={mode,words,i:0,ready:false,choices:[],bad:[],heard:false,audioFallback:false,turns:0,open:[],matched:[],lock:false,mem:[],voiceResult:'',fresh:false};
  if(mode==='memory'){const pairs=words;game.mem=mix(pairs.flatMap((w,pair)=>[{w,pair,type:'image'},{w,pair,type:'word'}]));}
  else if(mode==='sticker')prepareSticker();
@@ -142,8 +142,8 @@ function renderGame(){
  const m=modes.find(x=>x.id===g.mode),memory=g.mode==='memory',w=memory?null:current();
  const count=memory?g.matched.length/2:g.i,total=memory?3:g.words.length;
  const sticker=g.mode==='sticker',trace=g.mode==='trace';
- const limit=sticker?g.words.length:total;
- const progress=sticker?g.i+g.placed.length:memory?count:g.i+(trace&&g.ready?1:0);
+ const limit=sticker?g.words.length/2:total;
+ const progress=sticker?g.i/2+Number(g.ready):memory?count:g.i+(trace&&g.ready?1:0);
  let body='';
  if(sticker){body=stickerBody(g)}else if(trace){body=traceBody(g)}else if(memory){
   body=title('h2','Temukan pasangannya!')+subtitle('Buka dua kartu. Pasangkan gambar dan kata yang sama. Kartu kata bisa berbunyi saat dibuka.')+
@@ -336,30 +336,39 @@ function silhouette(w,index){
  // Alpha mask of the original vector art; an outer contour, not its internal colors.
  return '<svg viewBox="0 0 160 140" aria-hidden="true"><defs><filter id="'+id+'" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="edge"/><feFlood flood-color="#83968a" result="line"/><feComposite in="line" in2="edge" operator="in" result="outer"/><feFlood flood-color="#e8e4d8" result="tone"/><feComposite in="tone" in2="SourceAlpha" operator="in" result="inner"/><feMerge><feMergeNode in="outer"/><feMergeNode in="inner"/></feMerge></filter></defs><g filter="url(#'+id+')">'+body+'</g></svg>';
 }
+// Six stages of two distinct stickers. Rotate which words receive visual support.
+function stickerWords(w){
+ const words=takeWords(w,'sticker',12),key=w.id+'|sticker-assisted';
+ const previous=new Set(Array.isArray(rotation[key])?rotation[key]:[]);
+ const ordered=mix(words).sort((a,b)=>Number(previous.has(a.en))-Number(previous.has(b.en)));
+ const assisted=ordered.slice(0,4),independent=mix(ordered.slice(4));
+ rotation[key]=assisted.map(x=>x.en);saveRotation();
+ return [...mix(assisted),...independent];
+}
 function prepareSticker(){
- const g=game;g.slots=g.words.slice(g.i,g.i+3);g.tray=mix(g.slots.map((_,i)=>i));g.placed=[];g.selected=-1;g.ready=false;notice='';g.hints=g.i===0?mix([0,1,2]).slice(0,2):[];
+ const g=game;g.slots=g.words.slice(g.i,g.i+2);g.tray=mix(g.slots.map((_,i)=>i));g.placed=[];g.selected=-1;g.ready=false;notice='';g.hints=g.i<4?g.slots.map((_,i)=>i):[];
 }
 function stickerBody(g){
- return title('h2','Isi papan stiker!')+subtitle(g.i===0?'Dua siluet membantumu. Cocokkan juga kotak kosong dengan kata Inggrisnya.':'Sekarang tanpa siluet! Baca atau dengarkan kata, lalu tempel gambar yang tepat.')+
- '<p class="sticker-level">'+(g.i===0?'Papan 1 / 2 · Dengan bantuan':'Papan 2 / 2 · Mandiri')+'</p>'+
+ return title('h2','Isi papan stiker!')+subtitle(g.i<4?'Seret gambar ke siluet yang cocok. Baca atau dengarkan kata Inggrisnya.':'Sekarang tanpa siluet! Baca atau dengarkan kata, lalu tempel gambar yang tepat.')+
+ '<p class="sticker-level">Stage '+(g.i/2+1)+' / 6 · '+(g.i<4?'Dengan bantuan':'Mandiri')+'</p>'+
  '<div class="sticker-board">'+g.slots.map((w,i)=>{
   const filled=g.placed.includes(i),hint=g.hints.includes(i);
   return '<div class="sticker-slot'+(filled?' filled':hint?' hinted':' blank')+'"><button type="button" class="drop-target" data-act="sticker-drop" data-i="'+i+'" aria-label="'+(filled?'Sudah terpasang: ':'Tempel pada ')+esc(w.en)+'" '+(filled?'disabled':'')+'><span class="slot-art">'+(filled?icons[w.icon]:hint?silhouette(w,i):'')+'</span><span class="slot-label" lang="en">'+esc(w.en)+'</span>'+(filled?'<span class="slot-check" aria-label="Benar">✓</span>':'')+'</button>'+btn('sticker-hear','♫ Dengar','preview','data-i="'+i+'" aria-label="Dengar '+esc(w.en)+'"')+'</div>';
  }).join('')+'</div><div class="sticker-tray"><div class="tray-title"><b>Stiker kamu</b><span>'+g.placed.length+' / '+g.slots.length+' terpasang</span></div><div class="sticker-pieces">'+g.tray.map(i=>{
   const w=g.slots[i],used=g.placed.includes(i);
   return '<button type="button" class="sticker-piece'+(g.selected===i?' selected':'')+(used?' used':'')+'" data-act="sticker-pick" data-i="'+i+'" aria-label="Stiker '+esc(w.id)+'" aria-pressed="'+(g.selected===i)+'" '+(used?'disabled':'')+'>'+ (used?'<span aria-hidden="true">✓</span>':icons[w.icon])+'</button>';
- }).join('')+'</div></div>'+feedback(notice||'Pilih satu stiker dari baki di bawah.')+(g.ready?'<div class="controls">'+btn('sticker-next',g.i+g.placed.length===g.words.length?'Selesai ★':'Papan berikutnya →')+'</div>':'');
+ }).join('')+'</div></div>'+feedback(notice||'Pilih satu stiker dari baki di bawah.')+(g.ready?'<div class="controls">'+btn('sticker-next',g.i+g.placed.length===g.words.length?'Selesai ★':'Stage berikutnya →')+'</div>':'');
 }
 function pickSticker(i){
  const g=game;if(!g||g.mode!=='sticker'||g.ready||!g.slots[i]||g.placed.includes(i))return;
- g.selected=g.selected===i?-1:i;notice=g.selected<0?'Pilih stiker lagi.':'Sekarang ketuk atau seret ke siluet yang cocok.';renderGame();
+ g.selected=g.selected===i?-1:i;notice=g.selected<0?'Pilih stiker lagi.':'Sekarang ketuk atau seret ke tempat yang cocok.';renderGame();
  if(g.selected>=0){const target=root.querySelector('[data-act="sticker-pick"][data-i="'+i+'"]');if(target)target.focus()}
 }
 function dropSticker(i,piece){
  const g=game;if(!g||g.mode!=='sticker'||g.ready||!g.slots[i]||g.placed.includes(i))return false;
  const chosen=piece===undefined?g.selected:piece;
  if(chosen<0||!g.slots[chosen]||g.placed.includes(chosen)){status('Ambil satu stiker dari baki dahulu.');return false}
- if(chosen!==i){g.selected=chosen;notice='Belum pas. Coba bayangan lain!';renderGame();return false}
+ if(chosen!==i){g.selected=chosen;notice='Belum pas. Coba tempat lain!';renderGame();return false}
  g.placed.push(i);g.selected=-1;g.ready=g.placed.length===g.slots.length;
  notice=g.ready?'Hebat! Papan stikermu lengkap!':'Great! '+g.slots[i].en+' sudah menemukan tempatnya.';
  say(g.slots[i].en);renderGame();
