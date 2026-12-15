@@ -13,6 +13,19 @@
   localStorage.clear();localStorage.setItem('kotakata-v1',JSON.stringify({coins:321,les:{}}));
   await load('./index.html');fit();assert($('.world.kids')&&$('.world.english'),'landing links');
   await load('./kids.html');fit();assert(all('.world').length===8,'kids worlds');
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  try{
+   const words=new Set(['Hello, little explorer!']);
+   for(const w of frame.contentWindow.KK.KIDS.worlds)for(const x of w.words){words.add(x.en);if(x.example)words.add(x.en+' — '+x.example)}
+   assert(words.size===58,'audio clip count');
+   await Promise.all([...words].map(async word=>{
+    const slug=word.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    const response=await fetch('./audio/kids/'+slug+'.mp3');
+    assert(response.ok,'missing clip '+slug);
+    const decoded=await ctx.decodeAudioData(await response.arrayBuffer());
+    assert(decoded.duration>.15&&decoded.getChannelData(0).some(x=>Math.abs(x)>.005),'silent clip '+slug);
+   }));
+  }finally{await ctx.close()}
   click('[data-act="world"][data-id="home"]');fit();assert(all('.mode').length===6,'kids modes');
   click('[data-act="start"][data-id="learn"]');for(let i=0;i<6;i++){assert($('.picture svg'),'playbook illustration');click('[data-act="next"]')}
   assert($('#stars').textContent==='1','learn star');
