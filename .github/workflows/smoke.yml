@@ -24,6 +24,4 @@ jobs:
           trap 'kill "$server" || true; rm -f .qa.html' EXIT
           for i in {1..20}; do curl -fsS http://127.0.0.1:8000/.qa.html >/dev/null && break || sleep 1; done
           chrome=$(command -v google-chrome || command -v chromium)
-          "$chrome" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --autoplay-policy=no-user-gesture-required --virtual-time-budget=60000 --dump-dom http://127.0.0.1:8000/.qa.html > /tmp/ur-learning-result.html
-          cat /tmp/ur-learning-result.html
-          grep -q 'data-test-status="PASS"' /tmp/ur-learning-result.html
+          node tests/run-browser.js "$chrome"
