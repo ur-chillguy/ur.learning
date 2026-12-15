@@ -124,11 +124,11 @@ function renderLesson(){
  <h3>Rumus</h3><ul class="fx">${l.f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
  <h3>Contoh</h3><div class="exs">${l.ex.map(([en,id])=>`<div class="exr"><div><b lang="en">${esc(en)}</b><span>${esc(id)}</span></div>${tts?`<button class="say" data-say="${esc(en)}" aria-label="Dengar: ${esc(en)}">${SPK}Dengar</button>`:''}</div>`).join('')}</div>
  <h3>Kesalahan umum</h3><div class="mis">${l.mis.map(([a,b,c])=>`<div class="mr"><s lang="en">${esc(a)}</s><span aria-hidden="true">→</span><b lang="en">${esc(b)}</b>${c?`<small>${esc(c)}</small>`:''}</div>`).join('')}</div>
- <div class="mt" id="mt"><div class="mth"><div><h3>Mini-test</h3><p>5 soal tentang materi ini. Soalnya lebih menantang daripada check-in harian. Lulus kalau benar minimal 4${C.les[cur+1]?', dan pelajaran berikutnya baru terbuka setelah lulus':''}.${S.les[l.id]!=null?` Nilai terbaikmu: ${S.les[l.id]}/5.`:''}</p></div><button class="btn" id="mtGo">${S.les[l.id]!=null?'Ulangi mini-test':'Mulai mini-test'}</button></div></div>`;
+ <div class="mt" id="mt"><div class="mth"><div><h3>Mini-test</h3><p>5 soal dari variasi acak materi ini. Setiap percobaan mendapat paket berbeda; soalnya lebih menantang daripada check-in harian. Lulus kalau benar minimal 4${C.les[cur+1]?', dan pelajaran berikutnya baru terbuka setelah lulus':''}.${S.les[l.id]!=null?` Nilai terbaikmu: ${S.les[l.id]}/5.`:''}</p></div><button class="btn" id="mtGo">${S.les[l.id]!=null?'Ulangi mini-test':'Mulai mini-test'}</button></div></div>`;
  $('mtGo').onclick=()=>runMini(cur)}
 function runMini(i){
  const C=CL(),l=C.les[i],el=$('mt');if(!lesOpen(S.cl,i))return;markStudied(l.id);
- quickQuiz(el,l.q,{onDone:(ok,n)=>{
+ quickQuiz(el,KK.buildMini(l),{onDone:(ok,n)=>{
   S.les[l.id]=Math.max(S.les[l.id]||0,ok);save();
   const pass=ok>=4,nx=C.les[i+1],fo=finOpen(S.cl);
   el.innerHTML=`<div class="res"><p class="big">${ok}/${n}</p><p><b>${pass?'Lulus!':'Belum lulus.'}</b> ${pass?(nx?'Pelajaran berikutnya sudah terbuka.':'Semua pelajaran di level ini selesai.'):'Butuh minimal 4 benar untuk membuka pelajaran berikutnya. Baca lagi rumus dan contohnya, lalu coba lagi.'}</p>
