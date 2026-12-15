@@ -1,0 +1,119 @@
+'use strict';
+// Run: node tests/smoke.js (no dependencies or build step)
+const fs=require('node:fs'),path=require('node:path');
+function smoke(read,log){
+
+function assert(ok,message){if(!ok)throw new Error(message)}
+const dataPaths=['town-data','lessons','lessons-a2','lessons-b1','lessons-c1','lessons-hard','lessons-more','lessons-exam','lessons-eim','exams'].map(x=>'js/'+x+'.js');
+const store={'kotakata-v1':'{"coins":321,"les":{}}'};
+const localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v)}};
+const W={KK:{}};const KK=W.KK;
+new Function('window','KK',dataPaths.map(read).join('\n'))(W,KK);
+const original=JSON.stringify(KK.COURSE);
+const gen=()=>new Function('KK','localStorage',read('js/mini-generator.js'))(KK,localStorage);
+gen();
+let ids=new Set(),num=0,min=Infinity,attempts=0;
+const fingerprint=q=>JSON.stringify([q.q||'',q.s||'',q.o||[]]);
+for(const course of KK.COURSE)for(const l of course.les){
+ assert(!ids.has(l.id),'duplicate id '+l.id);ids.add(l.id);
+ assert(l.q.length===5&&l.c.length===5,'wrong bank size '+l.id);
+ const pool=KK.miniPool(l);num+=pool.length;min=Math.min(min,pool.length);
+ for(const q of [...l.c,...pool]){
+  assert(q.q&&q.w&&(q.s||q.o),'malformed question '+l.id);
+  if(q.o)assert(q.o.length>=2&&q.o.every(Boolean)&&new Set(q.o).size===q.o.length,'duplicate options '+l.id);
+ }
+ let last=[];
+ for(let n=0;n<30;n++){
+  if(n===15)gen();
+  const quiz=KK.buildMini(l),keys=quiz.map(fingerprint);
+  assert(quiz.length===5&&new Set(keys).size===5,'not five distinct questions '+l.id);
+  assert(!keys.some(k=>last.includes(k)),'consecutive repeated question '+l.id);
+  last=keys;attempts++;
+ }
+}
+assert(ids.size===80,'wrong lesson count');assert(KK.COURSE.map(c=>c.les.length).join(',')==='17,18,18,13,14','changed course structure');
+for(const m of KK.MAP)for(const [label,refs] of m.items)for(const id of refs)assert(ids.has(id),'invalid map reference '+id);
+assert(original===JSON.stringify(KK.COURSE),'generator mutated original data');assert(store['kotakata-v1']==='{"coins":321,"les":{}}','generator touched original progress');
+log({test:'mini-generator',lessons:ids.size,pool:num,minPerLesson:min,attempts,consecutiveOverlap:0});
+for(const path of ['index.html','english.html','kids.html']){
+ const html=read(path);for(const m of html.matchAll(/<script[^>]+src="(js\/[^"]+)"/g)){const s=read(m[1]);assert(s.length>0,'missing script '+m[1]);new Function(s)}
+}
+assert(read('index.html').includes('href="kids.html"')&&read('index.html').includes('href="english.html"'),'landing navigation missing');
+assert(read('english.html').indexOf('js/mini-generator.js')<read('english.html').indexOf('js/app.js'),'generator script order');
+function dom(){
+ const nodes={};const node=()=>({innerHTML:'',textContent:'',hidden:false,style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){}},focus(){},scrollIntoView(){},addEventListener(type,fn){this['on'+type]=fn},querySelectorAll(){return []},querySelector(){return null}});
+ const document={getElementById(id){return nodes[id]||(nodes[id]=node())},querySelectorAll(){return []},addEventListener(){}};
+ return {document,nodes,node};
+}
+const senior=dom(),sw={claude:{hot:{ready(){},snapshot(){}}}},events=()=>{};
+const APP_HOOK="\n quickQuiz=(el,items,o)=>{probe.items=items;probe.done=o.onDone};\n renderCI=()=>{};renderSide=()=>{};renderLearnHead=()=>{};\n const probe=window.probe={S,lvOpen,lesOpen,finOpen,runMini,buildCI,markStudied,save};\n}\n",KIDS_HOOK="\nwindow.probe={modes,view:()=>view,game:()=>game,stars,actualMode};\n}\n";
+
+const app=read('js/app.js').replace(/\n}\s*$/,APP_HOOK);
+new Function('window','document','KK','localStorage','addEventListener',app)(sw,senior.document,KK,localStorage,events);
+const p=sw.probe,first=KK.COURSE[0].les[0].id,second=KK.COURSE[0].les[1].id;
+assert(p.lvOpen(0)&&!p.lvOpen(1)&&!p.lvOpen(4),'initial level locks');
+assert(p.lesOpen(0,0)&&!p.lesOpen(0,1)&&!p.finOpen(0),'initial lesson locks');
+p.runMini(1);assert(!p.items,'locked lesson started');
+p.runMini(0);assert(p.items.length===5,'mini not linked to generator');const qa=p.items.map(fingerprint);
+p.done(3,5);assert(!p.lesOpen(0,1)&&p.S.les[first]===3,'3/5 incorrectly passed');
+p.runMini(0);assert(!p.items.some(q=>qa.includes(fingerprint(q))),'retry repeats');
+p.done(4,5);assert(p.lesOpen(0,1)&&p.S.les[first]===4,'4/5 failed unlock');
+p.runMini(0);p.done(1,5);assert(p.S.les[first]===4,'best score lowered');
+for(const l of KK.COURSE[0].les)p.S.les[l.id]=4;
+assert(p.finOpen(0),'final should unlock');p.S.fins[0]=14;assert(!p.lvOpen(1),'14/20 opened level');p.S.fins[0]=15;assert(p.lvOpen(1),'15/20 did not open next level');
+p.S.fins[2]=15;assert(p.lvOpen(3)&&p.lvOpen(4),'advanced/strategy unlock changed');
+p.S.hist=[first,second];const c1=p.buildCI('2026-12-15|'+second),c2=p.buildCI('2026-12-15|'+second);
+assert(c1.length>=10&&c1.length<=15&&JSON.stringify(c1)===JSON.stringify(c2),'daily check-in seed changed');
+assert(c1.some(q=>q._l===first)&&c1.some(q=>q._l===second),'check-in missing review');
+log({test:'senior',mini:true,lessonLocks:true,levelLocks:true,checkInDeterministic:true});
+const kidsWindow={KK:{},scrollTo(){},confirm(){return true},addEventListener(){}};
+new Function('window','KK',read('js/kids-data.js'))(kidsWindow,kidsWindow.KK);
+const D=kidsWindow.KK.KIDS;
+assert(D.worlds.length===8,'kids world count');
+for(const w of D.worlds){assert(new Set(w.words.map(x=>x.en)).size===w.words.length,'duplicate kids word '+w.id);for(const x of w.words){assert(D.icons[x.icon]&&D.icons[x.icon].startsWith('<svg'),'missing icon '+x.icon);if(x.exampleIcon)assert(D.icons[x.exampleIcon],'missing letter example')}}
+const kd=dom(),root=kd.document.getElementById('main');
+root.querySelectorAll=function(sel){return sel==='.choice'?Array.from({length:3},()=>kd.node()):[]};
+root.querySelector=function(){return kd.node()};
+const oldProgress=store['kotakata-v1'];
+const kidCode=read('js/kids.js').replace(/\n}\s*$/,KIDS_HOOK);
+new Function('window','document','KK','localStorage','setTimeout','clearTimeout',kidCode)(kidsWindow,kd.document,kidsWindow.KK,localStorage,fn=>{fn();return 1},()=>{});
+const x=kidsWindow.probe;
+const click=(act,extra={})=>root.onclick({target:{closest:()=>({dataset:{act,...extra},disabled:false})}});
+let games=0;
+for(const w of D.worlds){
+ click('world',{id:w.id});assert(x.view()==='world','world navigation failed');
+ for(const m of x.modes){
+  click('start',{id:m.id});assert(x.view()==='game','game start failed '+m.id);const g=x.game();
+  if(m.id==='memory'){
+   click('finish');assert(x.view()==='game','memory completed early');
+   const bad=g.mem.findIndex((v,i)=>i!==0&&v.pair!==g.mem[0].pair);
+   click('flip',{i:'0'});click('flip',{i:String(bad)});assert(!g.lock&&g.matched.length===0,'memory mismatch failed');
+   for(let pair=0;pair<3;pair++){const found=g.mem.map((v,i)=>v.pair===pair?i:-1).filter(i=>i>=0);click('flip',{i:String(found[0])});click('flip',{i:String(found[1])})}
+   assert(g.matched.length===6,'memory match failed');click('finish');
+  }else{
+   for(let j=0;j<g.words.length;j++){
+    if(m.id==='learn'){click('hear')}
+    else if(m.id==='speak'){click('mic');assert(!g.ready,'speaking passed without check');click('adult-check');assert(g.ready&&g.voiceResult==='manual','speaking manual fallback failed')}
+    else{
+     const good=g.choices.indexOf(g.words[j]),bad=(good+1)%3;
+     if(x.actualMode()==='listen'){click('choose',{i:String(good)});assert(!g.ready,'listening accepted before audio');click('hear');assert(g.heard&&g.audioFallback,'no-audio fallback failed')}
+     click('choose',{i:String(bad)});assert(!g.ready,'wrong choice passed');click('choose',{i:String(good)});assert(g.ready,'correct choice failed');
+    }
+    click('next');
+   }
+  }
+  assert(x.view()==='finish','game completion failed '+w.id+' '+m.id);games++;
+  assert(x.stars()===games,'incorrect unique star count');
+  click('back-world');assert(x.view()==='world','return from game failed');
+ }
+ click('map');assert(x.view()==='map','map return failed');
+}
+assert(games===48,'game count');assert(JSON.parse(store['ur.learning-kids-v1'])&&x.stars()===48,'progress not saved');
+click('world',{id:D.worlds[0].id});click('start',{id:'learn'});for(let j=0;j<x.game().words.length;j++)click('next');assert(x.stars()===48,'replay awarded duplicate star');
+assert(store['kotakata-v1']===oldProgress,'Kids touched English progress');
+log({test:'kids',worlds:D.worlds.length,vocabulary:D.worlds.reduce((n,w)=>n+w.words.length,0),activities:games,stars:x.stars(),audioFallback:true,speakingManual:true,memory:true});
+kd.document.getElementById('parents').onclick();click('reset');assert(x.stars()===0&&store['kotakata-v1']===oldProgress,'reset changed wrong progress');
+log({test:'all',status:'PASS',note:'Logic and DOM mock only; real browser audio, microphone and layout require browser test.'});
+
+}
+smoke(p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8'),console.log);
