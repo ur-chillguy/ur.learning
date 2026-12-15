@@ -13,7 +13,8 @@
   localStorage.clear();localStorage.setItem('kotakata-v1',JSON.stringify({coins:321,les:{}}));
   await load('./index.html');fit();assert($('.world.kids')&&$('.world.english'),'landing links');
   await load('./kids.html');fit();assert(all('.world').length===8,'kids worlds');
-  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  out.textContent='Checking audio';
+  const ctx=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,24000,24000);
   try{
    const words=new Set(['Hello, little explorer!']);
    for(const w of frame.contentWindow.KK.KIDS.worlds)for(const x of w.words){words.add(x.en);if(x.example)words.add(x.en+' — '+x.example)}
@@ -25,7 +26,7 @@
     const decoded=await ctx.decodeAudioData(await response.arrayBuffer());
     assert(decoded.duration>.15&&decoded.getChannelData(0).some(x=>Math.abs(x)>.005),'silent clip '+slug);
    }));
-  }finally{await ctx.close()}
+  }finally{out.textContent='Checking Kids gameplay'}
   click('[data-act="world"][data-id="home"]');fit();assert(all('.mode').length===7,'kids modes');
   click('[data-act="start"][data-id="learn"]');for(let i=0;i<6;i++){assert($('.picture svg'),'playbook illustration');click('[data-act="next"]')}
   assert($('#stars').textContent==='1','learn star');
@@ -35,7 +36,7 @@
    assert($('[data-act="next"]'),'match cannot complete');click('[data-act="next"]');
   }
   assert($('#stars').textContent==='2','match star');fit();
-  click('[data-act="back-world"]');click('[data-act="start"][data-id="sticker"]');fit();
+  out.textContent='Checking sticker gestures';click('[data-act="back-world"]');click('[data-act="start"][data-id="sticker"]');fit();
   const pointer=(el,type,x,y,id=1)=>el.dispatchEvent(new frame.contentWindow.PointerEvent(type,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:id,pointerType:'touch',isPrimary:true,button:0,buttons:type==='pointerup'?0:1}));
   const center=el=>{const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
   const drag=(piece,target)=>{const a=center(piece),z=center(target);pointer(piece,'pointerdown',...a);pointer($('#main'),'pointermove',...z);pointer($('#main'),'pointerup',...z)};
@@ -50,7 +51,7 @@
   }
   assert($('#stars').textContent==='3','sticker star');
   await load('./kids.html');assert($('#stars').textContent==='3','Kids progress lost on reload');
-  click('[data-act="world"][data-id="colors"]');assert(all('.mode').length===8,'trace mode unavailable');
+  out.textContent='Checking tracing';click('[data-act="world"][data-id="colors"]');assert(all('.mode').length===8,'trace mode unavailable');
   click('[data-act="start"][data-id="trace"]');fit();
   const svg=$('#trace-svg'),p=$('#trace-guide-0'),box=svg.getBoundingClientRect(),scale=Math.min(box.width/160,box.height/140);
   const coords=f=>{const q=p.getPointAtLength(p.getTotalLength()*f);return [box.left+(box.width-160*scale)/2+q.x*scale,box.top+(box.height-140*scale)/2+q.y*scale]};
