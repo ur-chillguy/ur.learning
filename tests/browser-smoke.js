@@ -48,6 +48,26 @@
   const secondSet=JSON.parse(localStorage.getItem(rotationKey))['home|sticker-assisted'].slice(-6);
   assert(secondSet.every(w=>!firstSet.includes(w)),'sticker replay repeated assisted words');
   await load('./kids.html');assert($('#stars').textContent==='3','Kids progress lost on reload');
+  click('[data-act="world"][data-id="home"]');click('.trip');fit();
+  click('.level[data-i="2"]');click('.chapterBtn');fit();
+  assert(all('.flash').length===3&&all('.sheet svg').length===3,'Buddy cards and print');
+  click('[data-act="lab-begin"]');
+  for(const word of ['BOOK','CHAIR','CUP']){
+   fit();
+   for(const letter of word)all('.orb:enabled').find(b=>b.textContent===letter).click();
+   click('[data-act="lab-next"]');
+  }
+  for(let q=0;q<3;q++){
+   const word=$('.clue button').textContent.slice(2);
+   const answer=frame.contentWindow.KK.KIDS.worlds[0].words.find(w=>w.en===word);
+   if(!q)all('.orb').find(b=>b.getAttribute('aria-label')!==answer.id).click();
+   all('.orb').find(b=>b.getAttribute('aria-label')===answer.id).click();
+   click('[data-act="lab-next"]');
+  }
+  assert($('.medal').textContent==='★★☆','Buddy score');fit();
+  await load('./kids.html');click('#parents');fit();
+  assert($('.report').textContent.includes('2/18')&&$('.report').textContent.includes('Ulangi'),'Buddy report');
+  await load('./kids.html');
   out.textContent='Checking tracing';click('[data-act="world"][data-id="colors"]');assert(all('.mode').length===8,'trace mode unavailable');
   click('[data-act="start"][data-id="trace"]');fit();
   const svg=$('#trace-svg'),p=$('#trace-guide-0'),box=svg.getBoundingClientRect(),scale=Math.min(box.width/160,box.height/140);
