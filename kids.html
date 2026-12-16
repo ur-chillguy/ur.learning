@@ -11,8 +11,32 @@
 
 .sticker-level{margin:12px auto 0;display:inline-block;padding:6px 12px;background:#eee9d9;border-radius:99px;color:#526b60;font-weight:800;font-size:12px;letter-spacing:.25px}.sticker-slot.blank .slot-art{border:2px dashed #d3cebf;border-radius:12px;background:#fdfbf5}.sticker-slot.blank .drop-target{border-style:solid;border-color:#d9d5c7}.sticker-slot.blank .drop-target.hover{background:#fff0bd;border-color:#c38725}
 .sticker-board,.sticker-pieces{grid-template-columns:repeat(3,minmax(0,1fr))}.sticker-piece{width:100%;max-width:220px;justify-self:center}.playpanel h2[tabindex="-1"]:focus{outline:none}
+.trip,.chapterBtn,.flash,.orb,.level{border:2px solid var(--line);background:var(--paper);border-radius:22px;font-weight:800;box-shadow:0 4px 0 #e4ddce;transition:transform .18s}
+.trip{display:flex;align-items:center;text-align:left;width:100%;padding:18px;gap:16px;margin:20px auto;background:#224e46;color:white;border:0;font-size:15px;box-shadow:0 5px #163d37}
+.trip strong,.chapterBtn small,.flash small{display:block;margin:4px auto}
+.trip strong{font-size:24px}.trip small,.tripSun{color:#ffdc80}.tripSun,.trip b{font-size:36px}.trip b{margin-left:auto}
+.journey{background:radial-gradient(ellipse at top,var(--tint),#fffefa 65%);overflow-wrap:anywhere}
+.levels,.steps,.trio,.trail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.6vw,18px);max-width:820px;margin:24px auto}
+.level{font-size:15px;min-height:54px;border-radius:14px;padding:5px}
+.level[aria-pressed=true],.lit{background:var(--green);color:white;border-color:var(--green)}
+.chapterBtn{display:flex;align-items:center;padding:12px;gap:10px;text-align:left;font-size:19px}
+.chapterBtn svg{width:36%;flex:none}.chapterBtn b{color:#916007;font-size:16px}.chapterBtn small,.flash small{font-size:14px;font-weight:500}
+.steps{max-width:420px;background:#fff9;border-radius:22px;padding:5px;font-size:14px;margin:12px auto}.steps b{padding:8px 2px;border-radius:18px}
+.trio{max-width:670px}.flash,.orb{min-width:0;padding:clamp(4px,1vw,12px);font-size:clamp(15px,2.8vw,23px)}
+.flash svg,.orb svg{width:100%;max-height:160px;margin:auto}
+.clue,.bubbles,.spelling{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:14px auto}
+.clue svg{width:112px}.bubbles{max-width:450px}.bubbles .orb{border-radius:50%;width:59px;height:59px;background:radial-gradient(circle at 28% 24%,white 5%,#c1ebef 12%,#95d6df 90%);font-size:24px;padding:0;border-color:#75bfc9;box-shadow:0 4px #60aab4}
+.bubbles .orb:nth-child(3n){filter:hue-rotate(95deg)}.bubbles .orb:nth-child(3n+1){filter:hue-rotate(200deg)}
+.spelling{gap:3px}.spelling b{border-bottom:3px solid var(--ink);width:min(6vw,34px);font-size:clamp(18px,4vw,26px)}
+.used{opacity:.2;transform:scale(.72)}.dim{opacity:.42}.journey .status{margin-bottom:12px}.medal{font-size:58px;color:#c77a16;letter-spacing:5px}
+.report{padding:12px 0;border-bottom:1px solid var(--line)}.report .back{display:block;margin:6px auto}
+.sheet{display:none}
+@media(max-width:850px){.trail{grid-template-columns:1fr 1fr}}
+@media(max-width:570px){.trail{grid-template-columns:1fr}.chapterBtn svg{width:66px}.level{font-size:13px}.trip{padding:14px;gap:9px}.flash,.orb{border-radius:15px}.flash{padding-bottom:12px}.tripSun{font-size:26px}}
+@media(prefers-reduced-motion:no-preference){.trip:hover,.journey button:enabled:hover{transform:translateY(-3px)}.medal,.trio,.clue svg{animation:arrive .28s ease-out}@keyframes arrive{from{transform:translateY(8px);opacity:.45}}}
+@media print{body:has(.sheet){background:white;color:black}body:has(.sheet) :is(header,footer,.crumb,.journey){display:none!important}.sheet{display:block}.sheet h1{font-size:26pt}.sheet h2{font-size:14pt;margin:24pt 0 8pt}.sheet div{display:flex;align-items:center;justify-content:space-between;padding:0 10%;font-size:20pt}.sheet svg{width:92pt;height:85pt}.copyword{font-size:18pt;line-height:2.2}}
 </style></head>
 <body><header class="wrap top"><a class="brand" href="./" aria-label="Beranda ur.learning">ur<b>.</b>learning <b>kids</b></a><div class="top-actions"><div class="star-pill" aria-label="Jumlah bintang"><span aria-hidden="true">★</span><span id="stars">0</span></div><button class="parent" id="parents" type="button">Untuk orang tua</button></div></header>
 <main class="wrap" id="main"></main>
 <footer class="wrap footer">Bermain bersama orang dewasa lebih menyenangkan. Ambil jeda kapan pun kamu mau. <a href="./">Kembali ke ur.learning</a></footer>
-<noscript><p class="wrap">Aktifkan JavaScript untuk bermain.</p></noscript><script src="js/kids-data.js?v=1.11.2"></script><script src="js/kids.js?v=1.11.2"></script></body></html>
+<noscript><p class="wrap">Aktifkan JavaScript untuk bermain.</p></noscript><script src="js/kids-data.js?v=1.12.0"></script><script src="js/kids.js?v=1.12.0"></script></body></html>
