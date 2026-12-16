@@ -2,6 +2,12 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v1.12.0 · 2026-12-16 · Jelajah Kata
+- Pilih dunia → Jelajah Kata → Kenali gambar, Cari huruf, atau Susun kata. Delapan dunia masing-masing memiliki enam bab berisi tiga kata.
+- Tiap bab menyediakan kartu bersuara, lab, kuis, dan lembar latihan yang bisa dicetak atau disimpan sebagai PDF lewat browser.
+- Rapor lokal mencatat bintang terbaik dan kata yang perlu diulang dari kuis terakhir. Bintang Jelajah Kata terpisah dari bintang kegiatan lama.
+- Petunjuk sesuai jawaban anak di kuis dan permainan pilihan gambar. Sticker Safari tetap tiga stiker per stage.
+
 ## v1.11.2 · 2026-12-15 · Tiga stiker per stage
 - Pulihkan tiga target dan tiga stiker per stage. Enam stage: stage 1–2 seluruhnya bersiluet, stage 3–6 seluruhnya kotak kosong dengan kata Inggris dan audio.
 - Total 18 target unik per sesi. Bank materi menjadi 144 entri (18 per dunia), dilengkapi ilustrasi orisinal dan audio; angka 1–18 dan huruf A–R juga tersedia di tracing.
