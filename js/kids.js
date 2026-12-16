@@ -531,14 +531,14 @@ function newRound(){
  l.spell=l.phase===1&&l.level===2;
  if(l.spell){
   l.options=mix([...spelling(w)]);
-  if(l.options.join('')===spelling(w))l.options.reverse();
+  if(l.options.join('')===spelling(w))l.options.push(l.options.shift());
  }else if(l.phase===1&&l.level===1){
   const first=w.en[0].toUpperCase();
   const others=mix([...new Set(world.words.map(v=>v.en[0].toUpperCase()))].filter(a=>a!==first));
   l.options=mix([first,...others.slice(0,2)]);
  }else l.options=mix(l.words);
  drawLab();
- say(l.phase===1&&w.example?w.en+' — '+w.example:w.en,'en-US',()=>status('Baca kata bersama pendamping.'));
+ say(l.phase===1&&l.level&&w.example?w.en+' — '+w.example:w.en,'en-US',()=>status('Baca kata bersama pendamping.'));
 }
 function drawLab(){
  const l=lab,w=l.words[l.i];
@@ -556,7 +556,7 @@ function drawLab(){
    return labButton('pick',letters?v:icons[v.icon],i,'orb'+(used?' used':'')+(l.bad.includes(i)?' dim':''),(used||l.ok||l.bad.includes(i)?'disabled ':'')+(!letters?'aria-label="'+esc(v.id)+'"':''));
   }).join('');
   const slots=l.spell?'<div class="spelling">'+[...spelling(w)].map((_,i)=>'<b>'+(l.options[l.picked[i]]||'·')+'</b>').join('')+'</div>':'';
-  body=title('h2',question)+'<p class="subtitle">'+(l.i+1)+' dari 3</p><div class="clue">'+(quiz?'':icons[w.exampleIcon||w.icon])+labButton('hear','♫ '+esc(quiz?w.en:w.example||w.en),l.i,'audio')+'</div>'+slots+'<div class="'+(letters?'bubbles':'trio')+'">'+tiles+'</div>'+feedback(l.message)+(l.ok?btn('lab-next',l.i<2?'Lanjut →':quiz?'Lihat hasil':'Mulai kuis →'):'');
+  body=title('h2',question)+'<p class="subtitle">'+(l.i+1)+' dari 3</p><div class="clue">'+(quiz?'':icons[letters&&w.exampleIcon||w.icon])+labButton('hear','♫ '+esc(letters&&w.example||w.en),l.i,'audio')+'</div>'+slots+'<div class="'+(letters?'bubbles':'trio')+'">'+tiles+'</div>'+feedback(l.message)+(l.ok?btn('lab-next',l.i<2?'Lanjut →':quiz?'Lihat hasil':'Mulai kuis →'):'');
  }
  root.innerHTML=header+body+'</section>'+labSheet();
  if(l.phase!==3&&l.ok)root.querySelector('[data-act="lab-next"]').focus({preventScroll:true});
@@ -575,8 +575,8 @@ function pickLab(i){
  }else{
   l.picked.push(i);l.bad=[];
   l.ok=!l.spell||l.picked.length===target.length;
-  l.message=l.ok?'Tepat! '+w.en+' berarti '+w.id+'.':'Bagus! Cari huruf berikutnya.';
-  if(l.ok)say(l.spell&&w.example?w.en+' — '+w.example:w.en);
+  l.message=l.ok?(letter&&w.example?'Tepat! '+w.example+' berarti '+w.exampleID+'.':'Tepat! '+w.en+' berarti '+w.id+'.'):'Bagus! Cari huruf berikutnya.';
+  if(l.ok)say(letter&&w.example?w.en+' — '+w.example:w.en);
  }
  drawLab();
 }
@@ -590,7 +590,7 @@ function labAction(a,i,id){
   case 'lab-level': saved.labLevel=lab.level=i;save();labMenu();break;
   case 'lab-menu': openLab(world);break;
   case 'lab-chapter': enterLab(i);break;
-  case 'lab-hear': {const v=lab.words[i];say(lab.phase===1&&v.example?v.en+' — '+v.example:v.en,'en-US',()=>status('Baca kata bersama pendamping.'));break;}
+  case 'lab-hear': {const v=lab.words[i];say(lab.phase===1&&lab.level&&v.example?v.en+' — '+v.example:v.en,'en-US',()=>status('Baca kata bersama pendamping.'));break;}
   case 'lab-print': stopAudio();window.print();break;
   case 'lab-begin': lab.phase=1;newRound();break;
   case 'lab-pick': pickLab(i);break;
