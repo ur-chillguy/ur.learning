@@ -46,7 +46,7 @@ function dom(){
  return {document,nodes,node};
 }
 const senior=dom(),sw={claude:{hot:{ready(){},snapshot(){}}}},events=()=>{};
-const APP_HOOK="\n quickQuiz=(el,items,o)=>{probe.items=items;probe.done=o.onDone};\n renderCI=()=>{};renderSide=()=>{};renderLearnHead=()=>{};\n const probe=window.probe={S,lvOpen,lesOpen,finOpen,runMini,buildCI,markStudied,save};\n}\n",KIDS_HOOK="\nwindow.probe={modes,modesFor,view:()=>view,game:()=>game,stars,actualMode};\n}\n";
+const APP_HOOK="\n quickQuiz=(el,items,o)=>{probe.items=items;probe.done=o.onDone};\n renderCI=()=>{};renderSide=()=>{};renderLearnHead=()=>{};\n const probe=window.probe={S,lvOpen,lesOpen,finOpen,runMini,buildCI,markStudied,save};\n}\n",KIDS_HOOK="\nwindow.probe={modes,modesFor,view:()=>view,game:()=>game,stars,actualMode,lab:()=>lab};\n}\n";
 
 const app=read('js/app.js').replace(/\n}\s*$/,APP_HOOK);
 new Function('window','document','KK','localStorage','addEventListener',app)(sw,senior.document,KK,localStorage,events);
@@ -121,6 +121,37 @@ for(const w of D.worlds){
  }
  click('map');assert(x.view()==='map','map return failed');
 }
+// Exercise every Buddy chapter at each level, including retries and repeated letters.
+for(const w of D.worlds){
+ click('world',{id:w.id});click('lab-open');
+ for(let level=0;level<3;level++){
+  click('lab-level',{i:level});
+  for(let n=0;n<6;n++){
+   click('lab-chapter',{i:n});click('lab-begin');
+   const l=x.lab();assert(l.words.length===3,'expected three words');
+   for(let q=0;q<6;q++){
+    const target=l.words[l.i];
+    if(q===3&&level===0){
+     click('lab-pick',{i:l.options.findIndex(v=>v!==target)});
+     assert(!l.ok&&l.message.includes(target.id),'missing explanation');
+    }
+    if(q<3&&level){
+     const answer=level===1?target.en[0]:(target.example||target.en);
+     for(const letter of answer.toUpperCase().replaceAll(' ','')){
+      const i=l.options.findIndex((v,index)=>v===letter&&!l.picked.includes(index));
+      assert(i>=0,'missing tile');click('lab-pick',{i});
+     }
+    }else click('lab-pick',{i:l.options.indexOf(target)});
+    assert(l.ok,'failed Buddy challenge');click('lab-next');
+   }
+   const record=JSON.parse(store['ur.learning-kids-v1'])['lab|'+w.id][n];
+   assert(l.phase===3&&record.score===(level?3:2)&&record.review.length===(level?0:1),'incorrect report');
+   click('lab-menu');
+  }
+ }
+ click('map');
+}
+log({test:'Buddy',chapters:48,levels:3,rounds:864});
 // Verify rotation across multiple replays and balanced distractors within each session.
 for(const w of D.worlds){
  click('world',{id:w.id});let prev=[],assisted=[];
