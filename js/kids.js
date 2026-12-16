@@ -70,13 +70,13 @@ function renderMap(){
 }
 function renderWorld(){
  setTint(world);const w=world;
- root.innerHTML='<div class="crumb">'+btn('map','← Semua dunia','back')+'</div><section class="chapter"><div><span class="eyebrow">English / '+esc(w.desc)+'</span>'+title('h1',esc(w.title))+'<p>'+w.words.length+' kata baru · Main dengan caramu sendiri.</p></div>'+icons[w.cover]+'</section><div class="sect-title"><h2>Mau bermain apa?</h2><p>Mulai dengan buka playbook atau pilih permainan.</p></div><div class="modes">'+modesFor(w).map(m=>'<button type="button" class="mode" data-act="start" data-id="'+m.id+'"><span class="mode-icon" aria-hidden="true">'+m.icon+'</span><span><strong>'+m.title+'</strong><small>'+m.desc+'</small>'+(done(w.id,m.id)?'<span class="earned">★ Sudah dimainkan</span>':'')+'</span></button>').join('')+'</div>';
+ root.innerHTML='<div class="crumb">'+btn('map','← Semua dunia','back')+'</div><section class="chapter"><div><span class="eyebrow">English / '+esc(w.desc)+'</span>'+title('h1',esc(w.title))+'<p>'+w.words.length+' kata baru · Main dengan caramu sendiri.</p></div>'+icons[w.cover]+'</section>'+labLink(w)+'<div class="sect-title"><h2>Mau bermain apa?</h2><p>Mulai dengan buka playbook atau pilih permainan.</p></div><div class="modes">'+modesFor(w).map(m=>'<button type="button" class="mode" data-act="start" data-id="'+m.id+'"><span class="mode-icon" aria-hidden="true">'+m.icon+'</span><span><strong>'+m.title+'</strong><small>'+m.desc+'</small>'+(done(w.id,m.id)?'<span class="earned">★ Sudah dimainkan</span>':'')+'</span></button>').join('')+'</div>';
 }
 function renderParent(){
  resetActivity();game=null;view='parent';setTint(null);
  root.innerHTML='<div class="crumb">'+btn('map','← Kembali','back')+'</div><section class="playpanel parent-panel">'+title('h1','Temani petualangan mereka')+
  '<p>Playbook ini dibuat untuk anak usia dini sampai 7 tahun. Untuk anak yang belum bisa membaca, dampingi saat memilih gambar dan mendengar kata. Balita, terutama di bawah 2 tahun, sebaiknya belajar lewat interaksi langsung bersama orang dewasa.</p><div class="tally"><div><b>'+stars()+' / '+maxStars+'</b>Bintang kegiatan</div><div><b>'+worlds.filter(w=>modes.some(m=>done(w.id,m.id))).length+' / '+worlds.length+'</b>Dunia dimainkan</div></div>'+
- '<h2>Privasi & suara</h2><ul><li>Tidak ada akun, iklan, atau pelacak di Kids. Progres kegiatan disimpan di browser ini saja.</li><li>Suara contoh memakai file MP3 bawaan aplikasi; pembaca suara browser menjadi cadangan. Tidak ada rekaman suara anak yang disimpan aplikasi.</li><li>Uji bicara otomatis bersifat opsional dan hanya berjalan jika browser mendukung pengenalan suara lokal di perangkat. Orang dewasa harus mengaktifkannya terlebih dahulu. Bila tidak tersedia, dampingi anak dan konfirmasi latihan secara manual.</li><li>Hasil uji bicara adalah kecocokan kata yang dikenali, bukan penilaian aksen atau diagnosis kemampuan berbahasa.</li></ul><p>Gunakan sesi pendek, ulangi kata dengan benda asli, dan berhenti saat anak ingin beristirahat.</p>'+
+ labReport()+'<h2>Privasi & suara</h2><ul><li>Tidak ada akun, iklan, atau pelacak di Kids. Progres kegiatan disimpan di browser ini saja.</li><li>Suara contoh memakai file MP3 bawaan aplikasi; pembaca suara browser menjadi cadangan. Tidak ada rekaman suara anak yang disimpan aplikasi.</li><li>Uji bicara otomatis bersifat opsional dan hanya berjalan jika browser mendukung pengenalan suara lokal di perangkat. Orang dewasa harus mengaktifkannya terlebih dahulu. Bila tidak tersedia, dampingi anak dan konfirmasi latihan secara manual.</li><li>Hasil uji bicara adalah kecocokan kata yang dikenali, bukan penilaian aksen atau diagnosis kemampuan berbahasa.</li></ul><p>Gunakan sesi pendek, ulangi kata dengan benda asli, dan berhenti saat anak ingin beristirahat.</p>'+
  btn('reset','Hapus progres Kids','secondary')+'<p id="status" class="subtitle" role="status"></p></section>';
 }
 function start(mode){
@@ -178,7 +178,7 @@ function choose(i){
   g.ready=true;notice='Hebat! '+current().en+' — '+current().id+'.';
   say(current().en);renderGame();const next=root.querySelector('[data-act="next"]');if(next)next.focus();
  }else{
-  g.bad.push(i);notice='Hampir! Yuk coba pilihan lain.';renderGame();
+  g.bad.push(i);notice=choiceHint(g.choices[i],current());renderGame();
   const next=root.querySelector('.choice:not(:disabled)');if(next)next.focus();
  }
 }
@@ -266,6 +266,7 @@ root.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;
  const a=b.dataset.act,i=Number(b.dataset.i);
  if(suppressClick&&a==='sticker-pick'&&e.detail!==0){suppressClick=false;return}
+ if(a.startsWith('lab-'))return labAction(a,i,b.dataset.id);
  if(a==='map')goMap();
  else if(a==='world')goWorld(worlds.find(w=>w.id===b.dataset.id));
  else if(a==='back-world')goWorld(world);
@@ -287,7 +288,7 @@ root.addEventListener('click',e=>{
  else if(a==='adult')grant();
  else if(a==='mic')mic();
  else if(a==='adult-check')adultCheck();
- else if(a==='reset'&&view==='parent'&&window.confirm('Hapus semua bintang Kids di browser ini? Progres English tidak ikut terhapus.')){saved={};rotation={};saveRotation();save();renderParent();focusTitle()}
+ else if(a==='reset'&&view==='parent'&&window.confirm('Hapus semua bintang dan rapor Kids di browser ini? Progres English tidak ikut terhapus.')){saved={};rotation={};saveRotation();save();renderParent();focusTitle()}
 });
 parentBtn.addEventListener('click',()=>{renderParent();focusTitle()});
 window.addEventListener('pagehide',()=>{stopVoice();stopAudio()});
@@ -380,7 +381,7 @@ function dropSticker(i,piece){
  const g=game;if(!g||g.mode!=='sticker'||g.ready||!g.slots[i]||g.placed.includes(i))return false;
  const chosen=piece===undefined?g.selected:piece;
  if(chosen<0||!g.slots[chosen]||g.placed.includes(chosen)){status('Ambil satu stiker dari baki dahulu.');return false}
- if(chosen!==i){g.selected=chosen;notice='Belum pas. Coba tempat lain!';renderGame();return false}
+ if(chosen!==i){g.selected=chosen;notice=choiceHint(g.slots[chosen],g.slots[i]);renderGame();return false}
  g.placed.push(i);g.selected=-1;g.ready=g.placed.length===g.slots.length;
  notice=g.ready?'Hebat! Papan stikermu lengkap!':'Great! '+g.slots[i].en+' sudah menemukan tempatnya.';
  say(g.slots[i].en);renderGame();
@@ -465,6 +466,145 @@ root.addEventListener('pointerup',e=>{
 });
 root.addEventListener('pointercancel',cancelGesture);
 root.addEventListener('lostpointercapture',cancelGesture);
+
+// Buddy's expedition. Each chapter uses the same trio from discovery through recall.
+const journeys = {
+ home:'Bantu Buddy menata rumah sebelum teman-temannya datang.',
+ animals:'Buddy mendengar suara dari balik daun. Siapa yang bersembunyi?',
+ food:'Buddy menyiapkan piknik. Yuk, isi keranjang bekalnya!',
+ colors:'Pelangi Buddy mulai pudar. Temukan warna dan bentuk di sekitarmu.',
+ city:'Buddy mau keliling kota. Kendaraan apa yang bisa ia naiki?',
+ numbers:'Perahu Buddy sampai di pulau. Hitung harta yang ia temukan!',
+ letters:'Huruf-huruf tumbuh di kebun Buddy. Yuk, petik satu per satu!',
+ talk:'Buddy bertemu teman baru. Bantu dia bercakap-cakap!'
+};
+const spelling=w=>(w.example||w.en).toUpperCase().replaceAll(' ','');
+const levels=['Kenali gambar','Cari huruf','Susun kata'];
+const recordFor=w=>saved['lab|'+w.id]||{};
+const grade=(w,n)=>recordFor(w)[n]?.score||0;
+const totalFor=w=>Array.from({length:6},(_,i)=>grade(w,i)).reduce((a,b)=>a+b,0);
+const labButton=(act,label,i,cls='secondary',attrs='')=>btn('lab-'+act,label,cls,'data-i="'+i+'" '+attrs);
+function labLink(w){
+ return '<button class="trip" data-act="lab-open"><span class="tripSun">☀</span><span><small>MISI BUDDY · '+totalFor(w)+'/18 ★</small><strong>Jelajah Kata</strong>Kenalan, coba di lab, lalu main kuis.</span><b>→</b></button>';
+}
+function labReport(){
+ return '<h2>Rapor Jelajah Kata</h2><p>Bintang menunjukkan jawaban benar pada percobaan pertama di kuis terbaik tiap bab. Daftar ulang mengikuti kuis terakhir di tiap bab.</p>'+worlds.map(w=>{
+  const records=Object.values(recordFor(w));
+  const review=records.flatMap(r=>r.review);
+  return '<div class="report"><strong>'+esc(w.title)+'</strong> · '+records.length+'/6 bab · '+totalFor(w)+'/18 ★'+
+   (review.length?'<p>Ulangi bersama anak — '+review.map(esc).join(', ')+'</p>':'')+
+   btn('lab-open',records.length?'Buka rapor & latihan':'Mulai','back','data-id="'+w.id+'"')+'</div>';
+ }).join('');
+}
+let lab;
+function openLab(w){
+ resetActivity();world=w;game=null;view='lab';setTint(w);
+ lab={level:[0,1,2].includes(saved.labLevel)?saved.labLevel:0};
+ labMenu();
+}
+function labMenu(){
+ stopAudio();
+ const r=recordFor(world);
+ root.innerHTML='<div class="crumb">'+btn('back-world','← '+esc(world.title),'back')+'</div><section class="playpanel journey">'+
+ '<span class="eyebrow">'+esc(world.title)+' · '+totalFor(world)+'/18 ★</span>'+title('h2','Jelajah Kata')+
+ '<p>'+journeys[world.id]+'</p><div class="levels">'+levels.map((name,i)=>labButton('level',name,i,'level','aria-pressed="'+(lab.level===i)+'"')).join('')+'</div>'+
+ '<p class="subtitle">'+['PAUD · Cocokkan gambar yang sama.','TK A · Temukan huruf pertama.','TK B · Susun huruf sesuai contoh.'][lab.level]+'</p>'+
+ '<div class="trail">'+Array.from({length:6},(_,i)=>{
+  const trio=world.words.slice(i*3,i*3+3);
+  return labButton('chapter',icons[trio[0].icon]+'<span>Bab '+(i+1)+'<small>'+trio.map(w=>esc(w.en)).join(' · ')+'</small><b>'+(r[i]?'★'.repeat(grade(world,i))+'☆'.repeat(3-grade(world,i)):'Main →')+'</b>'+(r[i]?.review.length?'<small>Ulangi '+r[i].review.map(esc).join(', ')+'</small>':'')+'</span>',i,'chapterBtn');
+ }).join('')+'</div><p class="subtitle">Tiap bab berisi 3 kata. Kumpulkan bintang dengan menjawab kuis sekali coba.</p></section>';
+ focusTitle();
+}
+function enterLab(n){
+ stopAudio();
+ lab={level:lab.level,n,words:world.words.slice(n*3,n*3+3),phase:0,i:0,review:[]};
+ drawLab();
+}
+function labSheet(){
+ const trio=world.words.slice(lab.n*3,lab.n*3+3);
+ const rows=trio.map((w,i)=>'<div>'+icons[w.icon]+'<span>'+esc(trio[(i+1)%3].en)+'</span></div>').join('');
+ return '<article class="sheet"><b>ur.learning kids / '+esc(world.title)+' / Bab '+(lab.n+1)+'</b><h1>Teman Buddy</h1><p>Nama _____________________ &nbsp; Tanggal __________</p><h2>1. Tarik garis dari gambar ke kata yang sesuai.</h2>'+rows+'<h2>2. Salin kata, lalu ucapkan bersama pendamping.</h2>'+trio.map(w=>'<p class="copyword">'+esc(w.en)+' ____________________</p>').join('')+'</article>';
+}
+function newRound(){
+ const l=lab,w=l.words[l.i];
+ l.picked=[];l.bad=[];l.message='';l.ok=false;
+ l.spell=l.phase===1&&l.level===2;
+ if(l.spell){
+  l.options=mix([...spelling(w)]);
+  if(l.options.join('')===spelling(w))l.options.reverse();
+ }else if(l.phase===1&&l.level===1){
+  const first=w.en[0].toUpperCase();
+  const others=mix([...new Set(world.words.map(v=>v.en[0].toUpperCase()))].filter(a=>a!==first));
+  l.options=mix([first,...others.slice(0,2)]);
+ }else l.options=mix(l.words);
+ drawLab();
+ say(l.phase===1&&w.example?w.en+' — '+w.example:w.en,'en-US',()=>status('Baca kata bersama pendamping.'));
+}
+function drawLab(){
+ const l=lab,w=l.words[l.i];
+ let body='';
+ const header='<div class="crumb">'+btn('lab-menu','← Semua bab','back')+btn('lab-print','Cetak / PDF','back')+'</div><section class="playpanel journey"><span class="eyebrow">'+esc(world.title)+' · Bab '+(l.n+1)+'/6</span><div class="steps">'+['Kenalan','Lab','Kuis'].map((name,i)=>'<b class="'+(i<=l.phase?'lit':'')+'">'+name+'</b>').join('')+'</div>';
+ if(!l.phase){
+  body=title('h2','Kenali tiga kata')+'<p>'+journeys[world.id]+'</p><div class="trio">'+l.words.map((v,i)=>labButton('hear',icons[v.icon]+'<strong>♫ '+esc(v.en)+'</strong><small>'+esc(v.id)+'</small>',i,'flash')).join('')+'</div>'+feedback('Ketuk gambar untuk mendengar kata.')+btn('lab-begin','Coba di lab →');
+ }else if(l.phase===3){
+  body=title('h2','Bab '+(l.n+1)+' selesai!')+'<div class="medal">'+'★'.repeat(3-l.review.length)+'☆'.repeat(l.review.length)+'</div><p>'+ (l.review.length?'Yuk, dengarkan lagi kata ini.':'Tiga jawaban tepat sekali coba!')+'</p><div class="controls">'+l.words.map((v,i)=>l.review.includes(v.en)?labButton('hear','♫ '+esc(v.en)+' · '+esc(v.id),i,'audio'):'').join('')+'</div>'+feedback('')+'<div class="controls">'+labButton('chapter','Ulangi bab',l.n)+(l.n<5?labButton('chapter','Bab berikutnya →',l.n+1,'primary'):btn('lab-menu','Lihat hasil'))+'</div>';
+ }else{
+  const quiz=l.phase===2, letters=!quiz&&l.level>0;
+  const question=quiz?'Mana gambar yang cocok?':['Cari gambar yang sama','Apa huruf awalnya?','Susun hurufnya'][l.level];
+  const tiles=l.options.map((v,i)=>{
+   const used=l.picked.includes(i);
+   return labButton('pick',letters?v:icons[v.icon],i,'orb'+(used?' used':'')+(l.bad.includes(i)?' dim':''),(used||l.ok||l.bad.includes(i)?'disabled ':'')+(!letters?'aria-label="'+esc(v.id)+'"':''));
+  }).join('');
+  const slots=l.spell?'<div class="spelling">'+[...spelling(w)].map((_,i)=>'<b>'+(l.options[l.picked[i]]||'·')+'</b>').join('')+'</div>':'';
+  body=title('h2',question)+'<p class="subtitle">'+(l.i+1)+' dari 3</p><div class="clue">'+(quiz?'':icons[w.exampleIcon||w.icon])+labButton('hear','♫ '+esc(quiz?w.en:w.example||w.en),l.i,'audio')+'</div>'+slots+'<div class="'+(letters?'bubbles':'trio')+'">'+tiles+'</div>'+feedback(l.message)+(l.ok?btn('lab-next',l.i<2?'Lanjut →':quiz?'Lihat hasil':'Mulai kuis →'):'');
+ }
+ root.innerHTML=header+body+'</section>'+labSheet();
+ if(l.phase!==3&&l.ok)root.querySelector('[data-act="lab-next"]').focus({preventScroll:true});
+ else if(!l.message&&!l.picked?.length)focusTitle();
+}
+function pickLab(i){
+ const l=lab,w=l.words[l.i],v=l.options[i];
+ if(l.ok||v===undefined||l.bad.includes(i)||l.picked.includes(i))return;
+ const letter=typeof v==='string',target=spelling(w);
+ const expected=target[l.picked.length];
+ if(letter?v!==expected:v!==w){
+  if(l.phase===2&&!l.review.includes(w.en))l.review.push(w.en);
+  l.bad.push(i);
+  l.message=letter?'Kamu pilih '+v+'. Lihat huruf ke-'+(l.picked.length+1)+' pada contoh. Cari '+expected+'.':
+   choiceHint(v,w);
+ }else{
+  l.picked.push(i);l.bad=[];
+  l.ok=!l.spell||l.picked.length===target.length;
+  l.message=l.ok?'Tepat! '+w.en+' berarti '+w.id+'.':'Bagus! Cari huruf berikutnya.';
+  if(l.ok)say(l.spell&&w.example?w.en+' — '+w.example:w.en);
+ }
+ drawLab();
+}
+function choiceHint(v,w){
+ return v.en+' artinya '+v.id+'. Kita cari '+w.en+' ('+w.id+'). Coba lagi, ya!';
+}
+function labAction(a,i,id){
+ if(a==='lab-open')return openLab(id?worlds.find(w=>w.id===id):world);
+ if(view!=='lab')return;
+ switch(a){
+  case 'lab-level': saved.labLevel=lab.level=i;save();labMenu();break;
+  case 'lab-menu': openLab(world);break;
+  case 'lab-chapter': enterLab(i);break;
+  case 'lab-hear': {const v=lab.words[i];say(lab.phase===1&&v.example?v.en+' — '+v.example:v.en,'en-US',()=>status('Baca kata bersama pendamping.'));break;}
+  case 'lab-print': stopAudio();window.print();break;
+  case 'lab-begin': lab.phase=1;newRound();break;
+  case 'lab-pick': pickLab(i);break;
+  case 'lab-next':
+   if(!lab.ok)return;
+   if(++lab.i===3){lab.i=0;lab.phase++}
+   if(lab.phase===2&&lab.i===0)lab.words=mix(lab.words);
+   if(lab.phase===3){
+    const record=recordFor(world);
+    record[lab.n]={score:Math.max(grade(world,lab.n),3-lab.review.length),review:lab.review};
+    saved['lab|'+world.id]=record;save();stopAudio();drawLab();focusTitle();
+   }else newRound();
+ }
+}
 
 starEl.textContent=stars();renderMap();
 }
