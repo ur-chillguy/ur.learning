@@ -64,7 +64,7 @@
    all('.orb').find(b=>b.getAttribute('aria-label')===answer.id).click();
    click('[data-act="lab-next"]');
   }
-  assert($('.medal').textContent==='★★☆','Buddy score');fit();
+  assert($('.medal').textContent==='\u2605\u2605\u2606','Buddy score');fit();
   await load('./kids.html');click('#parents');fit();
   assert($('.report').textContent.includes('2/18')&&$('.report').textContent.includes('Ulangi'),'Buddy report');
   await load('./kids.html');
