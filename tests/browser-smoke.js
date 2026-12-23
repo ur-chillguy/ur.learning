@@ -99,15 +99,26 @@
   frame.width='360';await load('./kids.html');fit();
   assert(all('.grade').length===7&&all('.subject').length===5,'missing school levels');
   click('.grade[data-i="2"]');click('.subject[data-i="1"]');click('.stageCard');fit();
-  const fill=v=>{$('#answerForm input').value=v;click('#answerForm button')};
-  fill('74');assert(!$('.lesson [data-act="school-next"]'),'incorrect passed');
-  fill('75');click('[data-act="school-next"]');fill('37');click('[data-act="school-next"]');fit();
-  for(let i=0;i<3;i++){click('[data-act="school-left"][data-i="'+i+'"]');click('[data-act="school-right"][data-i="'+i+'"]')}
-  click('[data-act="school-next"]');fit();await load('./kids.html');
+  const ids=[];
+  const currentId=()=>Number($('.lesson .eyebrow').textContent.split('#').pop())-1;
+  for(let i=0;i<3;i++){
+   const id=currentId();ids.push(id);
+   const q=frame.contentWindow.KK.school.subjects[1][2][2][id];
+   if(q.type==='write'){
+    const fill=v=>{$('#answerForm input').value=v;click('#answerForm button')};
+    fill('99999');assert(!$('.lesson [data-act="school-next"]'),'incorrect passed');fill(q.answer);
+   }else if(q.type==='pair'){
+    for(let j=0;j<3;j++){click('[data-act="school-left"][data-i="'+j+'"]');click('[data-act="school-right"][data-i="'+j+'"]')}
+   }else click('[data-act="school-pick"][data-i="0"]');
+   fit();click('[data-act="school-next"]');
+  }
+  fit();await load('./kids.html');
   assert($('.grade[aria-pressed=true]').dataset.i==='2','grade lost');
-  click('#parents');assert($('.parent-panel').textContent.includes('3/6'),'report lost');
+  click('#parents');assert($('.parent-panel').textContent.includes('3/18'),'report lost');
+  await load('./kids.html');click('.subject[data-i="1"]');click('.stageCard');
+  assert(!ids.includes(currentId()),'replayed after reload');fit();
   await load('./kids.html');click('.grade[data-i="6"]');click('.subject[data-i="0"]');
-  click('.stageCard[data-stage="1"]');fit();click('[data-act="school-pick"][data-i="0"]');fit();
+  click('.stageCard[data-stage="1"]');fit();
   frame.width='1120';await load('./index.html');fit();await load('./kids.html');fit();
   document.body.dataset.testStatus='PASS';out.textContent='PASS: real browser navigation, mobile and desktop width, kids games/persistence, senior mini quiz/locks.';
  }catch(e){document.body.dataset.testStatus='FAIL';out.textContent='FAIL: '+e.stack}
