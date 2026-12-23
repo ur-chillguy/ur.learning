@@ -60,10 +60,33 @@ const stopAudio=()=>{ttsOp++;clearTimeout(audioWatch);if(player){player.pause();
 function resetActivity(){epoch++;cancelGesture();stopVoice();stopAudio();notice=''}
 function goMap(){resetActivity();game=null;world=null;view='map';renderMap();focusTitle()}
 function goWorld(w){if(!w)return;resetActivity();game=null;world=w;view='world';renderWorld();focusTitle()}
+let route='home',subjectId=0,play=null;
+const activities=[
+ ['Gelembung Kata','Dengar dan pecahkan','fish','#bde9f9'],
+ ['Kebun Ajaib','Rawat benih sampai mekar','carrot','#d1eaa9'],
+ ['Studio Warna','Tuang dan campur cat','blue','#ffcaba'],
+ ['Kereta Baca','Rangkai suku kata','train','#ffe099'],
+ ['Pasar Buddy','Isi keranjang sesuai pesanan','apple','#e1d6fe'],
+ ['Bengkel Ejaan','Lengkapi kata Inggris','book','#b6e6dd']
+];
+const hubBtn=(id,head,copy,icon,tint,i=0)=>btn(id,icons[icon]+'<span><b>'+head+'</b><small>'+copy+'</small></span><strong>↗</strong>','hubcard','data-i="'+i+'" style="--bg:'+tint+'"');
+function homeRoute(next){
+ route=next;play=null;goMap();
+}
 function renderMap(){
  setTint(null);starEl.textContent=stars();
- root.innerHTML='<section class="hero"><div class="herocopy"><span class="eyebrow">TK & SD 1–6 · Kelas Buddy</span><h1 tabindex="-1" id="screen-title">Ayo belajar bersama!</h1><p>Pilih kelasmu dan coba tiga soal di setiap stage.</p><div class="controls" style="justify-content:flex-start">'+btn('welcome','♫ Dengar sapaan','audio')+'</div><p id="status" class="subtitle" role="status"></p></div><div class="heroart">'+hero+'</div></section>'+
- classroom()+'<div class="sect-title"><div><span class="eyebrow">Bahasa Inggris · Semua jenjang</span><h2>8 dunia untuk dijelajahi</h2></div><p>Setiap permainan klasik membuka satu bintang.</p></div><div class="worlds">'+worlds.map(w=>{
+ const back='<div class="crumb">'+btn('portal','← Pilih kelas','back')+'</div>';
+ if(route==='home'){
+  root.innerHTML='<section class="hero"><div class="herocopy"><span class="eyebrow">ur.learning kids · TK & SD</span>'+title('h1','Mau belajar apa hari ini?')+'<p>Main bersama Buddy atau pilih mata pelajaran sesuai kelasmu.</p></div><div class="heroart">'+hero+'</div></section><div class="hub">'+hubBtn('buddy','Kelas Buddy','Eksperimen, permainan fokus & 8 dunia Inggris','rocket','#ffe19c')+hubBtn('regular','Kelas Reguler Mata Pelajaran','Pilih pelajaran → TK atau SD 1–6','bag','#b8e6dc')+'</div>';return;
+ }
+ if(route==='regular'){
+  root.innerHTML=back+title('h1','Pilih mata pelajaran')+'<div class="hub">'+school.subjects.map(([name,icon,,bg],i)=>hubBtn('subject',name,'Pilih jenjang · TK sampai SD 6',icon,bg,i)).join('')+'</div>';return;
+ }
+ if(route==='grades'){
+  const [name,icon,bank,bg]=school.subjects[subjectId];
+  root.innerHTML='<div class="crumb">'+btn('regular','← Mata pelajaran','back')+'</div><section class="chapter" style="--tint:'+bg+'"><div><span class="eyebrow">Kelas Reguler</span>'+title('h1',name)+'<p>Pilih jenjang belajarmu.</p></div>'+icons[icon]+'</section><div class="chooseGrade">'+grades.map((g,i)=>action('grade','<b>'+g+'</b><small>'+completed(subjectId,i)+' / '+bank[i].length+' selesai</small>',i,'grade','aria-pressed="'+(grade===i)+'"')).join('')+'</div>';return;
+ }
+ root.innerHTML=back+title('h1','Kelas Buddy')+'<div class="hub mini">'+activities.map(([n,d,ic,c],i)=>hubBtn('arcade',n,d+(saved['arc'+i]?' · ★':''),ic,c,i)).join('')+'</div><div class="sect-title"><div><span class="eyebrow">Bahasa Inggris · Semua jenjang</span><h2>8 dunia untuk dijelajahi</h2></div>'+btn('welcome','♫ Dengar sapaan','audio')+'</div>'+feedback('')+'<div class="worlds">'+worlds.map(w=>{
   const n=modesFor(w).filter(m=>done(w.id,m.id)).length,total=modesFor(w).length;
   return '<button type="button" class="world" data-act="world" data-id="'+w.id+'" style="--bg:'+w.bg+';--edge:'+w.edge+'"><div class="world-art">'+icons[w.cover]+'</div><div class="world-copy"><strong>'+esc(w.title)+'</strong><small>'+esc(w.desc)+' · '+w.words.length+' kata</small><div class="tinyprogress"><span class="track" aria-hidden="true"><i style="width:'+n/total*100+'%"></i></span><span>★ '+n+'/'+total+'</span></div></div></button>';
  }).join('')+'</div>';
@@ -266,6 +289,11 @@ root.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;
  const a=b.dataset.act,i=Number(b.dataset.i);
  if(suppressClick&&a==='sticker-pick'&&e.detail!==0){suppressClick=false;return}
+ if(a==='portal')return homeRoute('home');
+ if(a==='buddy'||a==='regular')return homeRoute(a);
+ if(a==='subject'){subjectId=i;return homeRoute('grades')}
+ if(a==='arcade')return playNew(i);
+ if(['do','echo','more','check','arc-clear'].includes(a))return arcAction(a,i);
  if(a.startsWith('school-'))return classAction(a,i,b);
  if(a.startsWith('lab-'))return labAction(a,i,b.dataset.id);
  if(a==='map')goMap();
@@ -615,17 +643,108 @@ const progressKey=(subject,level=grade)=>'class|'+level+'|'+subject;
 const marks=(subject,level=grade)=>saved[progressKey(subject,level)]||{};
 const completed=(subject,level=grade)=>Object.values(marks(subject,level)).filter(Boolean).length;
 const action=(name,label,i=0,cls='secondary',attrs='')=>btn('school-'+name,label,cls,'data-i="'+i+'" '+attrs);
-function classroom(){
- if(!school)return '';
- return '<section class="camp"><span class="eyebrow">Kelas Buddy · Pilih jenjang</span><div class="grades">'+grades.map((g,i)=>action('grade',g,i,'grade','aria-pressed="'+(grade===i)+'"')).join('')+'</div>'+
- '<div class="subjects">'+school.subjects.map(([name,icon,rows,color],i)=>{
-  const total=rows[grade].length,n=completed(i);
-  return action('subject',icons[icon]+'<span><strong>'+name+'</strong><small>'+n+' / '+total+' soal selesai</small><span class="track"><i style="width:'+100*n/total+'%"></i></span></span>',i,'subject','style="--card:'+color+'"');
- }).join('')+'</div><details class="outing"><summary>✎ Tantangan tanpa layar · '+grades[grade]+'</summary><p>'+school.offline[grade]+'</p></details></section>';
+const rail=[
+ ['book','bu|ku'],['ball','bo|la'],['shoes','se|pa|tu'],['chair','kur|si'],['door','pin|tu'],['cow','sa|pi'],['car','mo|bil'],['apple','a|pel'],['fish','i|kan'],['bag','tas'],['banana','pi|sang'],['pillow','ban|tal'],['rabbit','ke|lin|ci'],['elephant','ga|jah'],['spoon','sen|dok'],['umbrella','pa|yung'],['water','a|ir'],['egg','te|lur'],['table','me|ja'],['plane','pe|sa|wat'],['bike','se|pe|da'],['train','ke|re|ta'],['tomato','to|mat']
+].filter(([ic,s])=>icons[ic]&&s.includes('|'));
+const palette=['#ea5055','#ffcf33','#368ddd','#fc8b34','#46a669','#9559b4'];
+const names=['Merah','Kuning','Biru','Jingga','Hijau','Ungu'];
+const arcBtn=(label,i,css='secondary',extra='')=>btn('do',label,css,'data-i="'+i+'" '+extra);
+function playNew(id){
+ resetActivity();game=null;view='arcade';
+ const vocab=worlds.slice(0,5).flatMap(w=>w.words).filter(w=>w.en.length<=(grade<2?5:grade<4?8:14));
+ const set=id===0||id===5?mix(vocab):id===3?mix(rail.filter(([,s])=>grade>1||s.split('|').length===2)):mix([0,1,2]);
+ play={id,set,n:0};arcRound();focusTitle();
+}
+function arcRound(){
+ const {id,n,set}=play,v=set[n];
+ Object.assign(play,{v,parts:[],msg:'',ok:false,amount:0});
+ if(id===0)play.opts=mix([v,...set.slice(3+n*5,8+n*5)]);
+ if(id===1)play.opts=mix([0,1,2]);
+ if(id===2)play.opts=[[0,1],[1,2],[0,2]][v];
+ if(id===3||id===5){
+  const text=id===3?v[1].split('|'):[...v.en.toUpperCase()];
+  play.text=text;play.opts=deck(text,true).map(i=>text[i]);
+ }
+ if(id===4){
+  const a=2+Math.floor(Math.random()*(grade+2)),b=2+Math.floor(Math.random()*(grade+2));
+  play.price=grade===0?v+2:grade<3?a+b:grade<5?a*b:a*b+v+1;
+  play.problem=grade===0?String(play.price):grade<3?a+' + '+b:a+' × '+b+(grade<5?'':' + '+(v+1));
+ }
+ drawArc();
+}
+function drawArc(){
+ const {id,n,opts,v,ok,msg,parts,amount,price,problem}=play;
+ let scene='',task='',tools='';
+ if(id===0){
+  task='Pecahkan gelembung “'+v.en+'”';
+  scene='<div class="sea">'+opts.map((w,i)=>arcBtn(icons[w.icon],i,'bubble','aria-label="'+esc(w.id)+'" style="animation-delay:-'+i*.6+'s"')).join('')+'</div>';
+  tools=btn('echo','♫ '+v.en,'audio');
+ }
+ if(id===1){
+  const step=parts.length;
+  task=['Tanam benih di tanah','Beri air untuk berkecambah','Beri cahaya untuk tumbuh','Bungamu mekar!'][step];
+  const flower=['🌻','🌷','🌼'][v];
+  scene='<div class="meadow"><span class="cloud">☁</span><span class="sun">'+(step===3?'☀':'☁')+'</span><span class="sprout">'+['🪴','🫘','🌱',flower][step]+'</span></div>';
+  tools=opts.map(i=>arcBtn(['🫘 Benih','💧 Siram','☀ Cahaya'][i],i,'secondary',parts.includes(i)?'disabled':'')).join('');
+ }
+ if(id===2){
+  task='Buat cat '+names[v+3].toLowerCase()+' dengan dua warna';
+  scene='<div class="studio"><div style="background:'+palette[v+3]+'">Target</div><b>→</b><div class="jar" style="--paint:'+(ok?palette[v+3]:palette[parts[0]]||'#fff')+';--height:'+parts.length*45+'%"><strong>'+(!parts.length?'Kosong':ok?names[v+3]:names[parts[0]])+'</strong></div></div>';
+  tools=names.slice(0,3).map((s,i)=>arcBtn('<i style="background:'+palette[i]+'"></i>'+s,i,'pigment')).join('')+btn('arc-clear','Bilas','back');
+ }
+ if(id===3||id===5){
+  task=id===3?'Isi gerbong sesuai suku kata':'Susun ejaan bahasa Inggris';
+  scene='<div class="station">'+icons[id===3?v[0]:v.icon]+'<div class="rail">'+(id===3?'🚂':'')+play.text.map((s,i)=>'<b>'+(i<parts.length?s:'·')+'</b>').join('')+'</div></div>';
+  tools=opts.map((s,i)=>arcBtn(s,i,'audio',parts.includes(i)?'disabled':'')).join('')+(id===5?btn('echo','♫ Dengar','back'):'');
+ }
+ if(id===4){
+  task='Masukkan '+problem+' buah ke keranjang';
+  const fruit=['apple','pear','orange'][v];
+  scene='<div class="basket"><div>'+Array.from({length:Math.min(amount,20)},()=>icons[fruit]).join('')+'</div><strong>'+amount+'</strong></div>';
+  tools=[1,5,10].filter(i=>i<=price).map(i=>arcBtn('+'+i,i,'primary')).join('')+arcBtn('−1',-1,'secondary')+btn('arc-clear','Kosongkan','back')+btn('check','Kirim','audio');
+ }
+ root.innerHTML='<div class="crumb">'+(route==='buddy'?btn('buddy','← Kelas Buddy','back'):action('menu','← Latihan',subjectId,'back'))+'</div><section class="playpanel arcade"><span class="eyebrow">'+activities[id][0]+' · '+(n+1)+' / 3</span>'+title('h2',task)+scene+'<div class="controls">'+(ok?'':tools)+'</div>'+feedback(msg)+(ok?btn('more',n===2?'Selesai ★':'Lanjut →'):'')+'</section>';
+ if(ok)root.querySelector('[data-act="more"]').focus({preventScroll:true});
+}
+function arcAction(a,i){
+ const p=play;if(!p||view!=='arcade')return;
+ const {id,opts,parts,v}=p;
+ if(a==='more'&&p.ok){
+  if(++p.n<3){arcRound();focusTitle();return}
+  saved['arc'+id]=true;save();stopAudio();
+  root.innerHTML='<section class="playpanel journey">'+title('h2','Tiga misi selesai!')+'<div class="medal">★ ★ ★</div><p>'+activities[id][0]+'</p><div class="controls">'+btn('arcade','Main lagi','primary','data-i="'+id+'"')+(route==='buddy'?btn('buddy','Kelas Buddy','secondary'):action('menu','Kembali',subjectId))+'</div></section>';focusTitle();return;
+ }
+ if(p.ok)return;
+ if(a==='echo'){say(v.en);return}
+ if(a==='arc-clear'){p.parts=[];p.amount=0;p.msg='';drawArc();return}
+ if(id===0){
+  if(opts[i]!==v){status(opts[i].en+' berarti '+opts[i].id+'. Cari '+v.id+'.');say(opts[i].en);return}
+  p.ok=true;p.msg=v.en+' · '+v.id;say(v.en);
+ }
+ if(id===1){
+  if(i!==parts.length){status('Coba ikuti petunjuk di atas kebun.');return}
+  parts.push(i);p.ok=parts.length===3;p.msg=['','Benih tertanam.','Air membantu benih berkecambah.','Tumbuhan memakai cahaya untuk membuat makanan.'][parts.length];
+ }
+ if(id===2){
+  if(parts.includes(i)){status('Pilih warna lain.');return}
+  parts.push(i);if(parts.length===2){
+   p.ok=opts.every(x=>parts.includes(x));p.msg=parts.map(x=>names[x]).join(' + ')+' menghasilkan '+names[3+[[0,1],[1,2],[0,2]].findIndex(pair=>pair.every(x=>parts.includes(x)))]+'.';
+   if(!p.ok){p.msg+=' Coba campuran lain.';p.parts=[]}
+  }
+ }
+ if(id===3||id===5){
+  if(opts[i]!==p.text[parts.length]){status('Cari bagian “'+p.text[parts.length]+'”.');return}
+  parts.push(i);p.ok=parts.length===p.text.length;p.msg=p.ok?p.text.join(''):'Pas! Teruskan.';if(p.ok&&id===5)say(v.en);
+ }
+ if(id===4){
+  if(a==='check'){p.ok=p.amount===p.price;p.msg=p.ok?'Pesanan tepat!':p.amount<p.price?'Masih kurang. Tambah lagi.':'Terlalu banyak. Kurangi dulu.'}
+  else {p.amount=Math.max(0,Math.min(p.price+10,p.amount+i));p.msg=''}
+ }
+ drawArc();
 }
 function classReport(){
  if(!school)return '';
- return '<h2>Rapor Kelas Buddy</h2><p>Nomor soal tetap sama meski urutan bermain berubah. Hasil disimpan per jenjang di browser ini.</p>'+grades.map((name,g)=>{
+ return '<h2>Rapor Kelas Reguler</h2><p>Nomor soal tetap sama meski urutan bermain berubah. Hasil disimpan per jenjang di browser ini.</p>'+grades.map((name,g)=>{
  const rows=school.subjects.map(([s,,bank],i)=>{
   const scores=marks(i,g);
   if(!Object.keys(scores).length)return '';
@@ -680,12 +799,12 @@ function classMenu(i){
  resetActivity();game=null;world=null;view='school';lesson=null;
  const [name,icon,rows,bg]=school.subjects[i],qs=rows[grade];
  setTint({bg});
- root.innerHTML='<div class="crumb">'+btn('map','← Kelas Buddy','back')+'</div><section class="playpanel journey"><span class="eyebrow">'+grades[grade]+' · '+completed(i)+'/'+qs.length+' soal selesai</span>'+title('h2',name)+
+ root.innerHTML='<div class="crumb">'+btn('map','← Pilih jenjang','back')+'</div><section class="playpanel journey"><span class="eyebrow">'+grades[grade]+' · '+completed(i)+'/'+qs.length+' soal selesai</span>'+title('h2',name)+
  '<p>Tiga soal acak per putaran. Main tiga kali untuk menjelajahi kesembilan soal di tiap stage.</p><div class="stageList">'+
  Array.from({length:qs.length/9},(_,j)=>{
  const ids=stageIds(qs,j),done=ids.filter(id=>marks(i)[id]).length;
  return action('stage','<strong>Stage '+(j+1)+'</strong><span><span>3 soal</span><span>Acak</span><span>'+done+'/9 selesai</span></span>',i,'stageCard','data-stage="'+j+'"');
- }).join('')+'</div>'+(i===0?action('english','8 dunia Inggris · Sticker Safari & lainnya →',0,'audio'):'')+'</section>';
+ }).join('')+'</div>'+([0,1,2,3].includes(i)?btn('arcade',activities[[5,4,3,1][i]][0]+' →','primary','data-i="'+[5,4,3,1][i]+'"'):'')+'<details class="outing"><summary>Tantangan tanpa layar</summary><p>'+school.offline[grade]+'</p></details>'+(i===0?action('english','8 dunia Inggris · Sticker Safari & lainnya →',0,'audio'):'')+'</section>';
  focusTitle();
 }
 function readClass(){
@@ -748,12 +867,12 @@ root.addEventListener('submit',e=>{
 });
 function classAction(a,i,b){
  if(a==='school-grade'){
-  grade=i;saved.grade=i;save();renderMap();
-  root.querySelector('.grade[aria-pressed=true]').focus({preventScroll:true});return;
+  grade=i;saved.grade=i;save();classMenu(subjectId);return;
+
  }
  if(a==='school-subject'||a==='school-menu')return classMenu(i);
  if(a==='school-stage')return startClass(i,3*Number(b.dataset.stage));
- if(a==='school-english'){goMap();root.querySelector('.worlds').scrollIntoView();return}
+ if(a==='school-english'){homeRoute('buddy');root.querySelector('.worlds').scrollIntoView();return}
  if(!lesson||view!=='school')return;
  const l=lesson,{q,chosen}=l;
  if(a==='school-read')return readClass();
@@ -763,7 +882,7 @@ function classAction(a,i,b){
   const stage=Math.floor(l.index/3),again=action('stage','Acak lagi',l.subject,'secondary','data-stage="'+stage+'"');
   const next=l.index+1<l.bank.length/3?action('stage','Stage berikutnya →',l.subject,'primary','data-stage="'+(stage+1)+'"'):action('menu','Lihat semua stage',l.subject,'primary');
   const score=l.hand.filter(n=>marks(l.subject)[n]===2).length;
-  root.innerHTML='<div class="crumb">'+btn('map','← Kelas Buddy','back')+'</div><section class="playpanel journey">'+title('h2','Stage '+(stage+1)+' selesai!')+'<div class="medal">★ ★ ★</div><p>'+score+' dari 3 soal tepat sekali coba.</p><div class="controls">'+again+next+'</div></section>';
+  root.innerHTML='<div class="crumb">'+btn('map','← Pilih jenjang','back')+'</div><section class="playpanel journey">'+title('h2','Stage '+(stage+1)+' selesai!')+'<div class="medal">★ ★ ★</div><p>'+score+' dari 3 soal tepat sekali coba.</p><div class="controls">'+again+next+'</div></section>';
   focusTitle();return;
  }
  if(l.ok)return;
