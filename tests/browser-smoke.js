@@ -96,6 +96,18 @@
   const first=questions();assert($('#mt .big').textContent==='5/5','senior mini score');assert($('#mNext'),'next lesson locked after pass');
   click('#mAgain');const second=questions();assert(!second.some(x=>first.includes(x)),'mini question repeated');
   assert(JSON.parse(localStorage.getItem('kotakata-v1')).les.be===5,'mini progress not saved');
+  frame.width='360';await load('./kids.html');fit();
+  assert(all('.grade').length===7&&all('.subject').length===5,'missing school levels');
+  click('.grade[data-i="2"]');click('.subject[data-i="1"]');click('.stageCard');fit();
+  const fill=v=>{$('#answerForm input').value=v;click('#answerForm button')};
+  fill('74');assert(!$('.lesson [data-act="school-next"]'),'incorrect passed');
+  fill('75');click('[data-act="school-next"]');fill('37');click('[data-act="school-next"]');fit();
+  for(let i=0;i<3;i++){click('[data-act="school-left"][data-i="'+i+'"]');click('[data-act="school-right"][data-i="'+i+'"]')}
+  click('[data-act="school-next"]');fit();await load('./kids.html');
+  assert($('.grade[aria-pressed=true]').dataset.i==='2','grade lost');
+  click('#parents');assert($('.parent-panel').textContent.includes('3/6'),'report lost');
+  await load('./kids.html');click('.grade[data-i="6"]');click('.subject[data-i="0"]');
+  click('.stageCard[data-stage="1"]');fit();click('[data-act="school-pick"][data-i="0"]');fit();
   frame.width='1120';await load('./index.html');fit();await load('./kids.html');fit();
   document.body.dataset.testStatus='PASS';out.textContent='PASS: real browser navigation, mobile and desktop width, kids games/persistence, senior mini quiz/locks.';
  }catch(e){document.body.dataset.testStatus='FAIL';out.textContent='FAIL: '+e.stack}
