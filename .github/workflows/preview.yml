@@ -1,0 +1,58 @@
+name: Build offline voice preview
+on:
+  push:
+    branches: [kids-voice-1.16]
+    paths: ['.github/workflows/preview.yml','voice/preview.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Download reviewed archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir -p /tmp/wavs
+          while read -r id hash; do
+            [[ "$id" =~ ^[0-9]+$ && "$hash" =~ ^[0-9a-f]{64}$ ]]
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "/tmp/wavs/$id.zip"
+            echo "$hash  /tmp/wavs/$id.zip" | sha256sum -c -
+          done < <(jq -r '.archives | to_entries[] | [.key,.value] | @tsv' voice/preview.json)
+      - name: Encode allowlisted clips
+        run: |
+          if ! command -v ffmpeg; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          node voice/lines.cjs
+          python3 voice/pack.py /tmp/wavs/*.zip
+          node tests/voice.cjs
+          node tests/smoke.js
+      - name: Build and verify isolated APK
+        run: |
+          bash android/build.sh Voice
+          unzip -Z1 out/*apk | grep -c '^assets/audio/kids/vs-'
+      - name: Verify playback in Chrome
+        run: |
+          npm install --no-audit --no-fund --ignore-scripts --no-save playwright-core@1.56.1
+          python3 -m http.server 8808 --bind 127.0.0.1 >/tmp/site.log 2>&1 &
+          CHROME="$(which google-chrome)" node tests/voice-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-preview
+          path: out/*.apk
+          retention-days: 2
+          if-no-files-found: error
