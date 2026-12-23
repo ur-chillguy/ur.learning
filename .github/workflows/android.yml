@@ -1,8 +1,8 @@
-name: Kids APK
+name: Learning Android
 on:
   push:
     branches: [kids-v1.14-acak]
-    paths: ['android/**', 'kids.html']
+    paths: ['android/**', '*.html', 'js/**', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,9 +16,11 @@ jobs:
           distribution: temurin
           java-version: 17
       - name: Build and verify test APK
-        run: bash android/build.sh
+        run: |
+          bash android/build.sh Offline
+          bash android/build.sh Sync
       - uses: actions/upload-artifact@v4
         with:
-          name: ur-learning-kids-1.14-android
+          name: ur-learning-1.15-android
           path: out/*.apk
           if-no-files-found: error
