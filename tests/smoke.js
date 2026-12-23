@@ -181,13 +181,23 @@ for(let g=0;g<7;g++){
  click('school-grade',{i:g});
  for(let s=0;s<school.subjects.length;s++){
   const [,art,rows]=school.subjects[s],bank=rows[g];
-  assert(D.icons[art]&&bank.length===(s===4?3:6),'school cards');
+  assert(D.icons[art]&&bank.length===(s===4?9:18),'school cards');
   assert(x.completed(s)===0,'grade progress leaked');
   click('school-subject',{i:s});
+  for(let stage=0;stage<bank.length/9;stage++){
+   let prev=[],seen=new Set();
+   for(let turn=0;turn<12;turn++){
+    click('school-stage',{i:s,stage});
+    const hand=x.lesson().hand;
+    assert(hand.length===3&&hand.every(id=>!prev.includes(id)),'repeated question on replay');
+    hand.forEach(id=>seen.add(id));prev=hand;
+    if(turn%3===2){assert(seen.size===9,'incomplete rotation');seen.clear()}
+   }
+  }
   for(let n=0;n<bank.length;n++){
-   if(n%3===0)click('school-stage',{i:s,stage:n/3});
+   if(n%3===0)click('school-stage',{i:s,stage:Math.floor(n/9)});
    const l=x.lesson(),q=l.q;
-   assert(q===bank[n]&&q.prompt&&q.hint,'wrong task');
+   assert(q===bank[l.qid]&&q.prompt&&q.hint,'wrong task');
    for(const v of [q.story,...q.options||[]].filter(Boolean))if(v.startsWith('@'))assert(D.icons[v.slice(1)],'missing art '+v);
    if(q.options)assert(new Set(q.options).size===3,'expected three distinct choices');
    if(q.type==='write'){
@@ -208,7 +218,7 @@ for(let g=0;g<7;g++){
   click('map');
  }
 }
-assert(rounds===189&&x.stars()===59,'school changed legacy stars');
+assert(rounds===567&&x.stars()===59,'school changed legacy stars');
 log({test:'school',rounds,levels:7});
 kd.document.getElementById('parents').onclick();click('reset');assert(x.completed(0,6)===0,'class reset failed');assert(x.stars()===0&&store['kotakata-v1']===oldProgress,'reset changed wrong progress');
 log({test:'all',status:'PASS',note:'Logic and DOM mock only; real browser audio, microphone and layout require browser test.'});
