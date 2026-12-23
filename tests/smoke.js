@@ -46,7 +46,7 @@ function dom(){
  return {document,nodes,node};
 }
 const senior=dom(),sw={claude:{hot:{ready(){},snapshot(){}}}},events=()=>{};
-const APP_HOOK="\n quickQuiz=(el,items,o)=>{probe.items=items;probe.done=o.onDone};\n renderCI=()=>{};renderSide=()=>{};renderLearnHead=()=>{};\n const probe=window.probe={S,lvOpen,lesOpen,finOpen,runMini,buildCI,markStudied,save};\n}\n",KIDS_HOOK="\nwindow.probe={modes,modesFor,view:()=>view,game:()=>game,stars,actualMode,lab:()=>lab,lesson:()=>lesson,completed};\n}\n";
+const APP_HOOK="\n quickQuiz=(el,items,o)=>{probe.items=items;probe.done=o.onDone};\n renderCI=()=>{};renderSide=()=>{};renderLearnHead=()=>{};\n const probe=window.probe={S,lvOpen,lesOpen,finOpen,runMini,buildCI,markStudied,save};\n}\n",KIDS_HOOK="\nwindow.probe={modes,modesFor,view:()=>view,game:()=>game,stars,actualMode,lab:()=>lab,lesson:()=>lesson,arc:()=>play,completed};\n}\n";
 
 const app=read('js/app.js').replace(/\n}\s*$/,APP_HOOK);
 new Function('window','document','KK','localStorage','addEventListener',app)(sw,senior.document,KK,localStorage,events);
@@ -220,6 +220,29 @@ for(let g=0;g<7;g++){
 }
 assert(rounds===567&&x.stars()===59,'school changed legacy stars');
 log({test:'school',rounds,levels:7});
+// Complete each interactive game at every grade. Exercise replay and return paths.
+for(let level=0;level<7;level++){
+ click('regular');
+ click('subject',{i:0});
+ click('school-grade',{i:level});
+ click('buddy');
+ for(let i=0;i<6;i++){
+  click('arcade',{i});
+  for(let turn=0;turn<3;turn++){
+   const p=x.arc();
+   assert(p.n===turn,'arcade round');
+   if(i===0)click('do',{i:p.opts.indexOf(p.v)});
+   if(i===1)for(const t of [0,1,2])click('do',{i:t});
+   if(i===2)for(const t of p.opts)click('do',{i:t});
+   if(i===3||i===5)for(const t of p.text)click('do',{i:p.opts.findIndex((v,j)=>v===t&&!p.parts.includes(j))});
+   if(i===4){for(let j=0;j<p.price;j++)click('do',{i:1});click('check')}
+   assert(p.ok,'game failed '+i);
+   click('more');
+  }
+  click('buddy');
+ }
+}
+log({test:'arcade',rounds:126});
 kd.document.getElementById('parents').onclick();click('reset');assert(x.completed(0,6)===0,'class reset failed');assert(x.stars()===0&&store['kotakata-v1']===oldProgress,'reset changed wrong progress');
 log({test:'all',status:'PASS',note:'Logic and DOM mock only; real browser audio, microphone and layout require browser test.'});
 
