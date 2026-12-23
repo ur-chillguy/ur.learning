@@ -625,27 +625,55 @@ function classroom(){
 }
 function classReport(){
  if(!school)return '';
- return '<h2>Rapor Kelas Buddy</h2><p>Jumlah soal selesai dan soal yang perlu dicoba lagi. Hasil disimpan per jenjang di browser ini.</p>'+grades.map((name,g)=>{
+ return '<h2>Rapor Kelas Buddy</h2><p>Nomor soal tetap sama meski urutan bermain berubah. Hasil disimpan per jenjang di browser ini.</p>'+grades.map((name,g)=>{
  const rows=school.subjects.map(([s,,bank],i)=>{
   const scores=marks(i,g);
   if(!Object.keys(scores).length)return '';
   const retry=Object.keys(scores).filter(k=>scores[k]!==2).map(k=>Number(k)+1);
-  return '<p>'+s+' · '+completed(i,g)+'/'+bank[g].length+(retry.length?' · Ulangi nomor '+retry.join(', '):' · Semua jawaban tercatat tepat sekali coba')+'</p>';
+  return '<p>'+s+' · '+completed(i,g)+'/'+bank[g].length+(retry.length?' · Ulangi soal '+retry.join(', '):' · Semua jawaban tercatat tepat sekali coba')+'</p>';
  }).join('');
  return rows?'<div class="report"><b>'+name+'</b>'+rows+'</div>':'';
  }).join('');
 }
 const display=v=>v.startsWith('@')?icons[v.slice(1)]:esc(v);
-function deck(arr){
+function deck(arr,arrange=false){
  const ids=arr.map((_,i)=>i),shuffled=mix(ids);
- if(ids.every((n,i)=>n===shuffled[i]))shuffled.push(shuffled.shift());
+ if(arrange&&ids.every((n,i)=>n===shuffled[i]))shuffled.push(shuffled.shift());
  return shuffled;
 }
-function startClass(subject,index){
+// Each stage cycles through nine stable IDs. Save the queue across reloads.
+const stageIds=(pool,stage)=>pool.map((_,i)=>i).filter(i=>Math.floor(i/3)%(pool.length/9)===stage);
+function deal(subject,level,stage){
+ const pool=school.subjects[subject][2][level],ids=stageIds(pool,stage);
+ const key='school-v2|'+level+'|'+subject+'|'+stage;
+ const last=rotation[key]||{};
+ let queue=Array.isArray(last.queue)?last.queue.slice():[];
+ if(![3,6].includes(queue.length)||new Set(queue).size!==queue.length||!queue.every(i=>ids.includes(i))){
+  const previous=new Set(Array.isArray(last.last)?last.last:[]);
+  const fresh=mix(ids.filter(i=>!previous.has(i)));
+  // Interleave old and new sets so a reading or theme does not dominate a round.
+  const groups=[0,1,2].map(set=>ids.slice(set*3,set*3+3));
+  const rounds=[[],[],[]];
+  for(const group of groups){
+   const first=fresh.find(i=>group.includes(i));
+   if(first===undefined){rounds[0]=fresh.slice(0,3);break}
+   rounds[0].push(first);
+   const rest=mix(group.filter(i=>i!==first));
+   rounds[1].push(rest[0]);rounds[2].push(rest[1]);
+  }
+  queue=rounds[1].length===3?rounds.flatMap(mix):rounds[0].concat(mix(ids.filter(i=>!rounds[0].includes(i))));
+ }
+ const hand=queue.splice(0,3);
+ rotation[key]={queue,last:hand};
+ saveRotation();
+ return hand;
+}
+function startClass(subject,index,hand=deal(subject,grade,Math.floor(index/3))){
  resetActivity();game=null;world=null;view='school';
- const [name,icon,rows,bg]=school.subjects[subject],bank=rows[grade],q=bank[index];
+ const [name,icon,rows,bg]=school.subjects[subject],bank=rows[grade],qid=hand[index%3],q=bank[qid];
  setTint({bg});
- lesson={subject,index,name,icon,bank,q,order:q.options?deck(q.options):[],right:q.right?deck(q.right):[],chosen:[],left:null,ok:false,miss:false,msg:''};
+ lesson={subject,index,qid,hand,name,icon,bank,q,order:q.options?deck(q.options,q.type==='order'):[],right:q.right?deck(q.right):[],chosen:[],left:null,ok:false,miss:false,msg:''};
+ if(q.right&&lesson.right.every((id,i)=>id===lesson.order[i]))lesson.right.push(lesson.right.shift());
  drawClass();focusTitle();
 }
 function classMenu(i){
@@ -653,11 +681,10 @@ function classMenu(i){
  const [name,icon,rows,bg]=school.subjects[i],qs=rows[grade];
  setTint({bg});
  root.innerHTML='<div class="crumb">'+btn('map','← Kelas Buddy','back')+'</div><section class="playpanel journey"><span class="eyebrow">'+grades[grade]+' · '+completed(i)+'/'+qs.length+' soal selesai</span>'+title('h2',name)+
- '<p>Setiap stage berisi tiga soal. Kamu boleh mengulang kapan saja.</p><div class="stageList">'+
- qs.filter((_,j)=>j%3===0).map((_,j)=>{
- const labels={pick:'Pilih',order:'Susun',pair:'Jodohkan',write:'Isi'};
- const items=qs.slice(j*3,j*3+3);
- return action('stage','<strong>Stage '+(j+1)+'</strong><span>'+items.map((v,k)=>'<span>'+labels[v.type]+(marks(i)[j*3+k]?' ✓':'')+'</span>').join('')+'</span>',i,'stageCard','data-stage="'+j+'"');
+ '<p>Tiga soal acak per putaran. Main tiga kali untuk menjelajahi kesembilan soal di tiap stage.</p><div class="stageList">'+
+ Array.from({length:qs.length/9},(_,j)=>{
+ const ids=stageIds(qs,j),done=ids.filter(id=>marks(i)[id]).length;
+ return action('stage','<strong>Stage '+(j+1)+'</strong><span><span>3 soal</span><span>Acak</span><span>'+done+'/9 selesai</span></span>',i,'stageCard','data-stage="'+j+'"');
  }).join('')+'</div>'+(i===0?action('english','8 dunia Inggris · Sticker Safari & lainnya →',0,'audio'):'')+'</section>';
  focusTitle();
 }
@@ -695,7 +722,7 @@ function drawClass(){
   body+='<div class="answers">'+l.order.map(i=>tile('pick',q.options[i],i,chosen.includes(i))).join('')+'</div>';
   if(!ok&&chosen.length)body+=action('clear','Susun ulang',0,'back');
  }
- root.innerHTML='<div class="crumb">'+action('menu','← '+l.name,l.subject,'back')+'</div><section class="playpanel journey lesson"><span class="eyebrow">'+grades[grade]+' · Stage '+(1+Math.floor(l.index/3))+' · Soal '+(1+l.index%3)+'/3</span>'+
+ root.innerHTML='<div class="crumb">'+action('menu','← '+l.name,l.subject,'back')+'</div><section class="playpanel journey lesson"><span class="eyebrow">'+grades[grade]+' · Stage '+(1+Math.floor(l.index/3))+' · '+(1+l.index%3)+'/3 · Soal #'+(l.qid+1)+'</span>'+
  (q.story?'<div class="story">'+display(q.story)+'</div>':'')+title('h2',esc(q.prompt))+'<p class="subtitle">'+labels[q.type]+'</p>'+action('read','♫ Baca soal',0,'back')+body+feedback(l.msg)+
  (ok?action('next',l.index%3===2?'Hasil stage →':'Lanjut →',0,'primary'):'')+'</section>';
  if(ok)root.querySelector('[data-act="school-next"]').focus({preventScroll:true});
@@ -704,7 +731,7 @@ function gradeAnswer(correct){
  const l=lesson,key=progressKey(l.subject),r=marks(l.subject);
  l.ok=correct;
  if(!correct)l.miss=true;
- r[l.index]=correct?(l.miss?1:2):(r[l.index]?1:0);
+ r[l.qid]=correct?(l.miss?1:2):(r[l.qid]?1:0);
  saved[key]=r;save();
  l.msg=correct?'Tepat! '+(l.q.type==='order'?l.q.options.join(' '):'Lanjutkan saat kamu siap.'):'Coba lagi. '+l.q.hint;
  drawClass();
@@ -732,10 +759,10 @@ function classAction(a,i,b){
  if(a==='school-read')return readClass();
  if(a==='school-next'&&l.ok){
   stopAudio();
-  if(l.index%3!==2)return startClass(l.subject,l.index+1);
-  const stage=Math.floor(l.index/3),again=action('stage','Ulangi',l.subject,'secondary','data-stage="'+stage+'"');
-  const next=l.index+1<l.bank.length?action('stage','Stage berikutnya →',l.subject,'primary','data-stage="'+(stage+1)+'"'):action('menu','Lihat semua stage',l.subject,'primary');
-  const score=[0,1,2].filter(n=>marks(l.subject)[stage*3+n]===2).length;
+  if(l.index%3!==2)return startClass(l.subject,l.index+1,l.hand);
+  const stage=Math.floor(l.index/3),again=action('stage','Acak lagi',l.subject,'secondary','data-stage="'+stage+'"');
+  const next=l.index+1<l.bank.length/3?action('stage','Stage berikutnya →',l.subject,'primary','data-stage="'+(stage+1)+'"'):action('menu','Lihat semua stage',l.subject,'primary');
+  const score=l.hand.filter(n=>marks(l.subject)[n]===2).length;
   root.innerHTML='<div class="crumb">'+btn('map','← Kelas Buddy','back')+'</div><section class="playpanel journey">'+title('h2','Stage '+(stage+1)+' selesai!')+'<div class="medal">★ ★ ★</div><p>'+score+' dari 3 soal tepat sekali coba.</p><div class="controls">'+again+next+'</div></section>';
   focusTitle();return;
  }
