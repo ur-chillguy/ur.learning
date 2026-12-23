@@ -176,3 +176,151 @@ KK.school.subjects.push(['Islam · pilihan','star',topics.map(([a,b,p,v,h,s])=>[
  {type:'order',prompt:'Urutkan dari yang paling awal.',options:s.split('|'),hint:'Bayangkan urutannya dalam satu hari atau kegiatan.'}
 ]),'#dfcef7']);
 }
+// Two additional practice sets for each grade. Each row is a mini-lesson.
+{
+const bank=window.KK.school.subjects;
+const add=(s,g,...questions)=>bank[s][2][g].push(...questions);
+const split=s=>s.split('|');
+const choose=(prompt,options,hint,story='')=>({type:'pick',prompt,options:split(options),hint,story});
+const link=(prompt,a,b,hint)=>({type:'pair',prompt,options:split(a),right:split(b),hint});
+const sort=(prompt,s,hint)=>({type:'order',prompt,options:split(s),hint});
+const fill=(prompt,answer,hint)=>({type:'write',prompt,answer:String(answer),hint});
+const idBlanks=[
+ [],
+ ['B _ la dimainkan di lapangan.|o|Bunyikan bo-la.','S _ pi makan rumput.|a|Bunyikan sa-pi.'],
+ ['Lawan kata malam adalah …|siang|Saat matahari tinggi.','Kata tanya untuk menanyakan orang?|siapa|Jawabannya sebuah nama.'],
+ ['Tulis kata dasar dari “menuliskan”.|tulis|Buang imbuhan me- dan -kan, pulihkan t.','Tulis kata dasar dari “pelukis”.|lukis|Hilangkan awalan pe-.'],
+ ['Perbaiki kata “apotik” menjadi baku.|apotek|Gunakan e pada suku kata terakhir.','Perbaiki kata “praktek” menjadi baku.|praktik|Gunakan i pada suku kata terakhir.'],
+ ['Apa kata dasar dari “pertanyaan”?|tanya|Lepaskan per- dan -an.','Satu kata untuk orang yang memberi informasi dalam wawancara?|narasumber|Dia menjadi sumber informasi.'],
+ ['Tulis bentuk baku dari “analisa”.|analisis|Akhiri dengan -sis.','Perbaiki ejaan “tanggungjawab” dengan spasi.|tanggung jawab|Gabungan kata ini ditulis terpisah.']
+];
+const englishBlanks=[[],[],[],['They are ___ a picture. (draw)|drawing|Setelah are, pakai bentuk -ing.','I wash my hands ___ lunch. (before / during) Pilih kata yang berarti sebelum.|before|Before berarti sebelum.'],['Please walk ___ . (slow / slowly)|slowly|Pakai kata keterangan untuk cara berjalan.','This bag is ___ than mine. (heavy)|heavier|Ubah y menjadi i lalu tambah er.'],['Last week I ___ a hat. (buy)|bought|Gunakan bentuk lampau.','She usually ___ to school. (walk)|walks|Untuk she, tambahkan s.'],['The streets ___ last night. (flood)|flooded|Kata kerja beraturan memakai -ed.','Every visitor must ___ a badge. (wear / wears)|wear|Setelah must gunakan kata kerja dasar.']];
+const words=[
+['@apple|@milk|@bread','apple|milk|bread','A|P|E','ape','@dog|@rabbit|@fish','dog|rabbit|fish','C|O|W','cow'],
+['@bed|@lamp|@door','bed|lamp|door','My|cat|sleeps.','cat','@carrot|@egg|@water','carrot|egg|water','We|drink|water.','water'],
+['mother|father|sister','ibu|ayah|saudara perempuan','She|has|a brother.','brother','Monday|Friday|Sunday','Senin|Jumat|Minggu','Today|is|Monday.','Monday'],
+['read|draw|sing','membaca|menggambar|bernyanyi','They|are drawing|a house.','drawing','before|after|now','sebelum|setelah|sekarang','I wash|my hands|before lunch.','before'],
+['slowly|carefully|loudly','perlahan|dengan hati-hati|dengan keras','Please|close the door|slowly.','slowly','taller|smaller|heavier','lebih tinggi|lebih kecil|lebih berat','A truck|is heavier|than a bike.','heavier'],
+['buy|teach|bring','bought|taught|brought','We|bought fruit|yesterday.','bought','rarely|usually|never','jarang|biasanya|tidak pernah','She|usually walks|to school.','usually'],
+['pollution|drought|flood','pencemaran|kekeringan|banjir','The streets flooded|because it rained|all night.','flooded','can|must|might','kemampuan|keharusan|kemungkinan','All visitors|must wear|a badge.','visitors']
+];
+const texts=[
+['Lulu sees a bird. It is blue.','Mana yang Lulu lihat?','@bird|@cat|@turtle','Pilih warna burung.','@blue|@green|@red','bird|blue','burung|biru','Tom has a yellow ball.','Apa mainan Tom?','@ball|@bed|@book','Apa warnanya?','@yellow|@red|@green','ball|yellow','bola|kuning'],
+['I am Fia. I have two cats.','Who has cats?','Fia|Lina|Sam','How many cats?','Two|One|Three','cats|two','kucing|dua','Ben has a green bag. His book is inside.','What is green?','A bag|A book|A door','What is inside?','A book|A cat|A pen','bag|book','tas|buku'],
+['On Sunday, Ali visits Grandpa by bus. They eat soup.','When does Ali visit?','Sunday|Monday|Friday','How does Ali travel?','By bus|By car|On foot','visits|soup','mengunjungi|sup','Mira feeds her fish every morning. Her brother cleans the tank.','Who cleans the tank?','Her brother|Mira|Her dad','When does Mira feed the fish?','In the morning|At noon|At night','feeds|tank','memberi makan|akuarium'],
+['The park is behind the library. Tim walks there to fly a kite.','Where is the park?','Behind the library|Inside the library|Next to a bank','Why does Tim go there?','To fly a kite|To read|To swim','behind|kite','di belakang|layang-layang','It is cold today. Lila wears a jacket and walks to the market.','What does Lila wear?','A jacket|A dress|A scarf','Why does she wear it?','It is cold.|It is hot.|It is dark.','cold|market','dingin|pasar'],
+['Alya missed the bus because she woke up late. Her dad drove her to school.','Why did she miss the bus?','She woke up late.|It broke down.|She was sick.','Who took her to school?','Her father|A friend|Her teacher','missed|late','ketinggalan|terlambat','Our team practised every day. We lost the match but felt proud of our progress.','How did the team feel?','Proud|Angry|Bored','What happened in the match?','They lost.|They won.|They did not play.','proud|progress','bangga|kemajuan'],
+['The museum closes at four. We arrived at three, so we chose just one exhibit about space.','Why only one exhibit?','Time was limited.|It was free.|The others were closed.','How long could they stay?','One hour|Two hours|Four hours','exhibit|space','pameran|luar angkasa','Dina moved the plant closer to the window. Soon new leaves appeared, although she watered it just as often.','What changed?','The location|Watering frequency|The pot','Which result was observed?','New leaves|Fewer windows|Dry roots','closer|leaves','lebih dekat|daun-daun'],
+['A survey of 20 cyclists found that 15 wanted a safer route. No pedestrians were interviewed.','Which fraction agreed?','3/4|1/2|1/4','Whose views are missing?','Pedestrians|All cyclists|The 15 supporters','survey|route','survei|rute','The poster promises faster travel by train. It compares journey times but leaves out the walk to the station.','Which information is missing?','Walking time|Train time|Travel method','What is the purpose of the poster?','Promote train travel|Explain walking rules|Teach geography','promises|compares','menjanjikan|membandingkan']
+];
+for(let g=0;g<7;g++)for(let k=0;k<2;k++){
+ const [a,b,s,w]=words[g].slice(4*k),[story,p,o,r,u,eng,id]=texts[g].slice(7*k);
+ const hint=split(eng).map((v,i)=>v+' = '+split(id)[i]).join(', ')+'.';
+ add(0,g,link(g===5&&!k?'Pasangkan kata kerja dan bentuk lampau.':'Pasangkan kosakata.',a,b,'Mulai dengan '+split(a)[0].replace('@','')+' dan '+split(b)[0]+'.'),
+ g>=3?fill(...split(englishBlanks[g][k])):g?fill('Lengkapi '+w[0]+'_'+w.slice(2)+' ('+({cat:'kucing',water:'air',brother:'saudara laki-laki',Monday:'Senin'})[w]+'). Tulis satu huruf.',w[1],'Kata lengkapnya '+w+'.'):choose('Cari huruf awal '+w.toUpperCase()+'.',k?'C|D|B':'A|E|O','Baca dari kiri.'),
+ sort(g?'Susun kalimat yang tepat.':'Susun huruf '+w.toUpperCase()+'.',s,'Mulai dengan '+split(s)[0]+'.'),
+ choose(p,o,hint,story),choose(r,u,hint,story),
+ choose('Apa arti “'+split(eng)[1]+'”?',split(id)[1]+'|'+split(id)[0]+'|'+(g?'sepatu':'hijau'),hint,story));
+}
+const stories=[
+['Rara makan apel merah di teras.','Siapa yang makan?','Rara|Dito|Ibu','Mana makanannya?','@apple|@milk|@bread','Apa warna apel?','@red|@blue|@yellow','Kelinci putih melompat ke rumput.','Hewan apa itu?','@rabbit|@bird|@dog','Apa warnanya?','@white|@red|@blue','Apa gerakannya?','Melompat|Berenang|Terbang'],
+['Tio membeli dua buku di toko. Satu buku untuk adiknya.','Apa yang dibeli?','Buku|Baju|Bola','Di mana Tio membeli buku?','Toko|Sekolah|Kebun','Siapa yang mendapat satu buku?','Adik|Ayah|Guru','Wati menyapu halaman pagi tadi. Daun kering masuk ke keranjang.','Apa yang disapu?','Halaman|Kamar|Dapur','Kapan Wati menyapu?','Pagi|Siang|Malam','Ke mana daun dimasukkan?','Keranjang|Laci|Lemari'],
+['Damar mengantar sup hangat untuk Nenek yang sakit. Nenek tersenyum.','Bagaimana suhu sup?','Hangat|Dingin|Beku','Mengapa sup diantar?','Nenek sakit|Ada lomba|Damar lapar','Sifat Damar?','Peduli|Acuh|Sombong','Bibi menyimpan mangga matang di kulkas agar tetap segar.','Siapa pelakunya?','Bibi|Mama|Nenek','Apa kata sifat setelah mangga?','Matang|Kulkas|Agar','Tujuan menyimpan mangga?','Menjaga kesegaran|Membuat jus|Mengeringkan buah'],
+['Kaki kursi patah. Ari memberi tanda agar tak ada yang duduk di sana. Lalu ia memanggil guru.','Apa masalahnya?','Kursi rusak|Guru pulang|Meja hilang','Mengapa diberi tanda?','Mencegah kecelakaan|Menghias kursi|Menandai milik Ari','Siapa yang dipanggil?','Guru|Teman|Ibu','Nina meminjam komik milik Bima. Setelah selesai, ia membungkusnya supaya sampulnya tetap rapi.','Siapa pemilik komik?','Bima|Nina|Guru','Ia mengacu pada siapa?','Nina|Bima|Penjual','Mengapa dibungkus?','Melindungi sampul|Mengubah isi|Menyembunyikan judul'],
+['Setiap Sabtu warga membersihkan selokan. Sejak itu air mengalir lancar meski hujan deras.','Apa kegiatan warga?','Membersihkan selokan|Menanam bibit|Memasang atap','Makna lancar?','Tidak tersumbat|Tidak bergerak|Sangat keruh','Hubungan kedua kalimat?','Sebab akibat|Perbandingan|Pertanyaan','Kupu-kupu hinggap di bunga untuk mengisap nektar. Serbuk sari ikut terbawa ke bunga berikutnya.','Makna hinggap?','Bertengger|Berlari|Menggali','Apa tujuan kupu-kupu?','Mengisap nektar|Mencari daun|Membuat sarang','Apa manfaat bagi bunga?','Terbantu penyerbukannya|Berubah warna|Bertambah besar seketika'],
+['Rapat kelas memutuskan piket bergilir. Sinta mengusulkan daftar tugas agar pembagiannya jelas.','Apa keputusan rapat?','Piket bergilir|Libur piket|Piket sukarela','Apa tujuan usulan Sinta?','Memperjelas tanggung jawab|Membatalkan piket|Mengganti ketua','Mana yang masih berupa usulan?','Daftar tugas|Piket bergilir|Rapat telah berlangsung','Pada hari pertama bazar terjual 40 buku. Hari kedua terjual 55. Panitia menilai bazar itu paling meriah.','Pernyataan berupa opini?','Bazar paling meriah|Terjual 40 buku hari pertama|Terjual 55 buku hari kedua','Bagaimana tren penjualan?','Naik|Turun|Tetap','Apa arti meriah?','Ramai dan gembira|Sepi|Tertutup'],
+['Dua lahan mendapat jumlah air yang sama. Lahan A diberi kompos dan terkena lebih banyak cahaya. Tanamannya lebih tinggi.','Apa yang dibuat sama?','Volume air|Pencahayaan|Kompos','Apa kesimpulan paling aman?','Tanaman A lebih tinggi|Hanya kompos yang berpengaruh|Cahaya tidak penting','Apa yang perlu disamakan untuk menguji kompos?','Paparan cahaya|Hasil panen|Tinggi akhir','Redaksi menerima 30 surat tentang taman kota. Sebanyak 24 surat mendukung penambahan pohon. Penulis menyimpulkan seluruh warga setuju.','Bukti yang tersedia?','24 surat mendukung|Semua warga setuju|Pohon sudah ditanam','Apa kelemahan kesimpulannya?','Generalisasi berlebihan|Tidak ada angka|Tidak ada topik','Perbaikan yang tepat?','Mayoritas surat mendukung|Semua warga menolak|Dukungan belum pernah ada']
+];
+const grammar=[
+['@book|@ball|@bag','buku|bola|tas','se|pa|tu','sepatu','@bird|@cow|@frog','burung|sapi|katak','ke|re|ta','kereta'],
+['mata|tangan|kaki','melihat|memegang|berjalan','Rani|membaca|buku.','buku','pagi|siang|malam','sarapan|makan siang|tidur malam','Budi|menutup|pintu.','pintu'],
+['jauh|gelap|berat','dekat|terang|ringan','Ibu|memasak|sup.','sup','pintar|rajin|senang','pandai|tekun|riang','Lani|menulis|surat.','surat'],
+['di mana|bagaimana|berapa','tempat|cara|jumlah','Pagi ini,|kami pergi|ke pasar.','pasar','petani|dokter|guru','menanam|mengobati|mengajar','Saat hujan,|Deni memakai|jas hujan.','hujan'],
+['apotek|aktivitas|nasihat','obat|kegiatan|saran','Setelah belajar,|Tia merapikan|meja.','meja','hemat|cermat|gigih','tidak boros|teliti|pantang menyerah','Karena rajin,|Tari meraih|prestasi.','prestasi'],
+['ringan tangan|buah hati|lapang dada','suka membantu|anak kesayangan|ikhlas menerima','Walaupun lelah,|kami tetap|berlatih.','berlatih','narasumber|pewawancara|pendengar','memberi informasi|mengajukan pertanyaan|menyimak','Sebelum wawancara,|siapkan daftar|pertanyaan.','pertanyaan'],
+['hipotesis|data|simpulan','dugaan sementara|hasil pengamatan|hasil penalaran','Berdasarkan data,|penggunaan air|menurun.','menurun','persuasi|eksposisi|prosedur','ajakan|paparan informasi|urutan langkah','Agar hasilnya adil,|setiap kelompok|menerima waktu yang sama.','kelompok']
+];
+for(let g=0;g<7;g++)for(let k=0;k<2;k++){
+ const [a,b,s,w]=grammar[g].slice(4*k),[story,...parts]=stories[g].slice(7*k);
+ add(2,g,link(g===2?(k?'Pasangkan sinonim.':'Pasangkan lawan kata.'):'Pasangkan kata atau gambar yang berkaitan.',a,b,split(a)[0].replace('@','')+' berpasangan dengan '+split(b)[0]+'.'),
+ sort(g?'Susun menjadi kalimat.':'Susun suku kata '+w+'.',s,'Mulai dari '+split(s)[0]+'.'),
+ g?fill(...split(idBlanks[g][k])):choose('Huruf awal '+w+' adalah …',w[0]+'|b|r','Lihat huruf paling kiri.'));
+ for(let j=0;j<6;j+=2)add(2,g,choose(parts[j],parts[j+1],'Baca ulang cerita. Cari alasan yang mendukung “'+split(parts[j+1])[0]+'”.',story));
+}
+for(let k=0;k<2;k++){
+ const n=3+k,a=6+k,b=2+k;
+ const calc=(p,v,h)=>fill(p+' Jawab dengan angka.',v,h);
+ add(1,0,choose('Hitung bintang di bawah.',n+'|1|5','Tunjuk satu per satu.','⭐'.repeat(n)),
+ sort('Urutkan kelompok dari sedikit ke banyak.',k?'🍎|🍎🍎|🍎🍎🍎':'🌱|🌱🌱|🌱🌱🌱','Mulai dari satu.'),
+ choose('Lanjutkan pola.',k?'🍌|🍓|🍊':'🔴|🟢|🔵','Perhatikan dua benda yang bergantian.',k?'🍓 🍌 🍓 …':'🟢 🔴 🟢 …'),
+ link('Pasangkan jumlah dan angka.',k?'●●|●●●|●●●●':'★|★★|★★★',k?'2|3|4':'1|2|3','Hitung setiap simbol.'),
+ choose('Mana yang memiliki '+(k?'empat':'tiga')+' sudut?',k?'@square|@oval|@triangle':'@triangle|@square|@heart','Hitung pojok bentuknya.'),
+ choose('Jenis mana yang berbeda?',k?'🍊🍊|🍌|🍌🍌🍌':'🐟🐟|🐸|🐸🐸🐸','Cari jenis buah atau hewan yang hanya muncul di satu kotak.'));
+ add(1,1,calc('Ada '+a+' burung. Datang '+n+' lagi. Berapa sekarang?',a+n,'Jumlahkan dua kelompok.'),
+ calc('18 − '+a+' = …',18-a,'Hitung mundur.'),
+ sort('Urutkan dari kecil.',[n,n+5,n+10].join('|'),'Perhatikan puluhannya.'),
+ calc('Angka satuan dari '+(40+n)+'?',n,'Baca angka kanan.'),
+ calc(n+', '+(n+3)+', '+(n+6)+', …',n+9,'Setiap langkah naik tiga.'),
+ choose('Jam berapa sekarang?',k?'08.00|09.00|12.00':'05.00|06.00|07.00','Lihat jarum pendek.',k?'🕗':'🕔'));
+ add(1,2,calc((48+k)+' + '+(25+k)+' = …',73+2*k,'Jumlahkan satuan dahulu.'),
+ calc('92 − '+(36+k)+' = …',56-k,'Pinjam satu puluhan.'),
+ calc(a+' kotak masing-masing memuat 5 pensil. Berapa pensil?',5*a,'Kalikan jumlah kotak dengan lima.'),
+ calc('Berapa rupiah nilai '+n+' lembar seribuan dan satu koin 500? Tanpa titik.',n*1000+500,'Kalikan jumlah lembar dengan seribu.'),
+ calc('Angka ratusan pada '+(a*100+23)+'?',a,'Baca angka paling kiri.'),
+ calc('Pukul '+a+'.00 ditambah 2 jam. Pukul berapa? Tulis jamnya saja.',a+2,'Maju dua jam.'));
+ add(1,3,calc(a+' × 9 = …',a*9,'Kalikan dengan sepuluh lalu kurangi satu kelompok.'),
+ calc((n*8)+' buah dibagi rata ke '+n+' anak. Berapa per anak?',8,'Gunakan pembagian.'),
+ calc('Keliling taman '+a+' m × '+n+' m dalam meter?',2*(a+n),'Jumlahkan keempat sisi.'),
+ calc(n+' kg ditambah 250 gram. Berapa gram semuanya? Tanpa titik.',1000*n+250,'1 kg = 1.000 gram.'),
+ calc('Berapa menit dalam '+b+' jam?',b*60,'Satu jam berisi 60 menit.'),
+ calc('Dari 24 jeruk, 1/'+n+' dibagikan. Berapa yang dibagikan?',24/n,'Bagi 24 dengan penyebut.'));
+ add(1,4,calc('KPK dari '+n+' dan 5?',n*5,'Cari kelipatan bersama yang terkecil.'),
+ calc('Luas persegi sisi '+a+' cm dalam cm²?',a*a,'Sisi dikali sisi.'),
+ calc('Berapa derajat besar '+b+' sudut siku-siku jika dijumlahkan?',90*b,'Setiap sudut siku-siku 90 derajat.'),
+ calc('Berapakah '+n+'/8 dari 64?',n*8,'Bagi delapan lalu kalikan pembilang.'),
+ calc('Bus berangkat 08.15, tiba 10.'+(k?'45':'30')+'. Berapa menit perjalanan?',135+15*k,'Dua jam sama dengan 120 menit.'),
+ calc((125*n)+' ÷ 5 = …',25*n,'Cari angka yang dikali 5 menghasilkan bilangan tadi.'));
+ add(1,5,calc('Luas segitiga alas 12 cm dan tinggi '+a+' cm dalam cm²?',6*a,'Setengah alas kali tinggi.'),
+ calc('Volume balok 8 × 5 × '+n+' cm dalam cm³?',40*n,'Kalikan ketiga ukuran.'),
+ calc((10*b)+'% dari 350?',35*b,'10% sama dengan 35.'),
+ calc('Rata-rata '+n+', '+(n+2)+', '+(n+4)+'?',n+2,'Bagi jumlah data dengan tiga.'),
+ calc('Skala 1 : 200.000. Jarak '+a+' cm pada peta berarti berapa km?',2*a,'Satu cm mewakili dua km.'),
+ calc('Keran mengalirkan 12 liter per menit. Berapa liter selama '+a+' menit?',12*a,'Kalikan debit dengan waktu.'));
+ add(1,6,calc('−'+a+' × '+n+' + 40 = …',40-a*n,'Kalikan dulu, lalu tambahkan 40.'),
+ calc('Luas lingkaran berjari-jari '+(7*b)+' cm, π = 22/7. Tulis cm² tanpa titik.',154*b*b,'Gunakan π dikali kuadrat jari-jari.'),
+ calc('Rasio A : B = '+n+' : 5. Jika B = 40, berapa A?',8*n,'Satu bagian bernilai delapan.'),
+ calc('Harga Rp'+(a*10)+'.000 naik 10%. Tulis harga baru tanpa titik.',11000*a,'Tambahkan sepersepuluh harga.'),
+ calc('Jarak '+(a*30)+' km ditempuh 3 jam. Berapa km/jam?',10*a,'Jarak dibagi waktu.'),
+ calc('Peluang mengambil bola merah dari '+n+' merah dan '+(10-n)+' putih dalam persen? Tanpa tanda %. ',10*n,'Bagi jumlah merah dengan total lalu kali 100.'));
+}
+// Every concept is asked once directly, once through matching, and once in context.
+const facts=[
+['mata|kaki|tangan','melihat|berjalan|memegang','Bagian tubuh untuk melihat warna?|Apa yang dipakai saat berjalan?|Apa yang memegang sendok?','ikan|burung|sapi','berenang dengan sirip|terbang dengan sayap|menghasilkan susu sapi','Mana yang punya sirip?|Mana yang punya bulu dan sayap?|Hewan mana yang melenguh?'],
+['payung|sapu|sabun','melindungi dari hujan|membersihkan lantai|mencuci tangan','Apa yang dibawa saat hujan?|Apa alat untuk menyapu?|Apa yang dipakai bersama air untuk mencuci tangan?','akar|daun|buah','menyerap air|umumnya berwarna hijau|membungkus biji','Bagian yang biasanya ada di tanah?|Bagian lebar tempat tumbuhan membuat makanan?|Mana yang kita makan saat makan mangga matang?'],
+['dokter|petani|guru','merawat pasien|menanam padi|mengajar murid','Siapa yang memeriksa pasien?|Siapa yang mengolah sawah?|Siapa yang membantu anak belajar di kelas?','cair|padat|gas','air minum|kayu|udara','Wujud air di gelas?|Wujud penghapus karet?|Apa wujud udara dalam balon?'],
+['mencair|membeku|menguap','es menjadi air|air menjadi es|air menjadi uap','Apa yang terjadi pada mentega saat dipanaskan hingga cair?|Apa proses membuat es batu?|Mengapa genangan mengecil saat terik?','herbivor|karnivor|omnivor','pemakan tumbuhan|pemakan daging|pemakan tumbuhan dan hewan','Sapi termasuk kelompok apa?|Harimau termasuk kelompok apa?|Ayam makan biji dan cacing. Termasuk apa?'],
+['gesek|gravitasi|magnet','rem sepeda|buah jatuh|kompas','Gaya apa yang memperlambat sepeda saat direm?|Gaya apa yang menarik bola ke Bumi?|Gaya apa yang menarik klip besi ke kutub magnet?','dataran tinggi|pantai|sungai','kebun teh sejuk|batas darat dan laut|aliran menuju muara','Tempat cocok untuk kebun teh sejuk?|Di mana ombak laut mencapai pasir daratan?|Di mana ada hulu dan hilir?'],
+['produsen|konsumen|pengurai','rumput|kelinci|jamur pengurai','Peran tumbuhan hijau dalam rantai makanan?|Peran rusa pemakan daun?|Peran bakteri pembusuk?','pembiasan|pemantulan|penyerapan','pensil tampak bengkok dalam air|bayangan di cermin|kain hitam cepat panas','Cahaya berubah arah saat masuk air secara miring. Peristiwa apa itu?|Bagaimana spion memperlihatkan kendaraan di belakang?|Bagaimana energi cahaya masuk ke benda gelap dan menghangatkannya?'],
+['seri|paralel|terbuka','satu jalur tanpa cabang|lebih dari satu jalur|lintasan terputus','Susunan dua lampu tanpa cabang?|Rangkaian agar lampu lain tetap menyala jika satu putus?|Keadaan rangkaian sederhana saat sakelar memutus arus?','adaptasi|migrasi|hibernasi','penyesuaian terhadap lingkungan|perpindahan musiman|tidur panjang saat dingin','Istilah umum penyesuaian diri organisme?|Istilah khusus perpindahan burung antarwilayah mengikuti musim?|Istilah khusus tidur panjang hewan saat musim dingin?']
+];
+const faith=[
+['ث|ج|ح','tsa|jim|ha','خ|د|ذ','kha|dal|zal'],
+['س|ش|ص','sin|syin|sad','ف|ق|ك','fa|qaf|kaf'],
+['ل|م|ن','lam|mim|nun','و|ه|ي','wau|ha|ya'],
+['فَ|فِ|فُ','fa|fi|fu','نَ|نِ|نُ','na|ni|nu'],
+['sahur|berbuka|tarawih','makan sebelum fajar|mengakhiri puasa saat Magrib|salat malam Ramadan','sedekah|salam|syukur','memberi secara sukarela|sapaan doa keselamatan|berterima kasih atas nikmat'],
+['amanah|tabligh|fatanah','dapat dipercaya|menyampaikan|cerdas','ikhlas|sabar|tawaduk','beramal tanpa pamrih|tabah menghadapi ujian|rendah hati'],
+['Muharam|Ramadan|Zulhijah','bulan pertama|bulan kesembilan|bulan kedua belas','musyawarah|toleransi|adil','mencari keputusan bersama|menghormati perbedaan|memberikan hak sesuai semestinya']
+];
+for(let g=0;g<7;g++)for(let k=0;k<2;k++){
+ const [a,b,p]=facts[g].slice(k*3),left=split(a),right=split(b);
+ const [x,y]=faith[g].slice(k*2),terms=split(x),defs=split(y);
+ const first=(arr,i)=>[arr[i],...arr.filter((_,j)=>j!==i)].join('|');
+ add(3,g,link('Pasangkan dengan ciri atau contohnya.',a,b,left[0]+' cocok dengan '+right[0]+'.'));
+ for(let j=0;j<3;j++)add(3,g,choose(split(p)[j],first(left,j),'Ingat contohnya — '+right[j]+'.'));
+ for(let j=1;j<3;j++)add(3,g,choose('Mana yang sesuai dengan “'+left[j]+'”?',first(right,j),'Petunjuk: '+split(p)[j]));
+ add(4,g,link('Pasangkan kedua kolom.',x,y,terms[0]+' cocok dengan '+defs[0]+'.'),
+ choose('Pilih pasangan untuk “'+terms[1]+'”.',first(defs,1),'Ingat pasangan '+terms[1]+' dan '+defs[1]+'.'),
+ choose('Mana yang cocok dengan “'+defs[2]+'”?',first(terms,2),'Cari '+terms[2]+'.'));
+}
+}
