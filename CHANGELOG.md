@@ -2,6 +2,12 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v1.16.0 · 2026-12-23 · Pratinjau suara offline
+- 108 klip sintetis terpilih dari VoiceStudio dengan model OmniVoice untuk uji nonkomersial. Ada 76 klip Inggris, 29 Korea dan 3 Indonesia. Karakter suara bisa bervariasi antarcontoh.
+- Ketuk Dengar di beranda Kids, Dengar sapaan di Buddy, atau salah satu kartu di Korean. Gunakan Baca soal untuk instruksi kelas reguler.
+- Saat audio lokal tidak tersedia, aplikasi memakai MP3 kosakata lama atau suara perangkat jika tersedia. Dialog Inggris dewasa masih memakai suara perangkat.
+- APK Voice memiliki ID terpisah, tanpa izin internet dan menggunakan tanda tangan uji. Progres aplikasi yang sudah terpasang tetap di aplikasi asal. Lihat voice/README.md untuk rincian pemeriksaan dan batasan.
+
 ## v1.15.0 · 2026-12-23 · Dua jalur Kids dan Korean
 - Kelas Buddy memuat enam permainan tiga putaran, termasuk gelembung kosakata, kebun, eksperimen warna, suku kata, pasar hitung, dan ejaan. Delapan dunia Inggris tetap tersedia.
 - Kelas Reguler membuka mata pelajaran, lalu jenjang TK sampai SD 6 dan stage. Hasil latihan lama tetap memakai ID yang sama.
