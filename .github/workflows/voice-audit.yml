@@ -2,7 +2,7 @@ name: Check upstream Markdown
 on:
   push:
     branches: [kids-voice-1.16]
-    paths: ['.github/workflows/voice-audit.yml']
+    paths: ['.github/workflows/voice-audit.yml','voice/audit.py']
   workflow_dispatch:
 permissions:
   contents: read
