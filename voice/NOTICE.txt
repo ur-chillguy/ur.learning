@@ -1,0 +1,8 @@
+ur.learning Voice 1.16.0 · Pratinjau nonkomersial
+Audio sintetis untuk evaluasi pengucapan. Suara tidak meniru orang tertentu.
+Mesin VoiceStudio oleh debpalash dan kontributor
+https://github.com/debpalash/VoiceStudio/tree/931e08afbb056e78fe8412e67551fc63ba47e1c5
+Model OmniVoice oleh Han Zhu dkk. (k2-fsa), CC BY-NC
+https://huggingface.co/k2-fsa/OmniVoice/tree/3fc979d1cd72492cd679c5ac2611e0d7ac047ba1
+https://creativecommons.org/licenses/by-nc/4.0/
+Audio dihasilkan dari teks pelajaran ur.learning, disesuaikan volumenya dan dikodekan ke MP3. Model dan aplikasi VoiceStudio tidak ikut dibagikan.

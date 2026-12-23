@@ -56,7 +56,7 @@ const status=text=>{const el=document.getElementById('status');if(el)el.textCont
 const setTint=w=>root.style.setProperty('--tint',w?w.bg:'#f9e4a4');
 const focusTitle=()=>{const t=document.getElementById('screen-title');if(t)t.focus({preventScroll:true});window.scrollTo({top:0,behavior:'auto'})};
 const stopVoice=()=>{voiceOp++;clearTimeout(speechTimer);if(rec){const old=rec;rec=null;try{old.abort()}catch(_){}}};
-const stopAudio=()=>{ttsOp++;clearTimeout(audioWatch);if(player){player.pause();player=null}if(tts)try{speechSynthesis.cancel()}catch(_){}utterance=null};
+const stopAudio=()=>{ttsOp++;window.URVoice?.stop();clearTimeout(audioWatch);if(player){player.pause();player=null}if(tts)try{speechSynthesis.cancel()}catch(_){}utterance=null};
 function resetActivity(){epoch++;cancelGesture();stopVoice();stopAudio();notice=''}
 function goMap(){resetActivity();game=null;world=null;view='map';renderMap();focusTitle()}
 function goWorld(w){if(!w)return;resetActivity();game=null;world=w;view='world';renderWorld();focusTitle()}
@@ -75,16 +75,17 @@ function homeRoute(next){
 }
 function renderMap(){
  setTint(null);starEl.textContent=stars();
+ const guide=btn('guide','♫ Dengar','back')+feedback('');
  const back='<div class="crumb">'+btn('portal','← Pilih kelas','back')+'</div>';
  if(route==='home'){
-  root.innerHTML='<section class="hero"><div class="herocopy"><span class="eyebrow">ur.learning kids · TK & SD</span>'+title('h1','Mau belajar apa hari ini?')+'<p>Main bersama Buddy atau pilih mata pelajaran sesuai kelasmu.</p></div><div class="heroart">'+hero+'</div></section><div class="hub">'+hubBtn('buddy','Kelas Buddy','Eksperimen, permainan fokus & 8 dunia Inggris','rocket','#ffe19c')+hubBtn('regular','Kelas Reguler Mata Pelajaran','Pilih pelajaran → TK atau SD 1–6','bag','#b8e6dc')+'</div>';return;
+  root.innerHTML='<section class="hero"><div class="herocopy"><span class="eyebrow">ur.learning kids · TK & SD</span>'+title('h1','Mau belajar apa hari ini?')+'<p>Main bersama Buddy atau pilih mata pelajaran sesuai kelasmu.</p>'+guide+'</div><div class="heroart">'+hero+'</div></section><div class="hub">'+hubBtn('buddy','Kelas Buddy','Eksperimen, permainan fokus & 8 dunia Inggris','rocket','#ffe19c')+hubBtn('regular','Kelas Reguler Mata Pelajaran','Pilih pelajaran → TK atau SD 1–6','bag','#b8e6dc')+'</div>';return;
  }
  if(route==='regular'){
-  root.innerHTML=back+title('h1','Pilih mata pelajaran')+'<div class="hub">'+school.subjects.map(([name,icon,,bg],i)=>hubBtn('subject',name,'Pilih jenjang · TK sampai SD 6',icon,bg,i)).join('')+'</div>';return;
+  root.innerHTML=back+title('h1','Pilih mata pelajaran')+guide+'<div class="hub">'+school.subjects.map(([name,icon,,bg],i)=>hubBtn('subject',name,'Pilih jenjang · TK sampai SD 6',icon,bg,i)).join('')+'</div>';return;
  }
  if(route==='grades'){
   const [name,icon,bank,bg]=school.subjects[subjectId];
-  root.innerHTML='<div class="crumb">'+btn('regular','← Mata pelajaran','back')+'</div><section class="chapter" style="--tint:'+bg+'"><div><span class="eyebrow">Kelas Reguler</span>'+title('h1',name)+'<p>Pilih jenjang belajarmu.</p></div>'+icons[icon]+'</section><div class="chooseGrade">'+grades.map((g,i)=>action('grade','<b>'+g+'</b><small>'+completed(subjectId,i)+' / '+bank[i].length+' selesai</small>',i,'grade','aria-pressed="'+(grade===i)+'"')).join('')+'</div>';return;
+  root.innerHTML='<div class="crumb">'+btn('regular','← Mata pelajaran','back')+'</div><section class="chapter" style="--tint:'+bg+'"><div><span class="eyebrow">Kelas Reguler</span>'+title('h1',name)+'<p>Pilih jenjang belajarmu.</p>'+guide+'</div>'+icons[icon]+'</section><div class="chooseGrade">'+grades.map((g,i)=>action('grade','<b>'+g+'</b><small>'+completed(subjectId,i)+' / '+bank[i].length+' selesai</small>',i,'grade','aria-pressed="'+(grade===i)+'"')).join('')+'</div>';return;
  }
  root.innerHTML=back+title('h1','Kelas Buddy')+'<div class="hub mini">'+activities.map(([n,d,ic,c],i)=>hubBtn('arcade',n,d+(saved['arc'+i]?' · ★':''),ic,c,i)).join('')+'</div><div class="sect-title"><div><span class="eyebrow">Bahasa Inggris · Semua jenjang</span><h2>8 dunia untuk dijelajahi</h2></div>'+btn('welcome','♫ Dengar sapaan','audio')+'</div>'+feedback('')+'<div class="worlds">'+worlds.map(w=>{
   const n=modesFor(w).filter(m=>done(w.id,m.id)).length,total=modesFor(w).length;
@@ -99,7 +100,7 @@ function renderParent(){
  resetActivity();game=null;view='parent';setTint(null);
  root.innerHTML='<div class="crumb">'+btn('map','← Kembali','back')+'</div><section class="playpanel parent-panel">'+title('h1','Temani petualangan mereka')+
  '<p>Pilih TK atau kelas 1–6 SD sesuai kebutuhan anak. Permainan Inggris lama tersedia untuk semua jenjang. Untuk anak yang belum bisa membaca, dampingi saat memilih gambar dan mendengar kata. Balita, terutama di bawah 2 tahun, sebaiknya belajar lewat interaksi langsung bersama orang dewasa.</p><div class="tally"><div><b>'+stars()+' / '+maxStars+'</b>Bintang kegiatan</div><div><b>'+worlds.filter(w=>modes.some(m=>done(w.id,m.id))).length+' / '+worlds.length+'</b>Dunia dimainkan</div></div>'+
- classReport()+labReport()+'<h2>Privasi & suara</h2><ul><li>Tidak ada akun, iklan, atau pelacak di Kids. Progres kegiatan disimpan di browser ini saja.</li><li>Contoh kosakata memakai MP3 bawaan. Tombol Baca soal menggunakan suara browser sesuai dukungan perangkat. Tidak ada rekaman suara anak yang disimpan aplikasi.</li><li>Uji bicara otomatis bersifat opsional dan hanya berjalan jika browser mendukung pengenalan suara lokal di perangkat. Orang dewasa harus mengaktifkannya terlebih dahulu. Bila tidak tersedia, dampingi anak dan konfirmasi latihan secara manual.</li><li>Hasil uji bicara adalah kecocokan kata yang dikenali, bukan penilaian aksen atau diagnosis kemampuan berbahasa.</li></ul><p>Gunakan sesi pendek, ulangi kata dengan benda asli, dan berhenti saat anak ingin beristirahat.</p>'+
+ classReport()+labReport()+'<h2>Privasi & suara</h2><ul><li>Tidak ada akun, iklan, atau pelacak di Kids. Progres kegiatan disimpan di browser ini saja.</li><li>Audio lokal diputar jika tersedia. Teks lain memakai suara perangkat sesuai dukungan bahasa. Tidak ada rekaman suara anak yang disimpan aplikasi.</li><li>Uji bicara otomatis bersifat opsional dan hanya berjalan jika browser mendukung pengenalan suara lokal di perangkat. Orang dewasa harus mengaktifkannya terlebih dahulu. Bila tidak tersedia, dampingi anak dan konfirmasi latihan secara manual.</li><li>Hasil uji bicara adalah kecocokan kata yang dikenali, bukan penilaian aksen atau diagnosis kemampuan berbahasa.</li></ul><p>Gunakan sesi pendek, ulangi kata dengan benda asli, dan berhenti saat anak ingin beristirahat.</p>'+
  btn('reset','Hapus progres Kids','secondary')+'<p id="status" class="subtitle" role="status"></p></section>';
 }
 function start(mode){
@@ -130,7 +131,7 @@ function say(text,lang='en-US',onFail=()=>{}){
   if(!tts){onFail();return}
   try{
    const u=new window.SpeechSynthesisUtterance(text);utterance=u;u.lang=lang;u.rate=.8;u.volume=1;
-   const synth=window.speechSynthesis,voices=synth.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
+   const synth=window.speechSynthesis,voices=synth.getVoices().filter(v=>v.lang.slice(0,2)===lang.slice(0,2));
    const v=voices.find(v=>v.localService&&v.lang===lang)||voices.find(v=>v.localService)||voices[0];if(v)u.voice=v;
    u.onstart=()=>{if(id===ttsOp)clearTimeout(audioWatch)};
    u.onend=()=>{if(id===ttsOp){clearTimeout(audioWatch);utterance=null}};
@@ -139,7 +140,9 @@ function say(text,lang='en-US',onFail=()=>{}){
    synth.resume();synth.speak(u);
   }catch(_){onFail()}
  };
- if(typeof window.Audio!=='function'){fallback();return false}
+ function legacy(){
+ if(id!==ttsOp)return;
+ if(!lang.startsWith('en')||typeof window.Audio!=='function'){fallback();return false}
  try{
   const slug=text.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const a=new window.Audio('audio/kids/'+slug+'.mp3?v=1.9.1');player=a;a.preload='auto';a.volume=1;a.muted=false;
@@ -150,6 +153,10 @@ function say(text,lang='en-US',onFail=()=>{}){
   const pending=a.play();if(pending&&pending.catch)pending.catch(fallback);
   return true;
  }catch(_){fallback();return false}
+ }
+ if(!window.URVoice)return legacy();
+ window.URVoice.play(text,lang,()=>{},legacy);
+ return true;
 }
 function audioTarget(){
  if(!game)return;const g=game,w=current(),mode=actualMode();if(mode==='speak')stopVoice();
@@ -289,6 +296,7 @@ root.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;
  const a=b.dataset.act,i=Number(b.dataset.i);
  if(suppressClick&&a==='sticker-pick'&&e.detail!==0){suppressClick=false;return}
+ if(a==='guide')return say(({home:'Mau belajar apa hari ini?',regular:'Pilih mata pelajaran.',grades:'Pilih jenjang belajarmu.'})[route],'id-ID',()=>status('Suara belum tersedia di perangkat ini.'));
  if(a==='portal')return homeRoute('home');
  if(a==='buddy'||a==='regular')return homeRoute(a);
  if(a==='subject'){subjectId=i;return homeRoute('grades')}
@@ -809,23 +817,32 @@ function classMenu(i){
 }
 function readClass(){
  const {q,subject}=lesson;
- if(!tts){status('Suara belum tersedia. Minta pendamping membacakan soal.');return}
  stopAudio();
  const op=ttsOp;
  const story=q.story&&!q.story.startsWith('@')&&/[a-z]/i.test(q.story)?q.story:'';
  const english=/^(What|By what|Who|Why|How|Which|Find|Buddy|One|My|Yesterday|I have|The bridge)/;
  const parts=[[story,subject===0?'en-US':'id-ID'],[q.prompt,subject===0&&english.test(q.prompt)?'en-US':'id-ID']];
- try{
-  for(const [line,lang] of parts){
-   if(!line)continue;
-   const u=new window.SpeechSynthesisUtterance(line.replaceAll('___',' ... ').replaceAll('×',' kali ').replaceAll('−',' dikurangi '));
-   u.lang=lang;u.rate=.84;
-   const local=window.speechSynthesis.getVoices().find(v=>v.localService&&v.lang.startsWith(lang.slice(0,2)));
-   if(local)u.voice=local;
-   u.onerror=()=>{if(op===ttsOp)status('Suara belum tersedia. Minta pendamping membacakan soal.')};
-   window.speechSynthesis.speak(u);
+ function next(){
+  if(op!==ttsOp||!parts.length)return;
+  const [line,lang]=parts.shift();
+  if(!line)return next();
+  const fail=()=>{if(op===ttsOp)status('Suara belum tersedia. Minta pendamping membacakan soal.')};
+  function device(){
+   if(op!==ttsOp)return;
+   if(!tts)return fail();
+   try{
+    const u=utterance=new window.SpeechSynthesisUtterance(line.replaceAll('___',' ... ').replaceAll('×',' kali ').replaceAll('−',' dikurangi '));
+    u.lang=lang;u.rate=.84;
+    const local=window.speechSynthesis.getVoices().find(v=>v.localService&&v.lang.startsWith(lang.slice(0,2)));
+    if(local)u.voice=local;
+    u.onend=next;u.onerror=fail;
+    window.speechSynthesis.speak(u);
+   }catch{fail()}
   }
- }catch(_){status('Minta pendamping membacakan soal.')}
+  if(window.URVoice)window.URVoice.play(line,lang,next,device);
+  else device();
+ }
+ next();
 }
 function drawClass(){
  const l=lesson,{q,chosen,ok}=l,labels={pick:'Pilih satu',order:'Ketuk sesuai urutan',pair:'Ketuk kiri, lalu kanan',write:'Isi jawaban'};

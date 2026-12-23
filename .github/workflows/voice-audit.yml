@@ -1,0 +1,17 @@
+name: Check upstream Markdown
+on:
+  push:
+    branches: [kids-voice-1.16]
+    paths: ['.github/workflows/voice-audit.yml','voice/audit.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 voice/audit.py
