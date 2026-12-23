@@ -1,0 +1,45 @@
+name: Voice preview
+on:
+  push:
+    branches: [kids-voice-1.16]
+    paths: ['voice/render.py','voice/get-assets.py','.github/workflows/voice.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 21
+    strategy:
+      fail-fast: false
+      matrix:
+        range: ['0 51','51 150','150 223']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Stage content and isolated CPU runtime
+        run: |
+          set -eu
+          node voice/lines.cjs
+          mkdir data model out
+          mv lines.json data/
+          cp voice/render.py data/
+          python3 voice/get-assets.py &
+          download=$!
+          docker build -t reader - <<'DOCKER'
+          FROM python:3.11-slim
+          RUN pip install --only-binary=:all: --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.9.1 torchaudio==2.9.1
+          RUN pip install --only-binary=:all: --no-cache-dir transformers==5.25.0 accelerate soundfile pydub
+          DOCKER
+          wait "$download"
+      - name: Generate in an offline sandbox
+        run: |
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 256 --memory 11g --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,size=512m -e HOME=/tmp -e HF_HUB_OFFLINE=1 -e OMP_NUM_THREADS=4 -v "$PWD/data:/data:ro" -v "$PWD/model:/model:ro" -v "$PWD/out:/out" reader python -u /data/render.py ${{ matrix.range }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: speech-${{ strategy.job-index }}
+          path: out/
+          retention-days: 2
+          if-no-files-found: error
