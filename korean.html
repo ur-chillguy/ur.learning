@@ -2,6 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f3ec;color:#232445;font:16px/1.55 system-ui,sans-serif}header,main{max-width:1050px;margin:auto;padding:22px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}a{color:inherit;text-decoration:none;font-weight:900}header a{font-size:22px;letter-spacing:-1px}em{font-style:normal;color:#c4403f}button{font:inherit;font-weight:700;color:inherit;background:white;border:1px solid #d5d1cc;padding:13px 17px;border-radius:16px;cursor:pointer}button:hover{border-color:#474597}button:disabled{opacity:.52;cursor:default}button:focus-visible{outline:3px solid #ef765a}.banner{background:#292856;color:white;border-radius:28px;padding:clamp(22px,5vw,56px);position:relative;overflow:hidden;isolation:isolate}.banner:before{content:"한";position:absolute;right:-.02em;bottom:-.28em;line-height:1.3;font-size:clamp(180px,30vw,340px);font-weight:900;color:#ffffff15;z-index:-1}.banner p{max-width:530px}.banner button,.main{background:#ffd595;border:0;color:#292856}h1,h2,p{margin:8px 0 16px}h1{font-size:clamp(36px,6vw,61px);line-height:1.13;letter-spacing:-.045em}small{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;font-weight:800}.catalog,.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px auto}.catalog button,.cards button{text-align:left;display:flex;flex-direction:column;gap:7px;overflow-wrap:anywhere}.catalog strong,.cards strong{font-size:22px}.catalog button:nth-child(3n+1){background:#e6e4fb}.catalog button:nth-child(3n+2){background:#ffe5dc}.catalog button:nth-child(3n){background:#d8efe6}.box{padding:clamp(16px,3vw,36px);background:white;border-radius:22px;margin:18px 0}.ko{font-size:clamp(25px,4vw,38px);font-weight:800;word-break:keep-all;overflow-wrap:anywhere}.tiles{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.tiles button{background:#edeafa}.slot{background:#f7f3ec;border-radius:16px;padding:18px;min-height:76px}#msg{color:#914028;font-weight:700}.dot{color:#8f3027}.bar{height:7px;background:#ddd9d2;border-radius:8px;overflow:hidden;margin:8px 0 20px}.bar i{display:block;background:#7064b0;height:100%}@media(max-width:740px){header,main{padding:14px}.catalog,.cards{grid-template-columns:1fr}.cards button{padding:10px 14px;gap:2px}.cards strong{font-size:20px}}
 </style></head><body><header><a href="index.html">ur<em>.</em>learning Korean</a><b id="progress"></b></header><main id="app"></main>
+<script src="js/voice-bank.js?v=1.16.0"></script><script src="js/voice.js?v=1.16.0"></script>
 <script>
 const lessons=[
 ['Hangul · vokal','Vokal tegak berada di kanan konsonan. ㅇ di awal suku kata tidak berbunyi.','아|a','이|i','오|o','아이','Baca dua blok dari kiri ke kanan.','Anak','Air','Hari'],
@@ -23,7 +24,10 @@ try{done=JSON.parse(localStorage.getItem(key))||{}}catch{}
 const button=(a,label,i=0,css='')=>'<button class="'+css+'" data-a="'+a+'" data-i="'+i+'">'+label+'</button>';
 const shuffle=items=>{const r=items.slice();for(let i=r.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r};
 const count=()=>lessons.filter((_,i)=>done[i]).length;
-function show(html){window.speechSynthesis?.cancel();document.getElementById('progress').textContent=count()+' / '+lessons.length+' unit';root.innerHTML=html+'<p role="status" id="msg"></p>';window.scrollTo(0,0)}
+let audioID=0;
+function silence(){audioID++;window.URVoice?.stop();window.speechSynthesis?.cancel()}
+window.addEventListener('pagehide',silence);
+function show(html){silence();document.getElementById('progress').textContent=count()+' / '+lessons.length+' unit';root.innerHTML=html+'<p role="status" id="msg"></p>';window.scrollTo(0,0)}
 const nav=()=>'<div class="row">'+button('home','← Semua unit')+'<small>Unit '+(idx+1)+' · '+lessons[idx][0]+'</small></div>';
 function home(){
  const next=lessons.findIndex((_,i)=>!done[i]);
@@ -31,7 +35,7 @@ function home(){
 }
 function unit(i){
  idx=i;const l=lessons[i];round=l.slice(2,5).map(x=>x.split('|'));
- show(nav()+'<div class="box"><h1>'+l[0]+'</h1><p>'+l[1]+'</p><div class="cards">'+round.map(([ko,id],j)=>button('hear','<strong lang="ko">♫ '+ko+'</strong>'+id,j)).join('')+'</div><p class="ko" lang="ko">'+l[5]+'</p>'+button('hear','♫ Dengarkan',3)+'<p>'+(['아이 dibaca a-i, artinya anak.','나무 dibaca na-mu, artinya pohon.'][i]||'Ketuk kartu untuk mendengar pelafalan. Penyediaan suara bergantung pada perangkat.')+'</p>'+button('start','Latihan →',0,'main')+'</div>')
+ show(nav()+'<div class="box"><h1>'+l[0]+'</h1><p>'+l[1]+'</p><div class="cards">'+round.map(([ko,id],j)=>button('hear','<strong lang="ko">♫ '+ko+'</strong>'+id,j)).join('')+'</div><p class="ko" lang="ko">'+l[5]+'</p>'+button('hear','♫ Dengarkan',3)+'<p>'+(['아이 dibaca a-i, artinya anak.','나무 dibaca na-mu, artinya pohon.'][i]||'Ketuk kartu untuk mendengar pelafalan. Jika audio lokal tidak tersedia, aplikasi mencoba suara Korea perangkat.')+'</p>'+button('start','Latihan →',0,'main')+'</div>')
 }
 function exercise(){
  const l=lessons[idx],target=step<3?round[step]:null;
@@ -60,9 +64,23 @@ root.onclick=e=>{
  if(a==='home')home();
  if(a==='unit')unit(i);
  if(a==='hear'){
-  const syn=window.speechSynthesis,fail=()=>m.textContent='Suara Korea belum tersedia di perangkat ini. Gunakan teks untuk melanjutkan.';
-  if(!syn)return fail();
-  syn.cancel();const u=new SpeechSynthesisUtterance(i===3?l[5]:round[i][0]);u.lang='ko-KR';u.rate=.82;u.onerror=fail;syn.speak(u);
+  silence();
+  const id=audioID,text=i===3?l[5]:round[i][0];
+  const fail=()=>{if(id===audioID)m.textContent='Suara Korea belum tersedia di perangkat ini. Gunakan teks untuk melanjutkan.'};
+  function device(){
+   if(id!==audioID)return;
+   const syn=window.speechSynthesis;
+   if(!syn)return fail();
+   try{
+    const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=.82;u.onerror=fail;
+    const voice=syn.getVoices().find(v=>v.localService&&v.lang.startsWith('ko'));
+    if(voice)u.voice=voice;
+    syn.speak(u);
+   }catch{fail()}
+  }
+  m.textContent='';
+  if(window.URVoice)window.URVoice.play(text,'ko-KR',()=>{},device);
+  else device();
  }
  if(a==='start'){step=0;miss=false;exercise()}
  if(a==='next'){step++;exercise()}
