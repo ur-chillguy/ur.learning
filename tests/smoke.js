@@ -46,7 +46,7 @@ function dom(){
  return {document,nodes,node};
 }
 const senior=dom(),sw={claude:{hot:{ready(){},snapshot(){}}}},events=()=>{};
-const APP_HOOK="\n quickQuiz=(el,items,o)=>{probe.items=items;probe.done=o.onDone};\n renderCI=()=>{};renderSide=()=>{};renderLearnHead=()=>{};\n const probe=window.probe={S,lvOpen,lesOpen,finOpen,runMini,buildCI,markStudied,save};\n}\n",KIDS_HOOK="\nwindow.probe={modes,modesFor,view:()=>view,game:()=>game,stars,actualMode,lab:()=>lab};\n}\n";
+const APP_HOOK="\n quickQuiz=(el,items,o)=>{probe.items=items;probe.done=o.onDone};\n renderCI=()=>{};renderSide=()=>{};renderLearnHead=()=>{};\n const probe=window.probe={S,lvOpen,lesOpen,finOpen,runMini,buildCI,markStudied,save};\n}\n",KIDS_HOOK="\nwindow.probe={modes,modesFor,view:()=>view,game:()=>game,stars,actualMode,lab:()=>lab,lesson:()=>lesson,completed};\n}\n";
 
 const app=read('js/app.js').replace(/\n}\s*$/,APP_HOOK);
 new Function('window','document','KK','localStorage','addEventListener',app)(sw,senior.document,KK,localStorage,events);
@@ -68,6 +68,7 @@ assert(c1.some(q=>q._l===first)&&c1.some(q=>q._l===second),'check-in missing rev
 log({test:'senior',mini:true,lessonLocks:true,levelLocks:true,checkInDeterministic:true});
 const kidsWindow={KK:{},scrollTo(){},confirm(){return true},addEventListener(){}};
 new Function('window','KK',read('js/kids-data.js'))(kidsWindow,kidsWindow.KK);
+new Function('window','KK',read('js/school.js'))(kidsWindow,kidsWindow.KK);
 const D=kidsWindow.KK.KIDS;
 assert(D.worlds.length===8,'kids world count');
 assert(D.worlds.reduce((n,w)=>n+w.words.length,0)===144,'vocabulary total');
@@ -172,7 +173,44 @@ assert(games===59,'game count');assert(JSON.parse(store['ur.learning-kids-v1'])&
 click('world',{id:D.worlds[0].id});click('start',{id:'learn'});for(let j=0;j<x.game().words.length;j++)click('next');assert(x.stars()===59,'replay awarded duplicate star');
 assert(store['kotakata-v1']===oldProgress,'Kids touched English progress');
 log({test:'kids',worlds:D.worlds.length,vocabulary:D.worlds.reduce((n,w)=>n+w.words.length,0),activities:games,stars:x.stars(),audioFallback:true,speakingManual:true,memory:true});
-kd.document.getElementById('parents').onclick();click('reset');assert(x.stars()===0&&store['kotakata-v1']===oldProgress,'reset changed wrong progress');
+// Cover every class, task type, stage boundary, retry and separate progress ledger.
+const school=kidsWindow.KK.school;
+let rounds=0;
+assert(school.subjects.length===5&&school.offline.length===7,'school scope');
+for(let g=0;g<7;g++){
+ click('school-grade',{i:g});
+ for(let s=0;s<school.subjects.length;s++){
+  const [,art,rows]=school.subjects[s],bank=rows[g];
+  assert(D.icons[art]&&bank.length===(s===4?3:6),'school cards');
+  assert(x.completed(s)===0,'grade progress leaked');
+  click('school-subject',{i:s});
+  for(let n=0;n<bank.length;n++){
+   if(n%3===0)click('school-stage',{i:s,stage:n/3});
+   const l=x.lesson(),q=l.q;
+   assert(q===bank[n]&&q.prompt&&q.hint,'wrong task');
+   for(const v of [q.story,...q.options||[]].filter(Boolean))if(v.startsWith('@'))assert(D.icons[v.slice(1)],'missing art '+v);
+   if(q.options)assert(new Set(q.options).size===3,'expected three distinct choices');
+   if(q.type==='write'){
+    const submit=value=>root.onsubmit({preventDefault(){},target:{id:'answerForm',querySelector:()=>({value})}});
+    submit(q.answer);
+   }else if(q.type==='pair'){
+    assert(new Set(q.right).size===3,'pair ambiguity');
+    click('school-left',{i:0});click('school-right',{i:1});
+    assert(!l.ok&&l.miss,'wrong pair passed');
+    for(let i=0;i<3;i++){click('school-left',{i});click('school-right',{i})}
+   }else{
+    click('school-pick',{i:2});assert(!l.ok&&l.miss,'bad answer accepted');
+    for(let i=0;i<(q.type==='order'?3:1);i++)click('school-pick',{i});
+   }
+   assert(l.ok&&x.completed(s)===n+1,'no completion '+g+'/'+s+'/'+n);
+   click('school-next');rounds++;
+  }
+  click('map');
+ }
+}
+assert(rounds===189&&x.stars()===59,'school changed legacy stars');
+log({test:'school',rounds,levels:7});
+kd.document.getElementById('parents').onclick();click('reset');assert(x.completed(0,6)===0,'class reset failed');assert(x.stars()===0&&store['kotakata-v1']===oldProgress,'reset changed wrong progress');
 log({test:'all',status:'PASS',note:'Logic and DOM mock only; real browser audio, microphone and layout require browser test.'});
 
 }
