@@ -2,6 +2,13 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v1.15.0 · 2026-12-23 · Dua jalur Kids dan Korean
+- Kelas Buddy memuat enam permainan tiga putaran, termasuk gelembung kosakata, kebun, eksperimen warna, suku kata, pasar hitung, dan ejaan. Delapan dunia Inggris tetap tersedia.
+- Kelas Reguler membuka mata pelajaran, lalu jenjang TK sampai SD 6 dan stage. Hasil latihan lama tetap memakai ID yang sama.
+- Korean untuk remaja dan dewasa dimulai dengan 12 unit dasar, 36 kartu, dan 60 latihan. Pelafalan memerlukan suara Korea yang didukung perangkat.
+- APK Offline dan Sync memuat ketiga jalur. Sync memeriksa versi HTML dan skrip pelajaran melalui HTTPS saat halaman dimuat, menyimpan berkas terbaru, dan memakai salinan lokal saat jaringan tidak tersedia. MP3 dan pustaka 3D tetap bawaan. Progres tersimpan terpisah di setiap aplikasi.
+- APK uji ditandatangani kunci sementara, belum berupa rilis Play Store atau AppGallery. Versi berikutnya mungkin perlu instalasi ulang.
+
 ## v1.14.0 · 2026-12-23 · Latihan acak & Android
 - 567 soal Kelas Buddy untuk TK sampai SD 6. Tiap jenjang memuat 18 soal untuk masing-masing pelajaran utama dan 9 untuk Islam pilihan.
 - Tiap stage mengambil 3 dari 9 soal. Tiga putaran berurutan dalam satu siklus mencakup semua soal. Putaran berikutnya menghindari tiga soal terakhir termasuk saat berganti siklus. Riwayat lokal dipisah per jenjang, pelajaran dan stage.
