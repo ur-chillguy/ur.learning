@@ -11,22 +11,32 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir -p out "$work"/{assets/{audio,js},classes,res/drawable}
 cp -r audio/kids "$work/assets/audio/"
-cp js/{kids,kids-data,school}.js "$work/assets/js/"
-sed 's/window.print()/window.alert("print-sheet")/g' -i "$work/assets/js/kids.js"
-sed 's|href="./"|href="kids.html"|g;s|Kembali ke ur.learning|Beranda Kids|g;s|<a class="brand" href="kids.html"|<a class="brand" onclick="location.reload()"|;s|<a href="kids.html"|<a onclick="location.reload()"|' kids.html > "$work/assets/kids.html"
+mode=$1
+cp js/*.js "$work/assets/js/"
+cp index.html english.html korean.html kids.html "$work/assets/"
+npm pack --silent --ignore-scripts three@0.128.0 --pack-destination "$work"
+tar -xOf "$work/three-0.128.0.tgz" package/build/three.min.js > "$work/assets/js/three.min.js"
+tar -xOf "$work/three-0.128.0.tgz" package/LICENSE > "$work/assets/three-license.txt"
+sed -i 's|https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js|js/three.min.js|g' "$work/assets/english.html"
+sed -i 's/window.print()/window.alert("print-sheet")/g' "$work/assets/js/kids.js"
 cp android/Reader.java "$work"
-dest="$PWD/out/ur.learning-Kids-1.14.0.apk"
+dest="$PWD/out/ur.learning-$mode-1.15.0.apk"
 cd "$work"
 cat > AndroidManifest.xml <<'XML'
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="id.urlearning.kids.preview" android:versionCode="11400" android:versionName="1.14.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="id.urlearning.MODEID" android:versionCode="11500" android:versionName="1.15.0">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
- <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:icon="@drawable/buddy" android:label="ur.learning Kids" android:allowBackup="false" android:usesCleartextTraffic="false">
-  <activity android:name=".Reader" android:configChanges="screenSize|orientation|keyboardHidden|smallestScreenSize" android:exported="true">
+ <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:icon="@drawable/buddy" android:label="ur.learning MODE" android:allowBackup="false" android:usesCleartextTraffic="false">
+  <activity android:name="id.urlearning.kids.preview.Reader" android:configChanges="screenSize|orientation|keyboardHidden|smallestScreenSize" android:exported="true">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
   </activity>
  </application>
 </manifest>
 XML
+sed -i "s/ur.learning MODE/ur.learning $mode/;s/MODEID/${mode,,}test/" AndroidManifest.xml
+if [[ "$mode" == Sync ]]; then
+ sed -i 's/SYNC=false/SYNC=true/' Reader.java
+ sed -i '/<uses-sdk/a\ <uses-permission android:name="android.permission.INTERNET"/>' AndroidManifest.xml
+fi
 cat > res/drawable/buddy.xml <<'XML'
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
  <path android:fillColor="#1D5748" android:pathData="M0,0H108V108H0Z"/>
