@@ -12,7 +12,7 @@
  try{
   localStorage.clear();localStorage.setItem('kotakata-v1',JSON.stringify({coins:321,les:{}}));
   await load('./index.html');fit();assert($('.world.kids')&&$('.world.english'),'landing links');
-  await load('./kids.html');fit();assert(all('.world').length===8,'kids worlds');
+  await load('./kids.html');fit();click('[data-act=buddy]');fit();assert(all('.world').length===8,'kids worlds');
   // Full MP3 integrity is tested separately by the CI audio check, avoiding virtual-time decoder hangs.
   out.textContent='Checking Kids gameplay';
   click('[data-act="world"][data-id="home"]');fit();assert(all('.mode').length===7,'kids modes');
@@ -48,7 +48,7 @@
   const secondSet=JSON.parse(localStorage.getItem(rotationKey))['home|sticker-assisted'].slice(-6);
   assert(secondSet.every(w=>!firstSet.includes(w)),'sticker replay repeated assisted words');
   await load('./kids.html');assert($('#stars').textContent==='3','Kids progress lost on reload');
-  click('[data-act="world"][data-id="home"]');click('.trip');fit();
+  click('[data-act=buddy]');click('[data-act="world"][data-id="home"]');click('.trip');fit();
   click('.level[data-i="2"]');click('.chapterBtn');fit();
   assert(all('.flash').length===3&&all('.sheet svg').length===3,'Buddy cards and print');
   click('[data-act="lab-begin"]');
@@ -68,7 +68,7 @@
   await load('./kids.html');click('#parents');fit();
   assert($('.report').textContent.includes('2/18')&&$('.report').textContent.includes('Ulangi'),'Buddy report');
   await load('./kids.html');
-  out.textContent='Checking tracing';click('[data-act="world"][data-id="colors"]');assert(all('.mode').length===8,'trace mode unavailable');
+  out.textContent='Checking tracing';click('[data-act=buddy]');click('[data-act="world"][data-id="colors"]');assert(all('.mode').length===8,'trace mode unavailable');
   click('[data-act="start"][data-id="trace"]');fit();
   const svg=$('#trace-svg'),p=$('#trace-guide-0'),box=svg.getBoundingClientRect(),scale=Math.min(box.width/160,box.height/140);
   const coords=f=>{const q=p.getPointAtLength(p.getTotalLength()*f);return [box.left+(box.width-160*scale)/2+q.x*scale,box.top+(box.height-140*scale)/2+q.y*scale]};
@@ -97,8 +97,9 @@
   click('#mAgain');const second=questions();assert(!second.some(x=>first.includes(x)),'mini question repeated');
   assert(JSON.parse(localStorage.getItem('kotakata-v1')).les.be===5,'mini progress not saved');
   frame.width='360';await load('./kids.html');fit();
-  assert(all('.grade').length===7&&all('.subject').length===5,'missing school levels');
-  click('.grade[data-i="2"]');click('.subject[data-i="1"]');click('.stageCard');fit();
+  const subject=i=>{click('[data-act=regular]');fit();assert(all('[data-act=subject]').length===5,'subjects');click('[data-act=subject][data-i="'+i+'"]');fit();assert(all('.grade').length===7,'grades')};
+  subject(1);
+  click('.grade[data-i="2"]');click('.stageCard');fit();
   const ids=[];
   const currentId=()=>Number($('.lesson .eyebrow').textContent.split('#').pop())-1;
   for(let i=0;i<3;i++){
@@ -113,12 +114,26 @@
    fit();click('[data-act="school-next"]');
   }
   fit();await load('./kids.html');
-  assert($('.grade[aria-pressed=true]').dataset.i==='2','grade lost');
+  subject(1);assert($('.grade[aria-pressed=true]').dataset.i==='2','grade lost');
   click('#parents');assert($('.parent-panel').textContent.includes('3/18'),'report lost');
-  await load('./kids.html');click('.subject[data-i="1"]');click('.stageCard');
+  await load('./kids.html');subject(1);click('.grade[data-i="2"]');click('.stageCard');
   assert(!ids.includes(currentId()),'replayed after reload');fit();
-  await load('./kids.html');click('.grade[data-i="6"]');click('.subject[data-i="0"]');
+  await load('./kids.html');subject(0);click('.grade[data-i="6"]');
   click('.stageCard[data-stage="1"]');fit();
+  await load('./kids.html');click('[data-act=buddy]');
+  for(let i=0;i<6;i++){
+   click('[data-act=arcade][data-i="'+i+'"]');fit();
+   if(i===1)for(let r=0;r<3;r++){
+    for(let j=0;j<3;j++)click('[data-act=do][data-i="'+j+'"]');
+    click('[data-act=more]');
+   }
+   click('[data-act=buddy]');
+  }
+  await load('./korean.html');fit();assert(all('.catalog button').length===12,'Korean units');
+  click('[data-a=unit][data-i="0"]');fit();click('[data-a=start]');
+  for(let i=0;i<3;i++){click('[data-a=answer][data-i="'+i+'"]');click('[data-a=next]')}
+  click('[data-a=tile][data-i="1"]');click('[data-a=tile][data-i="0"]');click('[data-a=next]');click('[data-a=answer][data-i="0"]');
+  await load('./korean.html');assert($('#progress').textContent.startsWith('1 /'),'Korean progress');
   frame.width='1120';await load('./index.html');fit();await load('./kids.html');fit();
   document.body.dataset.testStatus='PASS';out.textContent='PASS: real browser navigation, mobile and desktop width, kids games/persistence, senior mini quiz/locks.';
  }catch(e){document.body.dataset.testStatus='FAIL';out.textContent='FAIL: '+e.stack}
