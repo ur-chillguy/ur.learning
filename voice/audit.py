@@ -1,5 +1,5 @@
 """Read Markdown at the pinned commit as bytes only, without checkout or execution."""
-import urllib.request as net, json, re, concurrent.futures
+import urllib.parse, urllib.request as net, json, re, concurrent.futures
 commit='931e08afbb056e78fe8412e67551fc63ba47e1c5'
 tree=json.load(net.urlopen('https://api.github.com/repos/debpalash/VoiceStudio/git/trees/'+commit+'?recursive=1',timeout=25))
 assert not tree['truncated']
