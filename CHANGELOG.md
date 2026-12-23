@@ -2,6 +2,12 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v1.14.0 · 2026-12-23 · Latihan acak & Android
+- 567 soal Kelas Buddy untuk TK sampai SD 6. Tiap jenjang memuat 18 soal untuk masing-masing pelajaran utama dan 9 untuk Islam pilihan.
+- Tiap stage mengambil 3 dari 9 soal. Tiga putaran berurutan dalam satu siklus mencakup semua soal. Putaran berikutnya menghindari tiga soal terakhir termasuk saat berganti siklus. Riwayat lokal dipisah per jenjang, pelajaran dan stage.
+- Nomor soal tetap untuk rapor. Capaian lama tetap tercatat. Urutan jawaban dan posisi pasangan ikut diacak.
+- APK uji offline untuk Android 8+ dan Huawei yang mendukung APK dengan WebView modern. Paket uji menggunakan kunci sementara per build. Instalasi build uji berikutnya mungkin perlu mencopot yang lama dan menghapus data. Progres web dan APK terpisah. Suara sintetis dan cetak bergantung pada perangkat.
+
 ## v1.13.0 · 2026-12-23 · Kelas Buddy
 - Pilih TK atau kelas 1–6 SD. Ada 189 soal baru dengan tiga soal per stage, progres lokal tiap jenjang, dan tantangan tanpa layar.
 - Bahasa Inggris, Matematika, Bahasa Indonesia, Alam & Sosial, serta jalur Islam pilihan. Pasangkan, urutkan, isi, atau pilih jawaban berdasarkan gambar dan bacaan.
