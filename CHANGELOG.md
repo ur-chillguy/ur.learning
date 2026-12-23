@@ -2,6 +2,12 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v1.13.0 · 2026-12-23 · Kelas Buddy
+- Pilih TK atau kelas 1–6 SD. Ada 189 soal baru dengan tiga soal per stage, progres lokal tiap jenjang, dan tantangan tanpa layar.
+- Bahasa Inggris, Matematika, Bahasa Indonesia, Alam & Sosial, serta jalur Islam pilihan. Pasangkan, urutkan, isi, atau pilih jawaban berdasarkan gambar dan bacaan.
+- Materi buatan sendiri terinspirasi dari jenis latihan dalam paket liburan. Tingkat kelas merupakan saran latihan, bukan pemetaan kurikulum resmi.
+- Delapan dunia Inggris dan progres lama tetap tersedia. Lihat hasil lewat Untuk orang tua.
+
 ## v1.12.0 · 2026-12-16 · Jelajah Kata
 - Pilih dunia → Jelajah Kata → Kenali gambar, Cari huruf, atau Susun kata. Delapan dunia masing-masing memiliki enam bab berisi tiga kata.
 - Tiap bab menyediakan kartu bersuara, lab, kuis, dan lembar latihan yang bisa dicetak atau disimpan sebagai PDF lewat browser.
