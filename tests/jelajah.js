@@ -27,10 +27,12 @@ const nama={};for(const id of ids){const t=J.SP[id].t;if(nama[t])salah('nama kem
 /* semua pintu di kode harus menuju tempat yang ada, dan setiap tempat bisa naik sampai tata surya */
 const src=files.map(f=>fs.readFileSync(path.join(dir,f+'.js'),'utf8')).join('\n');
 for(const m of src.matchAll(/\bgo:'([a-z/]+)'/g))if(!ada(m[1]))salah('pintu',m[1]);
-const tmp=[...(/const TMP=(\[\[.*?\]\]);/.exec(home)||[])[1].matchAll(/\['([a-z/]+)','([^']+)'\]/g)];
+const lobi=fs.readFileSync(path.join(dir,'lobi.js'),'utf8'),tmp=[...(/const TEMPAT=(\[\[.*?\]\]\]\]);/.exec(lobi)||[])[1].matchAll(/\['([a-z/]+)','([^']+)'\]/g)];
 if(tmp.length!==22)salah('ubin beranda',tmp.length);for(const m of tmp)if(!ada(m[1]))salah('ubin',m[1]);
 for(const k in J.DEF){let d=J.DEF[k],n=0,a=k==='planet'?'bumi':ids[0];while(d&&d.up&&n++<9){const u=(typeof d.up==='function'?d.up(a):d.up).split('/');d=J.DEF[u[0]];a=u[1]}if(d!==J.DEF.surya)salah('jalan pulang',k)}
 for(const id of ids){const u=J.DEF.dekat.up(id);if(!ada(u))salah('asal',id,u)}
 const foto=path.join(dir,'jelajah-foto.js');
 if(fs.existsSync(foto)){const x={KK:{}};x.window=x;vm.runInNewContext(fs.readFileSync(foto,'utf8'),x);for(const m of tmp){const v=x.KK.FOTO[m[1].replace(/[^a-z]/g,'')];if(!v||!/^UklGR/.test(v))salah('foto',m[1])}}else salah('foto beranda belum ada');
+/* tiap tempat punya musik dan suara alamnya, dan tiap bunyi yang disebut memang ada */
+{const Q=w.KK.suara;for(const k in J.DEF){if(k==='dekat')continue;const L=Q.LK[k];if(!Q.LAGU[Q.tema[k]])salah('musik',k);if(!L){salah('suara alam',k);continue}for(const e of L().e)if(!Q.S[e[0]])salah('bunyi',k,e[0])}for(const [n,b] of [['Harimau Sumatra','auman'],['Burung Camar','camar'],['Kuda Laut','gelembung'],['Karang Tanduk Rusa','gelembung'],['Gajah Sumatra','gajah'],['Ambulans','sirene'],['Kuda','kuda']])if(Q.khasnya(n)!==b)salah('bunyi benda',n,Q.khasnya(n))}
 console.log(JSON.stringify({status:bad?'FAIL':'PASS',tempat:Object.keys(J.DEF).length,benda:ids.length,bad}));process.exit(bad?1:0);

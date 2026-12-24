@@ -11,7 +11,7 @@
  const fit=()=>assert(d.documentElement.scrollWidth<=frame.contentWindow.innerWidth+3,'horizontal overflow: '+frame.src);
  try{
   localStorage.clear();localStorage.setItem('kotakata-v1',JSON.stringify({coins:321,les:{}}));
-  await load('./index.html');fit();assert($('.world.kids')&&$('.world.english'),'landing links');
+  await load('./index.html');fit();assert($('.pintu')&&$('.pintas a[href="kids.html"]')&&$('.pintas a[href="english.html"]'),'landing links');
   await load('./kids.html');fit();click('[data-act=buddy]');fit();assert(all('.world').length===8,'kids worlds');
   // Full MP3 integrity is tested separately by the CI audio check, avoiding virtual-time decoder hangs.
   out.textContent='Checking Kids gameplay';

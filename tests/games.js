@@ -4,7 +4,7 @@ const fs=require('fs'),vm=require('vm');
 const ctx=()=>new Proxy({},{get:(o,k)=>k in o?o[k]:k==='createLinearGradient'||k==='createRadialGradient'?()=>({addColorStop(){}}):k==='getImageData'?(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4)}):k==='measureText'?()=>({width:10}):()=>{},set:(o,k,v)=>(o[k]=v,true)});
 const el=()=>({getContext:ctx,style:{},set innerHTML(v){},get innerHTML(){return ''},width:0,height:0});
 const w={console,performance,setTimeout,Path2D:class{constructor(s){if(/NaN|undefined/.test(s))throw Error('path '+s)}},Image:class{},document:{createElement:el,documentElement:{classList:{add(){},remove(){}}}},localStorage:{getItem(){return null},setItem(){}},navigator:{},location:{}};
-w.window=w;vm.createContext(w);for(const f of ['ui','play','play-1','play-2','play-3','play-4','play-5'])vm.runInContext(fs.readFileSync(__dirname+'/../js/'+f+'.js','utf8'),w,{filename:f});
+w.window=w;vm.createContext(w);for(const f of ['ui','play','play-1','play-2','play-3','play-4','play-5','play-6','play-7'])vm.runInContext(fs.readFileSync(__dirname+'/../js/'+f+'.js','utf8'),w,{filename:f});
 w.KK.G.use(ctx());const G=w.KK.G,ids=w.KK.GAMES.map(g=>g.id);let bad=0,n=0;
 for(const id of ids){
  const d=G.list[id];if(!d){console.error('BAD tidak ada',id);bad++;continue}
@@ -55,7 +55,21 @@ function play(id,L){
   gelombang(){const [f,a]=S.sol();for(let k=0;k<12&&!won;k++){const [q,h]=S.now;if(q<f)S.ui('r');else if(q>f)S.ui('l');else if(h<a)S.ui('u');else if(h>a)S.ui('d');else S.ui('ok')}},
   mendel(){const q=S.sols[0];q.forEach((g,k)=>drop(S.items.find(i=>i.g===g),...S.spot[k]));S.ui('ok')},
   kartu(){for(const c of S.cards)if(!c.done){const d=S.cards.find(x=>x!==c&&x.w===c.w);S.down(c);run(.1);S.down(d);run(.5)}},
-  kereta(){for(const i of S.items.slice().sort((a,b)=>a.j-b.j))drop(i,S.X(i.j),S.Y)}
+  kereta(){for(const i of S.items.slice().sort((a,b)=>a.j-b.j))drop(i,S.X(i.j),S.Y)},
+  panen(){for(const o of S.sol())S.down({x:o.hx,y:o.hy});S.ui('ok')},
+  balon(){run(90,k=>{if(k%12)return;const b=S.bl.filter(b=>b.t===S.mau&&b.y>60&&b.y<880).sort((p,q)=>p.y-q.y)[0];if(b)S.down({x:b.x,y:b.y})})},
+  semut(){for(const t of S.sol){const s=S.S.find(s=>s.t===t);S.down({x:s.x,y:s.y})}},
+  rakit(){for(const i of S.items.slice())if(i.to&&!won)drop(i,i.to.x,i.to.y)},
+  ukur(){const {x,y,j}=S.sol,R=S.R;S.down({x:R.x+200,y:R.y+40});S.move({x:x+200,y:y+40});S.up({});S.ui(j)},
+  baju(){for(const n of S.sol){const i=S.items.find(i=>i.n===n);if(!won)drop(i,400,400)}},
+  kupu(){for(const i of S.items.slice())if(!i.lock&&!won)drop(i,...S.ke(i.j))},
+  sudoku(){for(const j of S.kosong)if(!won)drop(S.items.find(i=>i.v===S.g[j]),...S.at(j))},
+  ingat(){for(let k=0;k<30&&!S.siap;k++)run(.5);for(const v of S.tg)if(!won)S.down({x:S.P[v][0],y:S.P[v][1]})},
+  data(){S.c.forEach((n,i)=>{S.down({x:S.X(i),y:S.by-n*S.Z});S.up&&S.up({})});S.ui('ok');S.ui(S.jw)},
+  bayang(){S.item0();S.down({x:S.sol[0]+30,y:S.sol[1]});S.move({x:S.sol[0],y:S.sol[1]});S.up({});S.ui('ok')},
+  tumbuh(){let on=false;run(90,()=>{const a=S.aw.find(a=>!a.go&&a.x>300);if(a){S.up({});on=false;S.down({x:a.x+38,y:a.y});return}const mid=(S.lo+S.hi)/2;if(S.air<mid&&!on){S.down({x:400,y:600});on=true}else if(S.air>=mid&&on){S.up({});on=false}})},
+  arah(){const [x,y]=S.at(S.tuju);S.down({x,y});run(4)},
+  pesan(){for(const [i,n] of S.q)for(let k=0;k<n;k++){const [x,y]=S.sl(i);S.down({x,y})}S.ui('ok')}
  };
  if(!B[id])return null;B[id]();run(2);return {won,miss,say0,said};
 }
