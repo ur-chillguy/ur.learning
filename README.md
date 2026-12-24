@@ -22,7 +22,7 @@ Materi terbuka berurutan setelah mini-test lulus, minimal 4 dari 5 benar. Check-
 |---|---|
 | `index.html`, `js/home.js` | Lobi, alamat `#/...`, dan pemuatan modul seperlunya |
 | `js/lobi.js` | Ruang Kiddy, Sekolah, Bahasa, dan daftar tempat Jelajah 3D |
-| `js/pra.js`, `js/pra-data.js` | Mesin dan isi Pre-school |
+| `js/pra.js`, `js/pra-taman.js`, `js/pra-data.js` | Mesin, taman, dan isi Pre-school |
 | `js/gambar.js`, `js/gambar-*.js` | Pustaka ikon dan ilustrasi tiap materi |
 | `js/suara.js` | Musik dan suara alam Jelajah 3D |
 | `js/play.js`, `js/play-1.js` sampai `play-7.js` | Mesin Ruang Main dan 46 game |

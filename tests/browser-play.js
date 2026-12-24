@@ -18,7 +18,7 @@
   await load('./index.html');fit();assert(all('.pintu .pt').length===5,'lobby doors');
   for(const [r,n] of [['kiddy',12],['sekolah',10],['bahasa',5]]){out.textContent='Ruang '+r;await go('#/'+r,()=>all('.rak .gcd').length>=n&&$('#view h1'));assert($('#home').hidden,'lobby still visible');assert(all('.rak [data-th]').length>=n,'game shelf '+r)}
   await go('#/tempat',()=>all('.tmp a').length===22);
-  await go('#/pra',()=>$('.pra h1'));await go('#/pra/4/a',()=>all('.hr li').length===10);await go('#/pra/4/a/1/1',()=>$('.pb'));
+  await go('#/pra',()=>all('.ag').length===3);click('.bd.awan');assert($('.bd.awan').classList.contains('kena'),'cloud reacts');click('.ag[data-u="4"]');await until(()=>all('.hr li').length===10,'age 4 opens from its number');await go('#/pra/4/a',()=>all('.hr li').length===10);await go('#/pra/4/a/1/1',()=>$('.pb'));
   await go('#/main/bahasa',()=>all('#all a').length===5);await go('#/main',()=>all('#view a[href^="#/main/"]').length>=46);
   const K=frame.contentWindow.KK,games=K.GAMES.map(g=>g.id);assert(games.length===46,'game count');
   for(const id of games){out.textContent='Game '+id;await go('#/main/'+id,()=>d.title.startsWith(K.GAME_NAMES[id])&&$('.gview canvas')&&$('.gsay').textContent.trim())}
