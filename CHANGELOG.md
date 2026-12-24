@@ -2,6 +2,17 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v2.0.0 · 2026-12-24 · Ruang Main, Math, Science, dan tiga bahasa baru
+- **Ruang Main**: 20 game sentuh buatan sendiri untuk Math, Science, logika, dan bahasa. Contohnya memeras jeruk sampai garis pecahan, memotong kue, menggali fosil, memprogram robot, memantulkan laser, merakit atom, dan melayani pembeli dalam lima bahasa. Setiap sesi berisi lima babak dan makin sulit saat dimainkan lagi.
+- **Math** dari TK sampai SMA: 45 materi dari menghitung benda sampai integral, dengan soal yang angkanya berganti.
+- **Science** dari TK sampai SMA: 46 materi, dari hewan di sekitar sampai fisika, kimia, dan biologi SMA.
+- **Arab, Mandarin, dan Jepang**: masing-masing 14 materi dasar, mulai dari huruf atau nada sampai percakapan sehari-hari, lengkap dengan kanvas untuk menebalkan huruf.
+- Alur materi baru sama: teori, latihan, lalu mini-test. Materi berikutnya terbuka setelah minimal 4 dari 5 benar. Check-in harian berisi 10–15 soal yang fokus ke materi terakhir. Jenjang TK, SD, SMP, dan SMA bebas dipilih.
+- Beranda baru, dan tampilan Kids, English, serta Korean disegarkan supaya seragam. Isi pelajarannya tidak berubah.
+- Progres English, Korean, dan Kids tetap memakai kunci penyimpanan yang sama. Progres game dan materi baru disimpan terpisah.
+- APK Sync mengambil versi ini saat dibuka dengan internet, tanpa pasang ulang. Bagian baru perlu dibuka sekali saat ada internet sebelum bisa dipakai tanpa internet. APK Offline tetap di versi yang terpasang.
+- Pelafalan Arab, Mandarin, dan Jepang memakai suara perangkat. Jika suaranya tidak ada, teks dan cara bacanya tetap tampil.
+
 ## v1.15.0 · 2026-12-23 · Dua jalur Kids dan Korean
 - Kelas Buddy memuat enam permainan tiga putaran, termasuk gelembung kosakata, kebun, eksperimen warna, suku kata, pasar hitung, dan ejaan. Delapan dunia Inggris tetap tersedia.
 - Kelas Reguler membuka mata pelajaran, lalu jenjang TK sampai SD 6 dan stage. Hasil latihan lama tetap memakai ID yang sama.

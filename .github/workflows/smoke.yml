@@ -13,7 +13,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Data and game logic
-        run: node tests/smoke.js
+        run: |
+          node tests/smoke.js
+          node tests/courses.js
+          node tests/games.js
       - name: Check bundled Kids audio
         shell: bash
         run: |
@@ -25,12 +28,21 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          printf '<!doctype html><html><body><pre id="result">RUNNING</pre><script src="tests/browser-smoke.js"></script></body></html>' > .qa.html
+          for name in smoke play; do
+            printf '<!doctype html><html><body><pre id="result">RUNNING</pre><script src="tests/browser-%s.js"></script></body></html>' "$name" > ".qa-$name.html"
+          done
           python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/ur-learning-http.log 2>&1 &
           server=$!
-          trap 'kill "$server" || true; rm -f .qa.html' EXIT
-          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/.qa.html >/dev/null && break || sleep 1; done
+          trap 'kill "$server" || true; rm -f .qa-smoke.html .qa-play.html' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/.qa-smoke.html >/dev/null && break || sleep 1; done
           chrome=$(command -v google-chrome || command -v chromium)
-          "$chrome" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --virtual-time-budget=35000 --dump-dom http://127.0.0.1:8000/.qa.html > /tmp/ur-learning-result.html
-          cat /tmp/ur-learning-result.html
-          grep -q 'data-test-status="PASS"' /tmp/ur-learning-result.html
+          pids=()
+          for name in smoke play; do
+            timeout 180 "$chrome" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --user-data-dir="/tmp/chrome-$name" --virtual-time-budget=60000 --dump-dom "http://127.0.0.1:8000/.qa-$name.html" > "/tmp/ur-learning-$name.html" &
+            pids+=("$!")
+          done
+          for pid in "${pids[@]}"; do wait "$pid"; done
+          for name in smoke play; do
+            cat "/tmp/ur-learning-$name.html"
+            grep -q 'data-test-status="PASS"' "/tmp/ur-learning-$name.html"
+          done
