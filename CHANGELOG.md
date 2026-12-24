@@ -2,6 +2,16 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v2.4.0 · 2026-12-24 · Lobi, Pre-school, ilustrasi, dan suara
+- **Lobi baru**: beranda jadi lima pintu, yaitu Pre-school (4 sampai 6 tahun), Kiddy (TK dan SD), Sekolah (SMP dan SMA), Bahasa (dewasa dan umum), dan Jelajah 3D. Tiap ruang punya isinya sendiri, dan tombol kembali menuju ruang asalnya.
+- **Pre-school**: 270 kegiatan untuk umur 4, 5, dan 6 tahun, dibagi 90 hari. Setiap hari berisi baca, tulis, dan hitung, dengan 13 cara main seperti menebalkan huruf, mewarnai, labirin, menyusun suku kata, dan mengelompokkan benda. Petunjuknya dibacakan.
+- **Ilustrasi di semua materi** sebelum soal: 347 gambar untuk Math, Science, Arab, Mandarin, Jepang, English, dan Korean. Kartu kosakata juga bergambar.
+- **14 game baru**, total 46: Panen Kebun, Balon Hitung, Barisan Semut, Rakit Bentuk, Ukur Panjang, Baju Cuaca, Kupu-kupu Tumbuh, Sudoku Buah, Ingat Urutan, Kandang Data, Teater Bayangan, Tumbuhkan Tanaman, serta Tunjuk Jalan dan Pesan Makanan dalam lima bahasa.
+- **46 materi baru**: 14 Math, 14 Science, dan tingkat Terapan untuk Arab, Mandarin, dan Jepang (hotel, belanja, klinik, kantor, jalan, telepon).
+- **Soal hitungan lebih beragam**: buah, daun, bunga, serangga, balon, dan benda sehari-hari, tidak lagi kelereng terus.
+- **Musik dan suara alam di Jelajah 3D**: dua lapis yang bisa dimatikan sendiri-sendiri. Musiknya mengikuti tema, suara alamnya mengikuti tempat, cuaca, malam, dan benda yang diketuk. Semua suara dibuat dari kode.
+- Progres lama tidak berubah. Pre-school memakai kunci baru.
+
 ## v2.3.0 · 2026-12-24 · Dunia Mikroskopis
 - **Dunia Mikroskopis** tersambung dari Tubuh Manusia. Kamera benar-benar mendekat jutaan kali, dari serpihan salju sampai atom, dengan penggaris yang ikut berubah dan ukuran benda yang sebanding.
 - **Delapan tempat baru**: Dunia Mikroskopis, Setetes Air Kolam, Sel Hewan, Sel Tumbuhan, Aliran Darah, Dunia Kuman, Dunia Molekul, serta Es, Air, dan Uap.

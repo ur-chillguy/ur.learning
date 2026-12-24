@@ -66,7 +66,21 @@ const META=KK.GAMES=[
  ['gelombang','Duet Gelombang','Samakan nyanyianmu dengan paus.','sci','SMP–SMA','#1465a8',5],
  ['mendel','Kebun Mendel','Silangkan bunga, tebak warna anaknya.','sci','SMP–SMA','#7a46c4',5],
  ['kartu','Kartu Kembar','Pasangkan kata asing dan gambarnya.','lang','Semua','#d0562a',5],
- ['kereta','Kereta Kalimat','Susun gerbong kata jadi kalimat.','lang','Semua','#3c6fb8',5]
+ ['kereta','Kereta Kalimat','Susun gerbong kata jadi kalimat.','lang','Semua','#3c6fb8',5],
+ ['panen','Panen Kebun','Petik buah sebanyak yang diminta.','math','TK–SD','#3f9e55',6],
+ ['balon','Balon Hitung','Pecahkan balon sesuai urutan dan hitungan.','math','TK–SD','#ff6a4d',6],
+ ['semut','Barisan Semut','Urutkan semut dari yang terkecil.','math','TK–SD','#a8371f',6],
+ ['rakit','Rakit Bentuk','Susun keping jadi rumah, ikan, sampai robot.','math','TK–SD','#7a52f4',6],
+ ['ukur','Ukur Panjang','Tempelkan penggaris, baca ukurannya.','math','SD','#d18a00',6],
+ ['baju','Baju Cuaca','Hujan atau panas? Bantu Bubu berpakaian.','sci','TK','#2f8fd8',6],
+ ['kupu','Kupu-kupu Tumbuh','Susun daur hidup hewan dan tumbuhan.','sci','TK–SD','#d9720f',6],
+ ['sudoku','Sudoku Buah','Tidak boleh ada buah kembar di satu baris.','logic','TK–SMP','#2f8f5b',7],
+ ['ingat','Ingat Urutan','Simak nadanya, ulangi urutannya.','logic','TK–SD','#4b3f9a',7],
+ ['data','Kandang Data','Hitung hewan, bangun diagram batang.','math','SD–SMP','#5b8f22',7],
+ ['bayang','Teater Bayangan','Atur jarak lampu sampai bayangannya pas.','sci','SD–SMP','#6a4a9a',7],
+ ['tumbuh','Tumbuhkan Tanaman','Siram secukupnya, usir awannya.','sci','TK–SD','#12875a',7],
+ ['arah','Tunjuk Jalan','Ikuti petunjuk arah dalam lima bahasa.','lang','Dewasa','#46608f',7],
+ ['pesan','Pesan Makanan','Dengar pesanan, siapkan nampannya.','lang','Dewasa','#b0561f',7]
 ].map(([id,t,desc,subj,lv,col,file])=>({id,t,desc,subj,lv,col,file}));
 KK.GAME_NAMES=Object.fromEntries(META.map(m=>[m.id,m.t]));
 KK.gameStars=id=>(st.v[id]&&st.v[id].s)||0;
@@ -80,7 +94,7 @@ KK.startGame=(el,id)=>{
  KK.stopGame();const def=G.list[id],m=META.find(x=>x.id===id);if(!def)return;const me=++run;
  document.documentElement.classList.add('playing');const sv=st.v[id]=st.v[id]&&typeof st.v[id]==='object'?st.v[id]:{};
  const N=def.rounds||5;let tier=clamp(sv.t|0,0,2),r=0,miss=0,S,over=false,drag=null,shake=0,last=0,time=0;
- el.innerHTML='<div class="gm" style="--c:'+m.col+'"><div class="gtop"><a class="pill" href="#/main" aria-label="Keluar ke Ruang Main">←</a><div class="gsay" role="status" aria-live="polite"><p></p></div><button type="button" class="pill" data-g="mute" aria-label="Suara">'+'</button></div><div class="gdots" aria-hidden="true"></div><div class="gview"><canvas aria-label="'+esc(m.t)+'. '+esc(m.desc)+'"></canvas><div class="gcard" hidden></div></div><div class="gui"></div></div>';
+ el.innerHTML='<div class="gm" style="--c:'+m.col+'"><div class="gtop"><a class="pill" href="'+(KK.asal||'#/main')+'" aria-label="Keluar dari game">←</a><div class="gsay" role="status" aria-live="polite"><p></p></div><button type="button" class="pill" data-g="mute" aria-label="Suara">'+'</button></div><div class="gdots" aria-hidden="true"></div><div class="gview"><canvas aria-label="'+esc(m.t)+'. '+esc(m.desc)+'"></canvas><div class="gcard" hidden></div></div><div class="gui"></div></div>';
  const $=s=>el.querySelector(s),cv=$('canvas'),card=$('.gcard'),gui=$('.gui'),cx=cv.getContext('2d');let dpr=1,sc=1,ox=0,oy=0;
  const spk=()=>{$('[data-g=mute]').innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/>'+(U.pref.v.mute?'<path d="M16 9l6 6m0-6l-6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>':'<path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>')+'</svg>'};spk();
  const size=()=>{const b=cv.parentElement.getBoundingClientRect();if(!b.width||!b.height)return;dpr=Math.min(2,devicePixelRatio||1);cv.width=b.width*dpr;cv.height=b.height*dpr;sc=Math.min(b.width/W,b.height/H);ox=(b.width-W*sc)/2;oy=(b.height-H*sc)/2;V.x0=-ox/sc;V.y0=-oy/sc;V.x1=V.x0+b.width/sc;V.y1=V.y0+b.height/sc};

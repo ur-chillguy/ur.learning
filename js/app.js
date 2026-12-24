@@ -121,10 +121,12 @@ function renderLesson(){
  if(!lvOpen(S.cl)){const P=COURSE[REQ[S.cl]];return lockCard(`Level ${C.n} masih terkunci`,`Lulus ujian akhir ${P.n} dulu (minimal 15 dari 20 benar) untuk membuka level ini.`,`Buka teori ${P.n}`,()=>{S.cl=REQ[S.cl];cur=-1;save();renderLearn()})}
  if(!lesOpen(S.cl,cur)){const pv=C.les[cur-1],fi=C.les.findIndex((x,i)=>!passed(x.id)&&lesOpen(S.cl,i)),fr=C.les[fi];return lockCard(`${l.t} masih terkunci`,`Lulus mini-test "${pv.t}" dulu (minimal 4 dari 5 benar) untuk membuka pelajaran ini.${fr&&fr!==pv?` Kamu sekarang ada di pelajaran "${fr.t}".`:''}`,fr?`Lanjutkan: ${fr.t}`:'',()=>{cur=fi;markStudied(fr.id);renderLearn()})}
  $('lesson').innerHTML=`<p class="kick">Pelajaran ${cur+1} dari ${C.les.length} · ${C.n} (${C.c})</p><h2>${esc(l.t)}</h2><p class="lead">${esc(l.s)}</p>
+ ${KK.gambarkan?KK.gambarkan(l.id):''}
  <h3>Rumus</h3><ul class="fx">${l.f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
  <h3>Contoh</h3><div class="exs">${l.ex.map(([en,id])=>`<div class="exr"><div><b lang="en">${esc(en)}</b><span>${esc(id)}</span></div>${tts?`<button class="say" data-say="${esc(en)}" aria-label="Dengar: ${esc(en)}">${SPK}Dengar</button>`:''}</div>`).join('')}</div>
  <h3>Kesalahan umum</h3><div class="mis">${l.mis.map(([a,b,c])=>`<div class="mr"><s lang="en">${esc(a)}</s><span aria-hidden="true">→</span><b lang="en">${esc(b)}</b>${c?`<small>${esc(c)}</small>`:''}</div>`).join('')}</div>
  <div class="mt" id="mt"><div class="mth"><div><h3>Mini-test</h3><p>5 soal dari variasi acak materi ini. Setiap percobaan mendapat paket berbeda; soalnya lebih menantang daripada check-in harian. Lulus kalau benar minimal 4${C.les[cur+1]?', dan pelajaran berikutnya baru terbuka setelah lulus':''}.${S.les[l.id]!=null?` Nilai terbaikmu: ${S.les[l.id]}/5.`:''}</p></div><button class="btn" id="mtGo">${S.les[l.id]!=null?'Ulangi mini-test':'Mulai mini-test'}</button></div></div>`;
+ $('lesson').querySelectorAll('.adg [data-a=say]').forEach(x=>x.onclick=()=>tts&&speak?speak(x.dataset.s):0);
  $('mtGo').onclick=()=>runMini(cur)}
 function runMini(i){
  const C=CL(),l=C.les[i],el=$('mt');if(!lesOpen(S.cl,i))return;markStudied(l.id);

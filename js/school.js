@@ -63,7 +63,7 @@ const math=[
 [
 pick('Ada berapa apel?','3|2|4','Tunjuk dan hitung satu per satu.','🍎 🍎 🍎'),
 pair('@circle|@triangle|@square','lingkaran|segitiga|persegi','Hitung sudutnya. Lingkaran tidak punya sudut.'),
-order('Susun dari paling sedikit ke paling banyak.','●|● ●|● ● ●','Mulai dari satu titik.'),
+order('Susun dari paling sedikit ke paling banyak.','🍃|🍃 🍃|🍃 🍃 🍃','Mulai dari satu daun.'),
 pick('Apa yang muncul setelah ini?','🟡|🔵|🟢','Biru dan kuning bergantian.','🔵 🟡 🔵 🟡 🔵 …'),
 pick('Pilih kelompok yang paling banyak.','🍐🍐🍐🍐|🍐🍐|🍐','Hitung buah di tiap kelompok.'),
 order('Urutkan angka mulai dari 1.','1|2|3','Satu, dua, tiga.')],
@@ -104,7 +104,7 @@ count('Jarak di peta 3 cm. Skala 1 : 100.000. Jarak sebenarnya dalam km?',3,'Set
 order('Urutkan nilai dari terkecil.','0,2|1/4|30%','Ubah menjadi persen.')],
 [
 count('−12 + 5 × 4 = …',8,'Kerjakan perkalian dahulu.'),
-count('Rasio merah dan biru 3 : 5. Total 64 bola. Berapa bola merah?',24,'Bagilah 64 menjadi 8 bagian, ambil 3 bagian.'),
+count('Rasio merah dan biru 3 : 5. Total 64 balon. Berapa balon merah?',24,'Bagilah 64 menjadi 8 bagian, ambil 3 bagian.'),
 count('Diskon 15% dari Rp80.000. Tulis harga akhir tanpa titik.',68000,'Kurangi harga awal dengan 12.000.'),
 count('Keliling lingkaran berdiameter 14 cm. Pakai π = 22/7. Jawab dalam cm.',44,'Kalikan π dengan diameter.'),
 count('Median dari 8, 6, 9, 5, 7.',7,'Urutkan data dan ambil nilai tengah.'),

@@ -1,8 +1,8 @@
 'use strict';
 // Jalankan: node tests/courses.js. Memeriksa bank soal dan pembuat soal semua kursus baru.
 const fs=require('fs');global.window=global;global.localStorage={getItem(){return null},setItem(){}};global.document={};
-const load=f=>new Function(fs.readFileSync(f,'utf8'))();load('js/ui.js');load('js/course.js');
-for(const f of fs.readdirSync('js').filter(f=>/^(lang|math|sains)/.test(f)))load('js/'+f);
+const load=f=>new Function(fs.readFileSync(f,'utf8'))();load('js/ui.js');load('js/kids-data.js');load('js/gambar.js');load('js/course.js');
+for(const f of fs.readdirSync('js').filter(f=>/^(lang|math|sains)/.test(f)).map(f=>f.slice(0,-3)).sort().map(f=>f+'.js'))load('js/'+f);
 const T=KK.courseTools;let bad=0,nq=0,nu=0;const E=(...a)=>{bad++;console.log('BAD',...a)};
 const strip=s=>String(s);
 // nilai pecahan pada pilihan tidak boleh sama dengan jawaban benar
