@@ -2,6 +2,9 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v2.4.2 · 2026-12-25
+- Baju tokoh anak di Pre-school tidak lagi sewarna dengan latarnya.
+
 ## v2.4.1 · 2026-12-25 · Taman Pre-school
 - Halaman depan Pre-school jadi taman bermain. Angka 4, 5, dan 6 jadi mainan raksasa dengan tiga anak yang sedang mengecat, menyusun balok huruf, dan membaca.
 - Matahari, awan, layang-layang, kupu-kupu, dan bola bisa disentuh. Namanya dibacakan, dan mata tokohnya mengikuti jari.
