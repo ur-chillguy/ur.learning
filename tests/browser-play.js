@@ -1,0 +1,37 @@
+/* Browser QA for the play room, courses, and older progress. Loaded only by a disposable local test harness. */
+(async()=>{
+ const out=document.getElementById('result');
+ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+ const frame=document.createElement('iframe');frame.width='390';frame.height='800';document.body.appendChild(frame);
+ let d;const errors=[];
+ const load=path=>new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('timeout: '+path)),15000);frame.onload=()=>{clearTimeout(t);d=frame.contentDocument;frame.contentWindow.addEventListener('error',e=>errors.push(path+' '+e.message));resolve()};frame.src=path});
+ const $=s=>d.querySelector(s),all=s=>[...d.querySelectorAll(s)];
+ const click=s=>{const b=$(s);assert(b&&!b.disabled,'missing/disabled: '+s);b.click()};
+ const fit=()=>assert(d.documentElement.scrollWidth<=frame.contentWindow.innerWidth+3,'horizontal overflow: '+frame.contentWindow.location.href+' '+frame.width);
+ const tick=ms=>new Promise(r=>setTimeout(r,ms));
+ const until=async(test,msg)=>{for(let i=0;i<160;i++){if(test())return;await tick(25)}throw Error('timeout: '+msg+' | '+d.title)};
+ const go=async(hash,test)=>{frame.contentWindow.location.hash=hash;await until(test,hash);fit()};
+ try{
+  localStorage.clear();
+  const old={'kotakata-v1':'{"coins":321,"les":{}}','ur.learning-kids-v1':'{"home|learn":1}','ur.learning-kids-rotation-v1':'{"a":[1]}','ur-ko-1':'{"0":1}'};
+  for(const k in old)localStorage.setItem(k,old[k]);
+  await load('./index.html');fit();await go('#/main',()=>all('#view a[href^="#/main/"]').length>=20);
+  const K=frame.contentWindow.KK,games=K.GAMES.map(g=>g.id);assert(games.length===20,'game count');
+  for(const id of games){out.textContent='Game '+id;await go('#/main/'+id,()=>d.title.startsWith(K.GAME_NAMES[id])&&$('.gview canvas')&&$('.gsay').textContent.trim())}
+  for(const [s,levels] of [['math',['tk','sd','smp','sma']],['science',['tk','sd','smp','sma']],['arab',['dasar']],['mandarin',['dasar']],['jepang',['dasar']]])for(const l of levels){
+   out.textContent='Course '+s+' '+l;
+   await go('#/'+s+'/'+l,()=>$('.cheadin'));
+   await go('#/'+s+'/'+l+'/1',()=>$('[data-a=mini]'));click('[data-a=mini]');fit();
+   await go('#/'+s+'/'+l+'/2',()=>$('#view h1')&&$('#view h1').textContent.includes('terkunci'));
+  }
+  out.textContent='Mini-test lock';
+  const quiz=async right=>{await go('#/science/tk/1',()=>$('[data-a=mini]'));click('[data-a=mini]');for(let n=0;n<5;n++){click('.opt[data-i="'+(n<right?0:1)+'"]');click('[data-a=nx]')}};
+  await quiz(3);await go('#/science/tk/2',()=>$('#view h1').textContent.includes('terkunci'));
+  await quiz(4);await go('#/science/tk/2',()=>$('[data-a=mini]'));
+  await load('./index.html?r=1#/science/tk/2');await until(()=>$('[data-a=mini]'),'unlock survives reload');
+  for(const w of ['360','768','1120']){frame.width=w;for(const p of ['index','kids','english','korean']){out.textContent=p+' '+w;await load('./'+p+'.html?w='+w);fit()}for(const h of ['main','math/sma','arab/dasar/1','jepang/dasar/1'])await(async()=>{await load('./index.html?h='+h+w+'#/'+h);await until(()=>$('#view').textContent.trim().length>80,h);fit()})()}
+  for(const k in old)assert(localStorage.getItem(k)===old[k],'older progress changed: '+k);
+  assert(!errors.length,'page errors: '+errors.join(' / '));
+  document.body.dataset.testStatus='PASS';out.textContent='PASS: 20 games, 11 course levels, locks, older progress, three widths.';
+ }catch(e){document.body.dataset.testStatus='FAIL';out.textContent='FAIL: '+e.stack}
+})();
