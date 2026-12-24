@@ -40,5 +40,5 @@ function confetti(n=70){
  let t=0;(function f(){g.clearRect(0,0,w,h);for(const p of P){p.vy+=.42;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.a+=p.s;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;if(p.k===0){g.beginPath();g.arc(0,0,p.r*.6,0,7);g.fill()}else if(p.k===1)g.fillRect(-p.r,-p.r*.4,p.r*2,p.r*.8*Math.abs(Math.cos(p.a*2))+1);else{g.beginPath();g.moveTo(0,-p.r);g.lineTo(p.r,p.r);g.lineTo(-p.r,p.r);g.fill()}g.restore()}if(++t<110)requestAnimationFrame(f);else c.remove()})();
 }
 const dkey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-return {esc,mix,rnd,pick,store,calm,sfx,buzz,speak,hush,voice,tts,confetti,dkey,pref,COL};
+return {esc,mix,rnd,pick,store,calm,sfx,buzz,speak,hush,voice,tts,confetti,dkey,pref,COL,tone};
 })();

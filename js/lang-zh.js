@@ -1,4 +1,4 @@
-/* Kursus Mandarin dasar (aksara sederhana + pinyin). Materi ditulis sendiri untuk ur.learning. */
+/* Kursus Mandarin dasar dan lanjut (aksara sederhana + pinyin). Materi ditulis sendiri untuk ur.learning. */
 {const S=a=>a.map(x=>x.split('|'));
 const L=(id,t,s,th,v,d,q,k)=>({id,t,s,th,v:S(v),d:d&&S(d),q,k});
 (KK.C=KK.C||{}).mandarin={id:'mandarin',name:'Mandarin',title:'Bahasa Mandarin',lang:'zh-CN',space:false,col:'#d62f2a',col2:'#ffd45c',glyph:'<bdi lang="zh-CN">学</bdi>',lead:'Nada dulu, lalu aksara, lalu ngobrol dari pagi sampai malam.',levels:[{id:'dasar',t:'Dasar',units:[
@@ -55,4 +55,37 @@ L('zh14','Ingin, bisa, boleh','想, 会, 能, dan 可以.',['想 = ingin. 会 = 
 ['想|xiǎng|ingin','会|huì|bisa (keterampilan)','能|néng|mampu','可以|kěyǐ|boleh','说|shuō|berbicara','中文|Zhōngwén|bahasa Mandarin','游泳|yóuyǒng|berenang','帮|bāng|membantu'],
 ['我 会 说 一点儿 中文|wǒ huì shuō yìdiǎnr Zhōngwén|Saya bisa sedikit bahasa Mandarin','我 可以 坐 这儿 吗 ？|wǒ kěyǐ zuò zhèr ma?|Boleh saya duduk di sini?','我 想 去 中国|wǒ xiǎng qù Zhōngguó|Saya ingin pergi ke Tiongkok'],
 ['Meminta izin memakai...|可以|会|想#可以 menyatakan boleh.','“Dia bisa berenang” (hasil belajar)?|他会游泳|他想游泳|他可以游泳吗#会 untuk keterampilan yang dipelajari.','Posisi 想 dalam kalimat?|Sebelum kata kerja|Setelah objek|Di akhir kalimat#我想吃饭: 想 sebelum 吃.'])
+]},{id:'lanjut',t:'Lanjut',after:'dasar',units:[
+L('zh15','Kata sifat','很, 不, 太, dan 真.',['Kalimat sifat tidak memakai 是. Pakai <b>很</b>: 我很忙 (saya sibuk).','Negatifnya memakai 不: 不贵 (tidak mahal). Pertanyaannya bisa memakai 吗 atau pola <b>贵不贵</b>.','太…了 berarti “terlalu” atau “sekali”: 太贵了 (mahal sekali).'],
+['大|dà|besar','小|xiǎo|kecil','忙|máng|sibuk','累|lèi|lelah','高兴|gāoxìng|senang','漂亮|piàoliang|cantik','难|nán|sulit','容易|róngyì|mudah'],
+['今天 我 很 忙|jīntiān wǒ hěn máng|Hari ini saya sibuk','中文 不 难|Zhōngwén bù nán|Bahasa Mandarin tidak sulit','你 的 家 太 漂亮 了|nǐ de jiā tài piàoliang le|Rumahmu cantik sekali'],
+['“Saya lelah” yang wajar?|我很累|我是累|我累是#Kata sifat memakai 很, bukan 是.','大不大？ berarti...|Besar atau tidak?|Sangat besar|Tidak besar#Pola sifat 不 sifat adalah pertanyaan.','Lengkapi: ___贵了！ (mahal sekali)|太|很|不#太…了 selalu berpasangan.']),
+L('zh16','Membandingkan','A 比 B + sifat.',['Pola: <b>A 比 B + sifat</b>. 哥哥比我高 (kakak lebih tinggi dari saya). Jangan memakai 很 di sini.','Untuk selisih, letakkan di belakang: 他比我大两岁 (dia dua tahun lebih tua).','“Paling” adalah <b>最</b>, “sama” adalah 跟…一样.'],
+['比|bǐ|dibandingkan','高|gāo|tinggi','便宜|piányi|murah','贵|guì|mahal','快|kuài|cepat','慢|màn|lambat','最|zuì|paling','一样|yíyàng|sama'],
+['哥哥 比 我 高|gēge bǐ wǒ gāo|Kakak laki-laki lebih tinggi dari saya','火车 比 汽车 快|huǒchē bǐ qìchē kuài|Kereta lebih cepat dari mobil','这 个 最 便宜|zhè ge zuì piányi|Yang ini paling murah'],
+['Mana yang benar?|他比我高|他比我很高|他高比我#Setelah 比 tidak memakai 很.','最快 berarti...|Paling cepat|Lebih lambat|Sama cepat#最 menandai tingkat paling.','我跟你一样高 berarti...|Tinggi saya sama denganmu|Saya lebih tinggi darimu|Saya tidak tinggi#跟…一样 berarti sama dengan.']),
+L('zh17','Rutinitas harian','每天, 先…再, dan jam.',['<b>每天</b> (setiap hari) sering ditemani 都: 我每天都学习.','Urutan kegiatan: <b>先</b> … <b>再</b> … (dulu …, lalu …).','Waktu selalu sebelum kata kerja: 我七点起床 (saya bangun jam tujuh).'],
+['每天|měitiān|setiap hari','起床|qǐchuáng|bangun tidur','洗澡|xǐzǎo|mandi','上班|shàngbān|berangkat kerja','上课|shàngkè|masuk kelas','回家|huíjiā|pulang','先|xiān|lebih dulu','再|zài|lalu, lagi'],
+['我 每天 六点 起床|wǒ měitiān liù diǎn qǐchuáng|Saya bangun jam enam setiap hari','我 先 洗澡 再 吃饭|wǒ xiān xǐzǎo zài chīfàn|Saya mandi dulu, lalu makan','他 晚上 八点 回家|tā wǎnshang bā diǎn huíjiā|Dia pulang jam delapan malam'],
+['先吃饭再学习: apa yang dilakukan lebih dulu?|Makan|Belajar|Pulang#先 menandai yang pertama.','Letak jam dalam kalimat Mandarin?|Sebelum kata kerja|Di akhir kalimat|Setelah objek#我七点起床.','上班 berarti...|Berangkat kerja|Pulang kerja|Naik kelas#Lawannya 下班.']),
+L('zh18','Sedang melakukan','在 dan 正在.',['<b>在</b> atau <b>正在</b> sebelum kata kerja berarti sedang: 我在看书 (saya sedang membaca).','Di akhir kalimat sering ditambah 呢: 他在睡觉呢.','Untuk menyangkal pakai 没在: 我没在工作 (saya tidak sedang bekerja).'],
+['正在|zhèngzài|sedang','做|zuò|melakukan, membuat','工作|gōngzuò|bekerja','打电话|dǎ diànhuà|menelepon','听音乐|tīng yīnyuè|mendengarkan musik','做饭|zuòfàn|memasak','玩|wán|bermain','呢|ne|penanda sedang berlangsung'],
+['妈妈 正在 做饭|māma zhèngzài zuòfàn|Ibu sedang memasak','你 在 做 什么 ？|nǐ zài zuò shénme?|Kamu sedang apa?','弟弟 在 听音乐 呢|dìdi zài tīng yīnyuè ne|Adik laki-laki sedang mendengarkan musik'],
+['我在看书 berarti...|Saya sedang membaca buku|Saya sudah membaca buku|Saya ada di toko buku#在 sebelum kata kerja berarti sedang.','“Dia tidak sedang bekerja”?|他没在工作|他不是工作|他工作了#Disangkal dengan 没在.','你在做什么？ menanyakan...|Kegiatan sekarang|Tempat tinggal|Rencana besok#做什么 = melakukan apa.']),
+L('zh19','Pernah mengalami','Partikel 过.',['Kata kerja + <b>过</b> menandai pengalaman: 我去过中国 (saya pernah ke Tiongkok).','Bentuk negatifnya <b>没…过</b>, dan 过 tetap dipakai: 我没吃过 (saya belum pernah makan).','Bedakan: 了 untuk perbuatan yang selesai, 过 untuk pengalaman.'],
+['过|guo|pernah','次|cì|kali','北京|Běijīng|Beijing','烤鸭|kǎoyā|bebek panggang','长城|Chángchéng|Tembok Besar','坐飞机|zuò fēijī|naik pesawat','以前|yǐqián|dulu, sebelumnya','还|hái|masih, juga'],
+['我 去 过 北京|wǒ qù guo Běijīng|Saya pernah ke Beijing','你 吃 过 烤鸭 吗 ？|nǐ chī guo kǎoyā ma?|Kamu pernah makan bebek panggang?','他 没 坐 过 飞机|tā méi zuò guo fēijī|Dia belum pernah naik pesawat'],
+['“Saya belum pernah menonton” adalah...|我没看过|我不看过|我没看了#没 + kata kerja + 过.','我去过两次 berarti...|Saya pernah pergi dua kali|Saya pergi jam dua|Saya mau pergi berdua#次 menghitung kali.','Perbedaan 了 dan 过?|过 untuk pengalaman, 了 untuk selesai|Tidak ada bedanya|了 untuk masa depan#Dua partikel dengan fungsi berbeda.']),
+L('zh20','Kata bantu bilangan','本, 只, 张, 件, dan kawan-kawan.',['Antara angka dan benda harus ada <b>kata bantu bilangan</b>. 个 paling umum, tetapi banyak benda punya kata sendiri.','本 untuk buku, 只 untuk hewan kecil, 张 untuk benda datar, 件 untuk pakaian, 杯 untuk minuman.','Ingat: dua benda memakai <b>两</b>, bukan 二: 两本书.'],
+['本|běn|untuk buku','只|zhī|untuk hewan kecil','张|zhāng|untuk benda datar','件|jiàn|untuk pakaian','杯|bēi|gelas, cangkir','两|liǎng|dua (untuk jumlah)','衣服|yīfu|pakaian','桌子|zhuōzi|meja'],
+['我 有 两 本 书|wǒ yǒu liǎng běn shū|Saya punya dua buku','她 买 了 三 件 衣服|tā mǎi le sān jiàn yīfu|Dia (pr) membeli tiga potong pakaian','家里 有 一 只 猫|jiāli yǒu yì zhī māo|Di rumah ada seekor kucing'],
+['Lengkapi: 三___书|本|只|件#Buku memakai 本.','“Dua ekor kucing” adalah...|两只猫|二只猫|两本猫#Jumlah dua memakai 两.','张 dipakai untuk...|Meja dan kertas|Kucing dan burung|Baju#Benda dengan permukaan datar.']),
+L('zh21','Karena dan jadi','因为…所以 dan 但是.',['<b>因为…所以…</b> (karena …, jadi …) dipakai berpasangan. Dalam bahasa Mandarin keduanya boleh muncul bersama.','<b>虽然…但是…</b> berarti walaupun …, tetapi ….','Bertanya alasan: <b>为什么</b> (mengapa).'],
+['因为|yīnwèi|karena','所以|suǒyǐ|jadi, maka','但是|dànshì|tetapi','虽然|suīrán|walaupun','为什么|wèishénme|mengapa','下雨|xiàyǔ|turun hujan','生病|shēngbìng|sakit','迟到|chídào|terlambat'],
+['因为 下雨 所以 我 迟到 了|yīnwèi xiàyǔ suǒyǐ wǒ chídào le|Karena hujan, saya terlambat','你 为什么 学 中文 ？|nǐ wèishénme xué Zhōngwén?|Mengapa kamu belajar bahasa Mandarin?','虽然 很 累 但是 很 高兴|suīrán hěn lèi dànshì hěn gāoxìng|Walaupun lelah, tetapi senang'],
+['Pasangan 因为 adalah...|所以|但是|虽然#Karena …, jadi ….','为什么 dijawab dengan...|因为|但是|多少#Mengapa dan karena.','虽然贵，但是很好 berarti...|Walaupun mahal, tetapi bagus|Karena mahal, jadi bagus|Mahal dan jelek#虽然…但是….']),
+L('zh22','Akan dan kalau','要, 会, dan 如果…就.',['<b>要…了</b> berarti sebentar lagi: 要下雨了 (sebentar lagi hujan). <b>会</b> juga dipakai untuk perkiraan.','<b>如果…就…</b> berarti kalau …, maka …. 就 diletakkan setelah subjek.','打算 berarti berencana.'],
+['如果|rúguǒ|kalau, jika','就|jiù|maka','打算|dǎsuàn|berencana','下个月|xià ge yuè|bulan depan','旅行|lǚxíng|berwisata','考试|kǎoshì|ujian','准备|zhǔnbèi|mempersiapkan','一起|yìqǐ|bersama-sama'],
+['如果 下雨 我 就 不 去|rúguǒ xiàyǔ wǒ jiù bú qù|Kalau hujan, saya tidak pergi','我 打算 下个月 去 旅行|wǒ dǎsuàn xià ge yuè qù lǚxíng|Saya berencana berwisata bulan depan','我们 一起 准备 考试 吧|wǒmen yìqǐ zhǔnbèi kǎoshì ba|Ayo kita mempersiapkan ujian bersama'],
+['Letak 就 yang benar?|如果有时间，我就去|如果有时间，就我去|就如果有时间，我去#就 diletakkan setelah subjek.','要下雨了 berarti...|Sebentar lagi hujan|Sudah hujan kemarin|Tidak hujan#要…了 menandai yang segera terjadi.','我打算去旅行 menyatakan...|Rencana|Pengalaman|Larangan#打算 berarti berencana.'])
 ]}]}}

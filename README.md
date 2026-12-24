@@ -4,11 +4,11 @@ Aplikasi web untuk belajar sambil main, dalam bahasa Indonesia. Tidak perlu buil
 
 ## Isi
 
-- **Ruang Main**: 20 game sentuh untuk Math, Science, logika, dan bahasa.
-- **Math** dan **Science**: TK, SD, SMP, dan SMA. 91 materi dengan teori, latihan, dan mini-test.
-- **Arab, Mandarin, Jepang**: masing-masing 14 materi dasar dengan kanvas untuk menebalkan huruf.
+- **Ruang Main**: 32 game sentuh untuk Math, Science, logika, dan bahasa.
+- **Math** dan **Science**: TK, SD, SMP, dan SMA. 135 materi dengan teori, latihan, dan mini-test.
+- **Arab, Mandarin, Jepang**: masing-masing 14 materi dasar dan 8 materi lanjut, dengan kanvas untuk menebalkan huruf. Tingkat lanjut terbuka setelah tingkat dasar selesai.
 - **English**: 80 pelajaran grammar A1–C1 dan strategi ujian, kota 3D untuk latihan percakapan, serta latihan gaya TOEFL ITP, TOEIC, IELTS, dan CEFR.
-- **Korean**: 12 unit dasar.
+- **Korean**: 20 unit.
 - **Kids**: Kelas Buddy dan mata pelajaran TK sampai SD 6.
 
 Materi terbuka berurutan setelah mini-test lulus, minimal 4 dari 5 benar. Check-in harian berisi 10–15 soal yang fokus ke materi terakhir.
@@ -18,9 +18,9 @@ Materi terbuka berurutan setelah mini-test lulus, minimal 4 dari 5 benar. Check-
 | File | Isi |
 |---|---|
 | `index.html`, `js/home.js` | Beranda, alamat `#/...`, dan pemuatan modul seperlunya |
-| `js/play.js`, `js/play-1.js` sampai `play-3.js` | Mesin Ruang Main dan 20 game |
+| `js/play.js`, `js/play-1.js` sampai `play-5.js` | Mesin Ruang Main dan 32 game |
 | `js/course.js` | Mesin materi: teori, latihan, mini-test, kunci, check-in |
-| `js/math.js`, `js/sains-a.js`, `js/sains-b.js` | Materi Math dan Science |
+| `js/math.js`, `js/sains-a.js`, `js/sains-b.js`, `js/sains-c.js` | Materi Math dan Science |
 | `js/lang-ar.js`, `js/lang-zh.js`, `js/lang-ja.js` | Materi Arab, Mandarin, Jepang |
 | `js/ui.js`, `js/theme.js` | Suara, efek, dan tampilan bersama |
 | `english.html`, `js/app.js`, `js/lessons*.js`, `js/exams.js`, `js/town*.js` | English |

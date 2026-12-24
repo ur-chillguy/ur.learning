@@ -2,6 +2,16 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v2.1.0 · 2026-12-24 · 12 game baru dan pelajaran lanjutan
+- **12 game baru**, sekarang total 32. Math: Lompat Katak, Kebun Petak, Peta Harta, Ekor Merak, Keranjang Angka. Science: Rantai Makanan, Jalur Planet, Duet Gelombang, Kebun Mendel. Logika: Ledeng Kebun. Bahasa: Kartu Kembar dan Kereta Kalimat.
+- **Math** bertambah 21 materi menjadi 66, antara lain sudut, koordinat, aritmetika sosial, transformasi, kesebangunan, peluang majemuk, dan logika matematika.
+- **Science** bertambah 23 materi menjadi 69, antara lain cuaca, rangka dan otot, gunung api, sel, ekosistem, bioteknologi, fluida, termokimia, dan senyawa karbon.
+- **Arab, Mandarin, dan Jepang** mendapat tingkat Lanjut berisi 8 materi. Tingkat ini terbuka setelah semua materi Dasar lulus.
+- **Korean** bertambah 8 unit menjadi 20, dari angka dan harga sampai permintaan sopan.
+- Materi baru diletakkan setelah materi lama, jadi progres dan urutan yang sudah lulus tidak berubah.
+- Footer beranda dihapus.
+- Kalau sebagian berkas game belum terunduh, game yang sudah ada tetap bisa dimainkan.
+
 ## v2.0.0 · 2026-12-24 · Ruang Main, Math, Science, dan tiga bahasa baru
 - **Ruang Main**: 20 game sentuh buatan sendiri untuk Math, Science, logika, dan bahasa. Contohnya memeras jeruk sampai garis pecahan, memotong kue, menggali fosil, memprogram robot, memantulkan laser, merakit atom, dan melayani pembeli dalam lima bahasa. Setiap sesi berisi lima babak dan makin sulit saat dimainkan lagi.
 - **Math** dari TK sampai SMA: 45 materi dari menghitung benda sampai integral, dengan soal yang angkanya berganti.

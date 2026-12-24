@@ -54,7 +54,19 @@ const META=KK.GAMES=[
  ['ph','Lab Kol Ungu','Tetes asam dan basa, warnanya berubah.','sci','SMP–SMA','#9b3fd1',3],
  ['lempar','Lempar Planet','Lempar bola di gravitasi yang berbeda.','sci','SMP–SMA','#f0622d',3],
  ['atom','Rakit Atom','Susun proton, neutron, dan elektron.','sci','SMP–SMA','#0f7fe0',3],
- ['kata','Pasar Bahasa','Layani pembeli dari lima negara.','lang','Semua','#c93b7b',3]
+ ['kata','Pasar Bahasa','Layani pembeli dari lima negara.','lang','Semua','#c93b7b',3],
+ ['lompat','Lompat Katak','Berhitung di atas garis daun teratai.','math','SD–SMP','#1f8fa3',4],
+ ['kebun','Kebun Petak','Tanam wortel, temukan perkalian dan luas.','math','SD','#8a5a2c',4],
+ ['harta','Peta Harta','Berlayar ke koordinat, lalu gali.','math','SD–SMA','#1f7fb0',4],
+ ['merak','Ekor Merak','Buka ekornya sebesar sudut yang diminta.','math','SD–SMP','#d43f74',4],
+ ['tangkap','Keranjang Angka','Tangkap apel yang angkanya cocok.','math','SD–SMP','#d8452f',4],
+ ['pipa','Ledeng Kebun','Putar pipa, alirkan air ke bunga.','logic','SD–SMP','#3f7f2a',4],
+ ['rantai','Rantai Makanan','Siapa makan siapa? Susun urutannya.','sci','SD–SMP','#3f8f3a',5],
+ ['planet','Jalur Planet','Kembalikan planet ke orbitnya.','sci','SD','#4038a0',5],
+ ['gelombang','Duet Gelombang','Samakan nyanyianmu dengan paus.','sci','SMP–SMA','#1465a8',5],
+ ['mendel','Kebun Mendel','Silangkan bunga, tebak warna anaknya.','sci','SMP–SMA','#7a46c4',5],
+ ['kartu','Kartu Kembar','Pasangkan kata asing dan gambarnya.','lang','Semua','#d0562a',5],
+ ['kereta','Kereta Kalimat','Susun gerbong kata jadi kalimat.','lang','Semua','#3c6fb8',5]
 ].map(([id,t,desc,subj,lv,col,file])=>({id,t,desc,subj,lv,col,file}));
 KK.GAME_NAMES=Object.fromEntries(META.map(m=>[m.id,m.t]));
 KK.gameStars=id=>(st.v[id]&&st.v[id].s)||0;

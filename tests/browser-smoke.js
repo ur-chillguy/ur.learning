@@ -129,7 +129,7 @@
    }
    click('[data-act=buddy]');
   }
-  await load('./korean.html');fit();assert(all('.catalog button').length===12,'Korean units');
+  await load('./korean.html');fit();assert(all('.catalog button').length===20,'Korean units');
   click('[data-a=unit][data-i="0"]');fit();click('[data-a=start]');
   for(let i=0;i<3;i++){click('[data-a=answer][data-i="'+i+'"]');click('[data-a=next]')}
   click('[data-a=tile][data-i="1"]');click('[data-a=tile][data-i="0"]');click('[data-a=next]');click('[data-a=answer][data-i="0"]');
