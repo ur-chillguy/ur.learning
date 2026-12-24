@@ -2,6 +2,19 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v2.2.0 · 2026-12-24 · Jelajah 3D
+- **Jelajah 3D**: 18 jenis tempat yang tersambung, dari tata surya sampai organ tubuh. Semua bisa diputar, diperbesar, dan diketuk, dan 154 benda punya tampilan dekat dengan penjelasan bagiannya. Banyak benda bisa diseret.
+- **Angkasa**: tata surya, planet, bulan, asteroid, dan atmosfer Bumi dengan ozon, awan, serta hujan.
+- **Laut**: ombak dan pasang surut yang bisa diatur, kapal dan kegunaannya, terumbu karang, ikan hias, mamalia laut, dan laut dalam.
+- **Hutan**: hewan, lapisan hutan, hujan, dan malam. Ekosistem Hutan memperlihatkan rantai makanan yang berubah saat jumlah harimau digeser. Kebun Tanaman berisi anatomi akar, batang, daun, bunga, buah, dan biji.
+- **Kota**: gedung, kendaraan, hewan ternak dan peliharaan, pohon kota, dan suasana per jam.
+- **Manusia dan dunia**: tubuh yang bisa dikupas sampai tulang, organ yang bisa dibongkar pasang, ragam manusia, pakaian, budaya Nusantara, rumah ibadah, negara, serta musim tropis dan empat musim.
+- **Foto asli** muncul setiap kali benda diketuk, dan bisa diperbesar. Ada 416 foto berlisensi bebas dari Wikimedia Commons. Sebagian organ dalam memakai hasil rontgen, MRI, CT, USG, endoskopi, atau ilustrasi, dan keterangannya tertulis di bawah gambar.
+- **Tubuh manusia** memakai model anatomi terbuka BodyParts3D (CC BY 4.0). Ratusan tulang, otot, pembuluh, dan organ bisa diketuk untuk melihat namanya. Tulang menjadi tembus pandang saat organ di belakangnya dipilih.
+- Setiap tempat punya Tantangan mencari benda dan Daftar untuk pindah ke tempat lain.
+- Penjelajahan disimpan di kunci baru. Progres lama tidak berubah.
+- APK Sync mengambil bagian ini saat ada internet. Buka sekali secara daring sebelum dipakai tanpa internet.
+
 ## v2.1.0 · 2026-12-24 · 12 game baru dan pelajaran lanjutan
 - **12 game baru**, sekarang total 32. Math: Lompat Katak, Kebun Petak, Peta Harta, Ekor Merak, Keranjang Angka. Science: Rantai Makanan, Jalur Planet, Duet Gelombang, Kebun Mendel. Logika: Ledeng Kebun. Bahasa: Kartu Kembar dan Kereta Kalimat.
 - **Math** bertambah 21 materi menjadi 66, antara lain sudut, koordinat, aritmetika sosial, transformasi, kesebangunan, peluang majemuk, dan logika matematika.

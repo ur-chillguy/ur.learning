@@ -1,10 +1,12 @@
 /* Beranda, alamat #/..., dan pemuatan modul seperlunya. */
 if(window.KK&&KK.ui&&KK.renderCourse&&KK.startGame){
-const U=KK.ui,VER='2.1.0',$=s=>document.querySelector(s),home=$('#home'),view=$('#view');
-const FILES={play:['kids-data','play-1','play-2','play-3','play-4','play-5'],math:['math'],science:['kids-data','sains-a','sains-b','sains-c'],arab:['lang-ar'],mandarin:['lang-zh'],jepang:['lang-ja']};
+const U=KK.ui,VER='2.2.0',$=s=>document.querySelector(s),home=$('#home'),view=$('#view');
+const FILES={play:['kids-data','play-1','play-2','play-3','play-4','play-5'],math:['math'],science:['kids-data','sains-a','sains-b','sains-c'],arab:['lang-ar'],mandarin:['lang-zh'],jepang:['lang-ja'],jelajah:['jelajah','jelajah-langit','jelajah-satwa','jelajah-laut','jelajah-darat','jelajah-kota','jelajah-anatomi','jelajah-tubuh','jelajah-badan','jelajah-satwa2','jelajah-tanaman','jelajah-kota2','jelajah-dunia']};
+/* three.js: APK membawa salinannya sendiri, web memakai CDN yang sama dengan kota English. */
+const three=()=>window.THREE?Promise.resolve():loads.three=loads.three||new Promise((ok,no)=>{const s=document.createElement('script');s.src=location.hostname==='appassets.androidplatform.net'?'js/three.min.js':'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';const f=()=>{delete loads.three;s.remove();no(Error('three'))};s.onload=()=>window.THREE?ok():f();s.onerror=f;document.head.appendChild(s)});
 const loads={};
 /* APK lama mengirim isi kosong untuk berkas yang belum pernah diunduh, jadi hasilnya diperiksa, bukan hanya onload. */
-const load=f=>loads[f]=loads[f]||new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/'+f+'.js?v='+VER;s.onload=ok;s.onerror=()=>{delete loads[f];s.remove();no(Error(f))};document.head.appendChild(s)});
+const load=f=>loads[f]=loads[f]||new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/'+f+'.js?v='+VER;s.onload=ok;s.onerror=()=>{delete loads[f];s.remove();no(Error(f))};document.head.appendChild(s)});KK.load=load;
 const need=async(k,has,min=has)=>{if(has())return;for(const f of FILES[k])await load(f);if(!has()){for(const f of FILES[k])delete loads[f];if(!min())throw Error('kosong '+k)}};
 /* Kalau sebagian berkas game belum terunduh, game yang sudah ada tetap bisa dimainkan. */
 const ready=()=>KK.GAMES.filter(g=>KK.G.list[g.id]),gamesReady=()=>ready().length===KK.GAMES.length,someGames=()=>ready().length>7;
@@ -20,21 +22,27 @@ function hub(){
  const fill=()=>{$('#all').innerHTML=ready().filter(g=>cat==='all'||g.subj===cat).map(card).join('');thumbs(view)};fill();
  view.querySelector('.chips').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;view.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));fill()};
 }
+/* pintu ke dunia 3D. Gambarnya potret adegan aslinya; kalau belum terunduh, ubin tetap bisa dipakai. */
+const TMP=[['surya','Tata Surya'],['planet/bumi','Bumi'],['atmosfer','Atmosfer'],['laut','Permukaan Laut'],['bawahlaut','Terumbu Karang'],['lautdalam','Laut Dalam'],['hutan','Hutan Tropis'],['ekosistem','Ekosistem'],['kebun','Kebun Tanaman'],['kota','Kota'],['tubuh','Tubuh Manusia'],['manusia','Ragam Manusia'],['pakaian','Pakaian Dunia'],['budaya','Budaya Nusantara'],['agama','Rumah Ibadah'],['negara','Negara di Dunia'],['musim','Musim']];
+function places(){const b=$('#tmp');if(!b||b.dataset.ok)return;const F=KK.FOTO||{};b.innerHTML=TMP.map(([k,t])=>{const f=F[k.replace(/[^a-z]/g,'')];return '<a href="#/jelajah/'+k+'">'+(f?'<img src="data:image/webp;base64,'+f+'" alt="" decoding="async">':'')+'<b>'+t+'</b></a>'}).join('');if(KK.FOTO)b.dataset.ok=1;else load('jelajah-foto').then(()=>{if(KK.FOTO)places()}).catch(()=>{})}
 function homeInfo(){
+ places();
  for(const e of document.querySelectorAll('[data-pg]')){const n=KK.courseStat(e.dataset.pg).done;e.textContent=n?n+' materi lulus':''}
  const l=U.pref.v.last,c=$('#cont');if(l&&/^#\/[a-z]+\/[a-z]+\/\d+$/.test(l.h||'')){c.href=l.h;c.textContent='Lanjutkan '+l.t;c.hidden=false}
  need('play',gamesReady,someGames).then(()=>{const f=$('#feat');const g=ready(),fresh=U.mix(g.filter(x=>!KK.gameStars(x.id))),best=['jus','merak','fosil','planet','tangkap','cerna','kereta','robot'].map(id=>g.find(x=>x.id===id)).filter(Boolean);const pickd=[...new Set([...best.filter(x=>!KK.gameStars(x.id)),...fresh,...best])].slice(0,8);f.innerHTML=pickd.map(card).join('');thumbs(f)}).catch(()=>{$('#feat').innerHTML='<p>Game akan muncul setelah perangkat tersambung internet sekali.</p>'});
 }
 async function route(){
  const t=++token,p=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean),k=p[0];
- KK.stopGame();U.hush();const known=k==='main'||FILES[k]&&k!=='play';
+ if(k!=='jelajah'&&KK.J)KK.J.close();KK.stopGame();U.hush();const known=k==='main'||FILES[k]&&k!=='play';
  home.hidden=known;view.hidden=!known;view.onclick=null;
  if(!known){view.innerHTML='';balls.start();homeInfo();document.title='ur.learning: belajar sambil main';return}
  balls.stop();
  try{
-  const has=k==='main'?gamesReady:()=>!!(KK.C&&KK.C[k]);
+  const has=k==='main'?gamesReady:k==='jelajah'?()=>!!(window.THREE&&KK.J&&['surya','laut','hutan','kota','tubuh'].every(x=>KK.J.DEF[x])):()=>!!(KK.C&&KK.C[k]);
   if(!has())view.innerHTML='<div class="load" role="status"><p>Menyiapkan…</p></div>';
+  if(k==='jelajah')await three();
   await need(k==='main'?'play':k,has,k==='main'?someGames:has);if(t!==token)return;
+  if(k==='jelajah'){await KK.J.open(view,p.slice(1));return}
   if(k==='main'){const g=ready().find(x=>x.id===p[1]);if(g){document.title=g.t+' · ur.learning';KK.startGame(view,g.id);return}document.title='Ruang Main · ur.learning';hub()}
   else{KK.renderCourse(view,k,p.slice(1));const h=view.querySelector('.lesson h1');document.title=KK.C[k].title+' · ur.learning';if(h){U.pref.v.last={h:'#/'+p.join('/'),t:KK.C[k].title};U.pref.save()}}
  }catch(e){if(t!==token)return;console.error(e);fail()}

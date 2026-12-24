@@ -17,6 +17,7 @@ jobs:
           node tests/smoke.js
           node tests/courses.js
           node tests/games.js
+          node tests/jelajah.js
       - name: Check bundled Kids audio
         shell: bash
         run: |
