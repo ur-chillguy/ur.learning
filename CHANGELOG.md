@@ -2,6 +2,12 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v2.4.1 · 2026-12-25 · Taman Pre-school
+- Halaman depan Pre-school jadi taman bermain. Angka 4, 5, dan 6 jadi mainan raksasa dengan tiga anak yang sedang mengecat, menyusun balok huruf, dan membaca.
+- Matahari, awan, layang-layang, kupu-kupu, dan bola bisa disentuh. Namanya dibacakan, dan mata tokohnya mengikuti jari.
+- Satu bunga mekar di depan angka setiap tiga hari kegiatan selesai.
+- Halaman pilih hari dan pilih kegiatan ikut memakai suasana taman, dengan jalan setapak antarhari.
+
 ## v2.4.0 · 2026-12-24 · Lobi, Pre-school, ilustrasi, dan suara
 - **Lobi baru**: beranda jadi lima pintu, yaitu Pre-school (4 sampai 6 tahun), Kiddy (TK dan SD), Sekolah (SMP dan SMA), Bahasa (dewasa dan umum), dan Jelajah 3D. Tiap ruang punya isinya sendiri, dan tombol kembali menuju ruang asalnya.
 - **Pre-school**: 270 kegiatan untuk umur 4, 5, dan 6 tahun, dibagi 90 hari. Setiap hari berisi baca, tulis, dan hitung, dengan 13 cara main seperti menebalkan huruf, mewarnai, labirin, menyusun suku kata, dan mengelompokkan benda. Petunjuknya dibacakan.
