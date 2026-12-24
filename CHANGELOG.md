@@ -2,6 +2,16 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v2.3.0 · 2026-12-24 · Dunia Mikroskopis
+- **Dunia Mikroskopis** tersambung dari Tubuh Manusia. Kamera benar-benar mendekat jutaan kali, dari serpihan salju sampai atom, dengan penggaris yang ikut berubah dan ukuran benda yang sebanding.
+- **Delapan tempat baru**: Dunia Mikroskopis, Setetes Air Kolam, Sel Hewan, Sel Tumbuhan, Aliran Darah, Dunia Kuman, Dunia Molekul, serta Es, Air, dan Uap.
+- **66 benda baru** dengan tampilan dekat: makhluk air, isi sel, sel tubuh, bakteri, virus, jamur, benda kecil di sekitar, molekul, dan atom. Total sekarang 220.
+- **Bisa dicoba sendiri**: menutup luka, mengejar kuman, mencuci dengan sabun, membiakkan bakteri, melayukan sel tumbuhan, mengikuti pembuatan protein, merakit molekul air, dan mengubah es menjadi uap.
+- **78 foto asli baru**, sebagian besar dari mikroskop. Keterangan di bawah foto menjelaskan bila warnanya ditambahkan atau gambarnya dibuat komputer.
+- Pintu ke dunia kecil juga ada di hutan, laut, kebun, dan beberapa organ tubuh.
+- Benda yang bisa diseret sekarang juga bisa dipegang dari titik namanya.
+- Beranda punya lima ubin baru. Progres lama tidak berubah.
+
 ## v2.2.0 · 2026-12-24 · Jelajah 3D
 - **Jelajah 3D**: 18 jenis tempat yang tersambung, dari tata surya sampai organ tubuh. Semua bisa diputar, diperbesar, dan diketuk, dan 154 benda punya tampilan dekat dengan penjelasan bagiannya. Banyak benda bisa diseret.
 - **Angkasa**: tata surya, planet, bulan, asteroid, dan atmosfer Bumi dengan ozon, awan, serta hujan.

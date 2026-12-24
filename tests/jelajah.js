@@ -28,7 +28,7 @@ const nama={};for(const id of ids){const t=J.SP[id].t;if(nama[t])salah('nama kem
 const src=files.map(f=>fs.readFileSync(path.join(dir,f+'.js'),'utf8')).join('\n');
 for(const m of src.matchAll(/\bgo:'([a-z/]+)'/g))if(!ada(m[1]))salah('pintu',m[1]);
 const tmp=[...(/const TMP=(\[\[.*?\]\]);/.exec(home)||[])[1].matchAll(/\['([a-z/]+)','([^']+)'\]/g)];
-if(tmp.length!==17)salah('ubin beranda',tmp.length);for(const m of tmp)if(!ada(m[1]))salah('ubin',m[1]);
+if(tmp.length!==22)salah('ubin beranda',tmp.length);for(const m of tmp)if(!ada(m[1]))salah('ubin',m[1]);
 for(const k in J.DEF){let d=J.DEF[k],n=0,a=k==='planet'?'bumi':ids[0];while(d&&d.up&&n++<9){const u=(typeof d.up==='function'?d.up(a):d.up).split('/');d=J.DEF[u[0]];a=u[1]}if(d!==J.DEF.surya)salah('jalan pulang',k)}
 for(const id of ids){const u=J.DEF.dekat.up(id);if(!ada(u))salah('asal',id,u)}
 const foto=path.join(dir,'jelajah-foto.js');
