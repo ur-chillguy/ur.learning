@@ -1,12 +1,13 @@
 /* Beranda, alamat #/..., dan pemuatan modul seperlunya. */
 if(window.KK&&KK.ui&&KK.renderCourse&&KK.startGame){
-const U=KK.ui,VER='2.0.0',$=s=>document.querySelector(s),home=$('#home'),view=$('#view');
-const FILES={play:['kids-data','play-1','play-2','play-3'],math:['math'],science:['kids-data','sains-a','sains-b'],arab:['lang-ar'],mandarin:['lang-zh'],jepang:['lang-ja']};
+const U=KK.ui,VER='2.1.0',$=s=>document.querySelector(s),home=$('#home'),view=$('#view');
+const FILES={play:['kids-data','play-1','play-2','play-3','play-4','play-5'],math:['math'],science:['kids-data','sains-a','sains-b','sains-c'],arab:['lang-ar'],mandarin:['lang-zh'],jepang:['lang-ja']};
 const loads={};
 /* APK lama mengirim isi kosong untuk berkas yang belum pernah diunduh, jadi hasilnya diperiksa, bukan hanya onload. */
 const load=f=>loads[f]=loads[f]||new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/'+f+'.js?v='+VER;s.onload=ok;s.onerror=()=>{delete loads[f];s.remove();no(Error(f))};document.head.appendChild(s)});
-const need=async(k,has)=>{if(has())return;for(const f of FILES[k])await load(f);if(!has()){for(const f of FILES[k])delete loads[f];throw Error('kosong '+k)}};
-const gamesReady=()=>KK.GAMES.every(g=>KK.G.list[g.id]);
+const need=async(k,has,min=has)=>{if(has())return;for(const f of FILES[k])await load(f);if(!has()){for(const f of FILES[k])delete loads[f];if(!min())throw Error('kosong '+k)}};
+/* Kalau sebagian berkas game belum terunduh, game yang sudah ada tetap bisa dimainkan. */
+const ready=()=>KK.GAMES.filter(g=>KK.G.list[g.id]),gamesReady=()=>ready().length===KK.GAMES.length,someGames=()=>ready().length>7;
 const star=n=>n?'<span class="st" aria-label="'+n+' bintang">'+'★'.repeat(n)+'</span>':'';
 const card=g=>'<a class="gcd" href="#/main/'+g.id+'" style="--k:'+g.col+'"><span class="th"><canvas width="480" height="360" data-th="'+g.id+'" aria-hidden="true"></canvas></span><span class="lv">'+g.lv+'</span>'+star(KK.gameStars(g.id))+'<b>'+g.t+'</b><span class="d">'+g.desc+'</span></a>';
 let io=null;
@@ -15,14 +16,14 @@ let token=0,cat='all';
 const fail=()=>{view.innerHTML='<div class="load"><h1 tabindex="-1">Sambungkan internet sekali dulu</h1><p>Bagian ini belum tersimpan di perangkat. Setelah terbuka sekali, ia bisa dipakai lagi tanpa internet. Progresmu aman.</p><div class="go"><button type="button" class="btn" id="re">Coba lagi</button><a class="btn alt" href="#/">Beranda</a></div></div>';$('#re').onclick=()=>location.reload()};
 function hub(){
  const s=KK.gameStat(),C=[['all','Semua'],['math','Math'],['sci','Science'],['logic','Logika'],['lang','Bahasa']];
- view.innerHTML='<section class="hub" style="--c:#e8432c"><div class="wrap"><a class="pill" href="#/">← Beranda</a><h1 tabindex="-1">Ruang Main</h1><p>'+KK.GAMES.length+' game yang dimainkan dengan jari. '+(s.stars?'Bintangmu '+s.stars+' dari '+s.total+'.':'Setiap game selesai dalam beberapa menit.')+'</p></div></section><div class="wrap"><div class="chips" role="group" aria-label="Saring game">'+C.map(c=>'<button type="button" data-c="'+c[0]+'" aria-pressed="'+(c[0]===cat)+'">'+c[1]+'</button>').join('')+'</div><div class="games" id="all" style="padding-bottom:70px"></div></div>';
- const fill=()=>{$('#all').innerHTML=KK.GAMES.filter(g=>cat==='all'||g.subj===cat).map(card).join('');thumbs(view)};fill();
+ view.innerHTML='<section class="hub" style="--c:#e8432c"><div class="wrap"><a class="pill" href="#/">← Beranda</a><h1 tabindex="-1">Ruang Main</h1><p>'+ready().length+' game yang dimainkan dengan jari. '+(s.stars?'Bintangmu '+s.stars+' dari '+s.total+'.':'Setiap game selesai dalam beberapa menit.')+'</p></div></section><div class="wrap"><div class="chips" role="group" aria-label="Saring game">'+C.map(c=>'<button type="button" data-c="'+c[0]+'" aria-pressed="'+(c[0]===cat)+'">'+c[1]+'</button>').join('')+'</div><div class="games" id="all" style="padding-bottom:70px"></div></div>';
+ const fill=()=>{$('#all').innerHTML=ready().filter(g=>cat==='all'||g.subj===cat).map(card).join('');thumbs(view)};fill();
  view.querySelector('.chips').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;view.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));fill()};
 }
 function homeInfo(){
  for(const e of document.querySelectorAll('[data-pg]')){const n=KK.courseStat(e.dataset.pg).done;e.textContent=n?n+' materi lulus':''}
  const l=U.pref.v.last,c=$('#cont');if(l&&/^#\/[a-z]+\/[a-z]+\/\d+$/.test(l.h||'')){c.href=l.h;c.textContent='Lanjutkan '+l.t;c.hidden=false}
- need('play',gamesReady).then(()=>{const f=$('#feat');const g=KK.GAMES,fresh=U.mix(g.filter(x=>!KK.gameStars(x.id))),best=['jus','cerna','fosil','robot','lempar','atom','kue','bulan'].map(id=>g.find(x=>x.id===id));const pickd=[...new Set([...best.filter(x=>!KK.gameStars(x.id)),...fresh,...best])].slice(0,8);f.innerHTML=pickd.map(card).join('');thumbs(f)}).catch(()=>{$('#feat').innerHTML='<p>Game akan muncul setelah perangkat tersambung internet sekali.</p>'});
+ need('play',gamesReady,someGames).then(()=>{const f=$('#feat');const g=ready(),fresh=U.mix(g.filter(x=>!KK.gameStars(x.id))),best=['jus','merak','fosil','planet','tangkap','cerna','kereta','robot'].map(id=>g.find(x=>x.id===id)).filter(Boolean);const pickd=[...new Set([...best.filter(x=>!KK.gameStars(x.id)),...fresh,...best])].slice(0,8);f.innerHTML=pickd.map(card).join('');thumbs(f)}).catch(()=>{$('#feat').innerHTML='<p>Game akan muncul setelah perangkat tersambung internet sekali.</p>'});
 }
 async function route(){
  const t=++token,p=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean),k=p[0];
@@ -33,8 +34,8 @@ async function route(){
  try{
   const has=k==='main'?gamesReady:()=>!!(KK.C&&KK.C[k]);
   if(!has())view.innerHTML='<div class="load" role="status"><p>Menyiapkan…</p></div>';
-  await need(k==='main'?'play':k,has);if(t!==token)return;
-  if(k==='main'){const g=KK.GAMES.find(x=>x.id===p[1]);if(g){document.title=g.t+' · ur.learning';KK.startGame(view,g.id);return}document.title='Ruang Main · ur.learning';hub()}
+  await need(k==='main'?'play':k,has,k==='main'?someGames:has);if(t!==token)return;
+  if(k==='main'){const g=ready().find(x=>x.id===p[1]);if(g){document.title=g.t+' · ur.learning';KK.startGame(view,g.id);return}document.title='Ruang Main · ur.learning';hub()}
   else{KK.renderCourse(view,k,p.slice(1));const h=view.querySelector('.lesson h1');document.title=KK.C[k].title+' · ur.learning';if(h){U.pref.v.last={h:'#/'+p.join('/'),t:KK.C[k].title};U.pref.save()}}
  }catch(e){if(t!==token)return;console.error(e);fail()}
  scrollTo(0,0);const h=view.querySelector('h1');if(h)h.focus({preventScroll:true});

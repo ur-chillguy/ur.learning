@@ -6,7 +6,9 @@ KK.C=KK.C||{};
 const rec=id=>{const r=st.v[id]=st.v[id]&&typeof st.v[id]==='object'?st.v[id]:{};r.p=r.p||{};r.last=Array.isArray(r.last)?r.last:[];r.ci=r.ci||{};return r};
 const PASS=4;
 const passed=(c,u)=>(rec(c.id).p[u.id]||0)>=PASS;
-const open=(c,lv,i)=>i===0||passed(c,lv.units[i-1]);
+/* Tingkat dengan `after` baru terbuka setelah materi terakhir tingkat sebelumnya lulus. */
+const prevLv=(c,lv)=>lv.after?c.levels.find(l=>l.id===lv.after):null;
+const open=(c,lv,i)=>{const p=prevLv(c,lv);return i>0?passed(c,lv.units[i-1]):!p||passed(c,p.units[p.units.length-1])};
 const units=c=>c.levels.flatMap(l=>l.units);
 const doneIn=(c,l)=>l.units.filter(u=>passed(c,u)).length;
 KK.courseStat=id=>{const c=KK.C[id],r=st.v[id];return {done:r&&r.p?Object.values(r.p).filter(n=>n>=PASS).length:0,total:c?units(c).length:null}};
@@ -84,8 +86,8 @@ KK.renderCourse=(el,id,path)=>{
 function home(lv){
  const r=rec(C.id),many=C.levels.length>1,next=lv.units.findIndex(u=>!passed(C,u)),d=doneIn(C,lv),ciDone=r.ci.date===U.dkey();
  root.innerHTML='<section class="chead"><div class="wrap">'+top('','Beranda')+'<div class="cheadin"><div><h1 tabindex="-1">'+C.title+'</h1><p>'+C.lead+'</p></div><div class="cglyph" aria-hidden="true">'+C.glyph+'</div></div></div></section><div class="wrap cbody">'+
- (many?'<div class="seg" role="group" aria-label="Jenjang">'+C.levels.map(l=>'<a href="#/'+C.id+'/'+l.id+'" '+(l===lv?'aria-current="true"':'')+'><b>'+l.t+'</b><small>'+doneIn(C,l)+'/'+l.units.length+'</small></a>').join('')+'</div>':'')+
- '<div class="ctop"><div class="nextup">'+(next<0?'<div><small>'+lv.t+'</small><b>Semua materi lulus!</b><span>Ulangi kapan pun supaya tetap ingat.</span></div>'+b('open','Ulangi dari awal','btn','data-i="0"'):'<div><small>'+(d?'Lanjutkan':'Mulai dari sini')+'</small><b>'+esc(lv.units[next].t)+'</b><span>'+esc(lv.units[next].s)+'</span></div>'+b('open',d?'Lanjut':'Mulai','btn','data-i="'+next+'"'))+'</div>'+
+ (many?'<div class="seg" role="group" aria-label="Pilih jenjang">'+C.levels.map(l=>'<a href="#/'+C.id+'/'+l.id+'" '+(l===lv?'aria-current="true"':'')+'><b>'+l.t+'</b><small>'+doneIn(C,l)+'/'+l.units.length+'</small></a>').join('')+'</div>':'')+
+ '<div class="ctop"><div class="nextup">'+(!open(C,lv,0)?'<div><small>'+lv.t+' masih terkunci</small><b>Selesaikan '+prevLv(C,lv).t+' dulu</b><span>Sudah '+doneIn(C,prevLv(C,lv))+' dari '+prevLv(C,lv).units.length+' materi.</span></div><a class="btn" href="#/'+C.id+'/'+prevLv(C,lv).id+'">Ke '+prevLv(C,lv).t+'</a>':next<0?'<div><small>'+lv.t+'</small><b>Semua materi lulus!</b><span>Ulangi kapan pun supaya tetap ingat.</span></div>'+b('open','Ulangi dari awal','btn','data-i="0"'):'<div><small>'+(d?'Lanjutkan':'Mulai dari sini')+'</small><b>'+esc(lv.units[next].t)+'</b><span>'+esc(lv.units[next].s)+'</span></div>'+b('open',d?'Lanjut':'Mulai','btn','data-i="'+next+'"'))+'</div>'+
  '<div class="daily"><div><small>Check-in harian</small><b>'+(!r.last.length?'Buka satu materi dulu':ciDone?'Skor hari ini '+r.ci.score+'/'+r.ci.n:'10–15 soal acak')+'</b><span>'+(r.ci.streak?r.ci.streak+' hari beruntun':'Fokus ke materi terakhirmu')+'</span></div>'+(r.last.length?'<a class="btn alt" href="#/'+C.id+'/cek">'+(ciDone?'Latihan lagi':'Check-in')+'</a>':'')+'</div></div>'+
  '<ol class="path">'+lv.units.map((u,i)=>{const ok=passed(C,u),op=open(C,lv,i),s=r.p[u.id];return '<li class="'+(ok?'ok':op?'now':'lk')+'"><a href="#/'+C.id+'/'+lv.id+'/'+(i+1)+'"><i aria-hidden="true">'+(ok?tick:op?i+1:lock)+'</i><span><b>'+esc(u.t)+'</b><small>'+esc(u.s)+'</small></span><em>'+(ok?'Lulus '+s+'/5':op?(s!=null?'Coba lagi, '+s+'/5':'Terbuka'):'Terkunci')+'</em></a></li>'}).join('')+'</ol></div>';
  root.onclick=e=>{const x=e.target.closest('[data-a=open]');if(x)go(C.id+'/'+lv.id+'/'+(Number(x.dataset.i)+1))};
@@ -93,8 +95,8 @@ function home(lv){
 function unit(lv,i){
  const u=lv.units[i],r=rec(C.id);
  if(!open(C,lv,i)){
-  const f=lv.units.findIndex(x=>!passed(C,x));
-  root.innerHTML='<div class="wrap narrow">'+top(C.id+'/'+lv.id,'Semua materi')+'<section class="panel mid"><div class="lockbig">'+lock+'</div><h1 tabindex="-1">'+esc(u.t)+' masih terkunci</h1><p>Lulus dulu mini-test materi sebelumnya, minimal 4 dari 5 benar.</p><a class="btn" href="#/'+C.id+'/'+lv.id+'/'+(f+1)+'">Lanjut ke '+esc(lv.units[f].t)+'</a></section></div>';return;
+  const pl=i===0||!open(C,lv,0)?prevLv(C,lv):null,L=pl||lv,f=Math.max(0,L.units.findIndex(x=>!passed(C,x)));
+  root.innerHTML='<div class="wrap narrow">'+top(C.id+'/'+lv.id,'Semua materi')+'<section class="panel mid"><div class="lockbig">'+lock+'</div><h1 tabindex="-1">'+esc(u.t)+' masih terkunci</h1><p>'+(pl?'Selesaikan dulu semua materi '+pl.t+'.':'Lulus dulu mini-test materi sebelumnya, minimal 4 dari 5 benar.')+'</p><a class="btn" href="#/'+C.id+'/'+L.id+'/'+(f+1)+'">Lanjut ke '+esc(L.units[f].t)+'</a></section></div>';return;
  }
  r.last=[...r.last.filter(x=>x!==u.id),u.id];st.save();
  const ex=u.v?'<h2>'+(u.k==='script'?'Huruf':'Kosakata')+'</h2><div class="vgrid'+(u.k==='script'?' sc':'')+'">'+u.v.map((v,j)=>'<button type="button" class="vc" data-a="say" data-s="'+esc(v[0])+'">'+fl(v[0])+'<b>'+esc(v[1])+'</b><small>'+esc(v[2]||'')+'</small></button>').join('')+'</div>'+
