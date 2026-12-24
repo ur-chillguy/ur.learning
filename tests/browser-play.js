@@ -27,8 +27,8 @@
   for(const s of ['arab','mandarin','jepang']){out.textContent='Advanced '+s;await go('#/'+s+'/lanjut',()=>$('.nextup')&&$('.nextup').textContent.includes('terkunci'));await go('#/'+s+'/lanjut/1',()=>$('#view h1')&&$('#view h1').textContent.includes('terkunci'));}
   {const key='ur.learning-course-v1',v=JSON.parse(localStorage.getItem(key)),p={};for(let i=1;i<=14;i++)p['ja'+i]=5;v.jepang={p,last:['ja14'],ci:{}};localStorage.setItem(key,JSON.stringify(v));
    await load('./index.html?r=0#/jepang/lanjut/1');await until(()=>$('[data-a=mini]'),'advanced opens after basics');assert(JSON.parse(localStorage.getItem(key)).jepang.p.ja14===5,'saved course progress kept');fit()}
-  /* Jelajah 3D: 17 ubin di beranda, dan perangkat tanpa WebGL mendapat pesan yang jelas lalu bisa kembali. */
-  out.textContent='Jelajah 3D';await load('./index.html?j=0');await until(()=>all('#tmp a').length===17,'jelajah tiles');
+  /* Jelajah 3D: 22 ubin di beranda, dan perangkat tanpa WebGL mendapat pesan yang jelas lalu bisa kembali. */
+  out.textContent='Jelajah 3D';await load('./index.html?j=0');await until(()=>all('#tmp a').length===22,'jelajah tiles');
   {const C=frame.contentWindow.HTMLCanvasElement.prototype,g=C.getContext;C.getContext=function(t,...a){return /webgl/.test(t)?null:g.call(this,t,...a)}}
   frame.contentWindow.location.hash='#/jelajah/surya';await until(()=>/belum mendukung 3D|Sambungkan internet/.test($('#view').textContent),'jelajah explains missing 3D');
   frame.contentWindow.location.hash='#/';await until(()=>!$('#home').hidden&&!$('.jl'),'back home from jelajah');

@@ -1,7 +1,7 @@
 /* Beranda, alamat #/..., dan pemuatan modul seperlunya. */
 if(window.KK&&KK.ui&&KK.renderCourse&&KK.startGame){
-const U=KK.ui,VER='2.2.0',$=s=>document.querySelector(s),home=$('#home'),view=$('#view');
-const FILES={play:['kids-data','play-1','play-2','play-3','play-4','play-5'],math:['math'],science:['kids-data','sains-a','sains-b','sains-c'],arab:['lang-ar'],mandarin:['lang-zh'],jepang:['lang-ja'],jelajah:['jelajah','jelajah-langit','jelajah-satwa','jelajah-laut','jelajah-darat','jelajah-kota','jelajah-anatomi','jelajah-tubuh','jelajah-badan','jelajah-satwa2','jelajah-tanaman','jelajah-kota2','jelajah-dunia']};
+const U=KK.ui,VER='2.3.0',$=s=>document.querySelector(s),home=$('#home'),view=$('#view');
+const FILES={play:['kids-data','play-1','play-2','play-3','play-4','play-5'],math:['math'],science:['kids-data','sains-a','sains-b','sains-c'],arab:['lang-ar'],mandarin:['lang-zh'],jepang:['lang-ja'],jelajah:['jelajah','jelajah-langit','jelajah-satwa','jelajah-laut','jelajah-darat','jelajah-kota','jelajah-anatomi','jelajah-tubuh','jelajah-badan','jelajah-satwa2','jelajah-tanaman','jelajah-kota2','jelajah-dunia','jelajah-mikro','jelajah-mikro2','jelajah-mikro3','jelajah-mikro4']};
 /* three.js: APK membawa salinannya sendiri, web memakai CDN yang sama dengan kota English. */
 const three=()=>window.THREE?Promise.resolve():loads.three=loads.three||new Promise((ok,no)=>{const s=document.createElement('script');s.src=location.hostname==='appassets.androidplatform.net'?'js/three.min.js':'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';const f=()=>{delete loads.three;s.remove();no(Error('three'))};s.onload=()=>window.THREE?ok():f();s.onerror=f;document.head.appendChild(s)});
 const loads={};
@@ -23,7 +23,7 @@ function hub(){
  view.querySelector('.chips').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;view.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));fill()};
 }
 /* pintu ke dunia 3D. Gambarnya potret adegan aslinya; kalau belum terunduh, ubin tetap bisa dipakai. */
-const TMP=[['surya','Tata Surya'],['planet/bumi','Bumi'],['atmosfer','Atmosfer'],['laut','Permukaan Laut'],['bawahlaut','Terumbu Karang'],['lautdalam','Laut Dalam'],['hutan','Hutan Tropis'],['ekosistem','Ekosistem'],['kebun','Kebun Tanaman'],['kota','Kota'],['tubuh','Tubuh Manusia'],['manusia','Ragam Manusia'],['pakaian','Pakaian Dunia'],['budaya','Budaya Nusantara'],['agama','Rumah Ibadah'],['negara','Negara di Dunia'],['musim','Musim']];
+const TMP=[['surya','Tata Surya'],['planet/bumi','Bumi'],['atmosfer','Atmosfer'],['laut','Permukaan Laut'],['bawahlaut','Terumbu Karang'],['lautdalam','Laut Dalam'],['hutan','Hutan Tropis'],['ekosistem','Ekosistem'],['kebun','Kebun Tanaman'],['kota','Kota'],['tubuh','Tubuh Manusia'],['manusia','Ragam Manusia'],['pakaian','Pakaian Dunia'],['budaya','Budaya Nusantara'],['agama','Rumah Ibadah'],['negara','Negara di Dunia'],['musim','Musim'],['mikro','Dunia Mikroskopis'],['tetes','Setetes Air'],['sel','Sel'],['kuman','Dunia Kuman'],['molekul','Dunia Molekul']];
 function places(){const b=$('#tmp');if(!b||b.dataset.ok)return;const F=KK.FOTO||{};b.innerHTML=TMP.map(([k,t])=>{const f=F[k.replace(/[^a-z]/g,'')];return '<a href="#/jelajah/'+k+'">'+(f?'<img src="data:image/webp;base64,'+f+'" alt="" decoding="async">':'')+'<b>'+t+'</b></a>'}).join('');if(KK.FOTO)b.dataset.ok=1;else load('jelajah-foto').then(()=>{if(KK.FOTO)places()}).catch(()=>{})}
 function homeInfo(){
  places();

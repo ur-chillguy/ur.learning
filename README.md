@@ -5,7 +5,7 @@ Aplikasi web untuk belajar sambil main, dalam bahasa Indonesia. Tidak perlu buil
 ## Isi
 
 - **Ruang Main**: 32 game sentuh untuk Math, Science, logika, dan bahasa.
-- **Jelajah 3D**: tata surya, laut, hutan, kota, tubuh manusia, budaya, negara, dan musim dalam three.js. 154 benda bisa dilihat dari dekat, dan setiap benda menampilkan foto aslinya.
+- **Jelajah 3D**: tata surya, laut, hutan, kota, tubuh manusia, dunia mikroskopis, budaya, negara, dan musim dalam three.js. 220 benda bisa dilihat dari dekat, dan setiap benda menampilkan foto aslinya.
 - **Math** dan **Science**: TK, SD, SMP, dan SMA. 135 materi dengan teori, latihan, dan mini-test.
 - **Arab, Mandarin, Jepang**: masing-masing 14 materi dasar dan 8 materi lanjut, dengan kanvas untuk menebalkan huruf. Tingkat lanjut terbuka setelah tingkat dasar selesai.
 - **English**: 80 pelajaran grammar A1–C1 dan strategi ujian, kota 3D untuk latihan percakapan, serta latihan gaya TOEFL ITP, TOEIC, IELTS, dan CEFR.
