@@ -2,6 +2,12 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v2.7.0 · 2026-12-25 · Suara cewek yang ceria untuk anak
+- Semua petunjuk, cerita, pujian, huruf, dan angka di **Pre-school** sekarang memakai rekaman suara AI perempuan yang ceria. Bunyinya sama di semua browser, jadi tidak lagi tergantung suara bawaan perangkat.
+- Kata bahasa Inggris di **Kelas Buddy** direkam ulang dengan suara yang sama, menggantikan klip lama yang seperti robot.
+- Kalau rekaman gagal dimuat, aplikasi pindah sendiri ke suara perangkat.
+- Suara AI dibuat dengan Supertonic 3. Progres lama tidak berubah.
+
 ## v2.6.1 · 2026-12-25 · Suara yang lebih hidup
 - Semua ruang sekarang memilih suara perempuan yang alami kalau perangkatnya punya, misalnya Google Bahasa Indonesia di Chrome. Sebelumnya selalu memakai suara bawaan yang kaku.
 - Suara Indonesia dibacakan sedikit lebih cepat dan ceria.

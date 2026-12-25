@@ -26,6 +26,7 @@ Materi terbuka berurutan setelah mini-test lulus, minimal 4 dari 5 benar. Check-
 | `js/pra.js`, `js/pra-taman.js`, `js/pra-data.js` | Mesin, taman, dan isi Pre-school |
 | `js/gambar.js`, `js/gambar-*.js` | Pustaka ikon dan ilustrasi tiap materi |
 | `js/suara.js` | Musik dan suara alam Jelajah 3D |
+| `js/bicara.js`, `js/rekaman.js`, `audio/kids/` | Pemutar suara baca, daftar rekaman, dan rekaman suara AI (Supertonic 3) untuk Pre-school dan Kelas Buddy |
 | `js/play.js`, `js/play-1.js` sampai `play-7.js` | Mesin Ruang Main dan 46 game |
 | `js/jelajah.js` | Mesin Jelajah 3D: kamera, sentuhan, pembuat bentuk, daftar, tantangan |
 | `js/jelajah-*.js` | Tempat dan benda Jelajah 3D. `jelajah-foto.js` berisi gambar ubin tempat |
