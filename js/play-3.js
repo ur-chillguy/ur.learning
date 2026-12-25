@@ -96,13 +96,13 @@ add({id:'atom',cam:[60,60,680],pose:s=>s.demo(),
  facts:['Kalau atom sebesar stadion, intinya kira-kira hanya sebesar kelereng.','Jumlah proton menentukan unsurnya. Tambah satu proton, unsurnya langsung berganti.','Kulit pertama menampung paling banyak 2 elektron, kulit kedua 8.'],
  make(L,A,r){
   const e=EL[Math.min(10,L<5?L:L%11)],ion=L>=10&&[3,11,9,8].includes(e[2])?(e[2]===9?-1:e[2]===8?-2:1):0,want={p:e[2],n:e[3],e:e[2]-ion},have={p:0,n:0,e:0},nuc=[],col={p:'#ff5a43',n:'#8791b8',e:'#2b6bff'},nm={p:'proton',n:'neutron',e:'elektron'},cx=400,cy=350;
-  const items=['p','n','e'].map((k,i)=>({k,x:190+i*210,y:770,r:66})),shell=i=>i<2?0:i<10?1:2,cap=[2,8,8],RR=[112,180,245];
+  const items=['p','n','e'].map((jn,i)=>({jn,x:190+i*210,y:770,r:66})),shell=i=>i<2?0:i<10?1:2,cap=[2,8,8],RR=[112,180,245];
   const put=k=>{have[k]++;if(k!=='e')nuc.push({k,x:cx,y:cy-200,a:nuc.length*2.4,r:Math.sqrt(nuc.length)*17});sfx.pop();A.fx(cx,cy,6,col[k])},hint=()=>{for(const k of 'pne')if(have[k]>want[k])return 'Kelebihan '+nm[k]+'. Yang dibutuhkan '+want[k]+'.';for(const k of 'pne')if(have[k]<want[k])return 'Masih kurang '+nm[k]+'.'};
   return {items,demo(){for(let i=0;i<4;i++)have.e++;for(let i=0;i<9;i++)nuc.push({k:i%2?'n':'p',a:i*2.4,r:Math.sqrt(i)*17,x:cx+Math.cos(i*2.4)*Math.sqrt(i)*17,y:cy+Math.sin(i*2.4)*Math.sqrt(i)*17});have.p=4;have.n=5},
    say:'Rakit <b>'+e[0]+(ion?' bermuatan '+(Math.abs(ion)>1?Math.abs(ion):'')+(ion>0?'+':'−'):'')+'</b>: '+(L<3?want.p+' proton, '+want.n+' neutron, '+want.e+' elektron.':'nomor atom '+e[2]+', nomor massa '+(e[2]+e[3])+(ion?'.':', netral.')),btns:[{a:'undo',t:'Kosongkan',c:'alt'},{a:'ok',t:'Cek atom'}],
    ui(a){if(a==='undo'){have.p=have.n=have.e=0;nuc.length=0;sfx.tap();return}const h=hint();if(h)A.miss(h);else A.win(e[0]+' ('+e[1]+') '+e[4]+'. Proton '+want.p+', elektron '+want.e+(ion?', jadi muatannya '+(ion>0?'+':'−')+Math.abs(ion):', jadi netral')+'.')},
-   drop(i,p){const near=dist(p.x,p.y,i.hx,i.hy)<40;if((dist(p.x,p.y,cx,cy)<330||near)&&have[i.k]<18){put(i.k);i.x=i.hx;i.y=i.hy;i.k=i.k;return true}},
-   item(i){D.C(4,7,50,'rgba(10,12,50,.3)');D.C(0,0,50,col[i.k]);D.E(-18,-20,14,9,'rgba(255,255,255,.55)',null,0,-.6);D.T(i.k==='p'?'+':i.k==='e'?'−':'0',0,2,48,'#fff');D.T(nm[i.k],0,74,26,'#fff');},
+   drop(i,p){const near=dist(p.x,p.y,i.hx,i.hy)<40;if((dist(p.x,p.y,cx,cy)<330||near)&&have[i.jn]<18){put(i.jn);i.x=i.hx;i.y=i.hy;return true}},
+   item(i){D.C(4,7,50,'rgba(10,12,50,.3)');D.C(0,0,50,col[i.jn]);D.E(-18,-20,14,9,'rgba(255,255,255,.55)',null,0,-.6);D.T(i.jn==='p'?'+':i.jn==='e'?'−':'0',0,2,48,'#fff');D.T(nm[i.jn],0,74,26,'#fff');},
    step(){for(const q of nuc){q.x=lerp(q.x,cx+Math.cos(q.a)*q.r,.15);q.y=lerp(q.y,cy+Math.sin(q.a)*q.r,.15)}},
    draw(t){D.bg('#10255e','#2a56b8');for(let i=0;i<20;i++)D.C(V.x0+(i*211)%(V.x1-V.x0),V.y0+(i*147+t*6)%(V.y1-V.y0),4+i%4*3,'rgba(255,255,255,.07)');const mx=Math.max(1,shell(Math.max(want.e,have.e)-1)+1);for(let s=0;s<mx;s++){D.g.setLineDash([12,12]);D.C(cx,cy,RR[s],null,'rgba(255,255,255,.4)',4);D.g.setLineDash([])}
     if(!nuc.length)D.T('inti',cx,cy,30,'rgba(255,255,255,.5)');for(const q of nuc){D.C(q.x+Math.sin(t*9+q.a)*1.4,q.y,19,col[q.k]);D.C(q.x-6,q.y-6,5,'rgba(255,255,255,.5)')}
