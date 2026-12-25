@@ -6,7 +6,9 @@ const U=KK.ui,g=KK.gb,{esc,mix,pick,rnd,sfx}=U,{INK,R,Y,B,G,P,at,svg,one,has,rc,
 const st=U.store('ur.learning-pra-v1'),WR=[R,B,G,'#c97a00','#7a52f4','#c9307a'];
 const BAGIAN=[['Baca','buku','#2458e6'],['Tulis','pensil','#e8432c'],['Hitung','apel','#0b7f57']];
 const UMUR={4:['4 tahun','Garis, gambar, dan angka 1 sampai 10.','anak','#ffc533'],5:['5 tahun','Huruf, suku kata, dan berhitung.','kasir','#ff7a5c'],6:['6 tahun','Membaca kata, menulis kalimat, tambah dan kurang.','rina','#4d86ff']};
-const say=t=>{if(!U.pref.v.mute&&t)U.speak(t)};
+const say=t=>{if(!U.pref.v.mute&&t)U.klip(t)};
+/* ambil dulu rekaman yang mungkin diucapkan di satu kegiatan */
+const siapkan=pg=>{if(U.pref.v.mute||!window.BICARA)return;const t=new Set(['Coba lagi, ya.']),x=s=>{if(Array.isArray(s))return s.forEach(x);if(typeof s!=='string')return;for(const q of [s,(s.match(/!([^&]+)/)||[])[1],s.split(' / ')[1],s.split(' = ')[0],s.split('/')[0],...s.split(' ')])if(q)t.add(q.trim())};x(pg);BICARA.siap(t)};
 const puji=()=>pick(['Hebat!','Betul!','Pintar!','Keren!','Mantap!','Bagus sekali!']);
 const spk='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
 
@@ -189,7 +191,7 @@ const main=(el,u,b,h,k)=>{const d=data(u,b)[h],[jn,ins,...pg]=d[k+2],J=JENIS[jn]
   api.o=o;J.run(o,pg[i]);s.querySelectorAll('[data-say]').forEach(x=>x.addEventListener('click',e=>{e.stopPropagation();say(x.dataset.say)}))};
  const beres=()=>{const s=salah<2?3:salah<5?2:1;simpan(u,b,h,k,s);ds.forEach(x=>x.className='d');const q=bin(u,b,h),lanjut=q.findIndex(x=>!x),tamat=lanjut<0;sfx.win();U.confetti(tamat?120:60);const A=el.querySelector('.akhir');A.hidden=false;api.o=null;
   A.innerHTML='<div class="gwin end">'+btg(s)+'<b>'+(tamat?'Hari '+(h+1)+' selesai!':puji())+'</b><p>'+(tamat?'Tiga kegiatan hari ini beres. Sampai bertemu besok, atau lanjut sekarang.':'Kegiatan '+BAGIAN[k][0]+' beres.')+'</p><div class="go"><a class="btn" href="'+(tamat?(data(u,b)[h+1]?'#/pra/'+u+'/'+b+'/'+(h+2):'#/pra/'+u+'/'+b):pulang+'/'+(lanjut+1))+'">'+(tamat?(data(u,b)[h+1]?'Hari berikutnya':'Lihat semua hari'):'Lanjut: '+BAGIAN[lanjut][0])+'</a><a class="btn alt" href="'+pulang+'">Kembali</a></div></div>';say(tamat?'Hebat! Kegiatan hari ini selesai semua.':puji());A.querySelector('.btn').focus({preventScroll:true})};
- say(ins);pasang()};
+ say(ins);pasang();siapkan(pg)};
 const api={o:null,JENIS,POLA,TITIK,GAMBAR,TEMP,HR,stop,has,tk,stat:()=>[4,5,6].reduce((n,u)=>n+hariSelesai(u),0),last:()=>st.v.t,
  open(el,p){stop();const u=+p[0],b=p[1]||(st.v.t&&st.v.t.u===u?st.v.t.b:'a'),h=+p[2]-1,k=+p[3]-1;
   if(!UMUR[u]){depan(el);return 'Pre-school'}if(!BK.includes(b)||!(h>=0)||!data(u,b)[h]||!buka(u,b,h)){peta(el,u,BK.includes(b)?b:'a');return 'Pre-school '+UMUR[u][0]}

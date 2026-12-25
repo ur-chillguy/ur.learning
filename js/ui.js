@@ -26,6 +26,8 @@ function speak(text,lang='id-ID',fail=()=>{}){
  if(!tts||!window.BICARA){fail();return false}
  return BICARA.ucap(text,lang,{r:lang.startsWith('id')?.96:.84,gagal:fail});
 }
+/* rekaman suara AI kalau ada, kalau tidak dibacakan suara perangkat */
+const klip=(text,fail=()=>{})=>window.BICARA?BICARA.klip(text,'id-ID',{r:.96,gagal:fail}):(fail(),false);
 const hush=()=>{if(window.BICARA)BICARA.diam()};
 /* ---- kertas warna saat berhasil ---- */
 const COL=['#ff5a43','#ffc533','#2b6bff','#12a77a','#ff8fb1','#7a52f4'];
@@ -36,7 +38,7 @@ function confetti(n=70){
  let t=0;(function f(){g.clearRect(0,0,w,h);for(const p of P){p.vy+=.42;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.a+=p.s;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;if(p.k===0){g.beginPath();g.arc(0,0,p.r*.6,0,7);g.fill()}else if(p.k===1)g.fillRect(-p.r,-p.r*.4,p.r*2,p.r*.8*Math.abs(Math.cos(p.a*2))+1);else{g.beginPath();g.moveTo(0,-p.r);g.lineTo(p.r,p.r);g.lineTo(-p.r,p.r);g.fill()}g.restore()}if(++t<110)requestAnimationFrame(f);else c.remove()})();
 }
 const dkey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-return {esc,mix,rnd,pick,store,calm,sfx,buzz,speak,hush,voice,tts,confetti,dkey,pref,COL,tone};
+return {esc,mix,rnd,pick,store,calm,sfx,buzz,speak,klip,hush,voice,tts,confetti,dkey,pref,COL,tone};
 })();
 /* Setelah progres digabung atau dibatalkan di tab lain, halaman ini dimuat ulang supaya tidak menulis data lamanya. */
 (()=>{if(!window.addEventListener)return;const K="ur.learning-sebelum-v1",b=()=>{try{return localStorage.getItem(K)}catch(_){return null}},a=b(),c=()=>{if(b()!==a)location.reload()};window.addEventListener("storage",e=>{if(e.key===K)c()});window.addEventListener("pageshow",e=>{if(e.persisted)c()})})();
