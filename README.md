@@ -9,6 +9,7 @@ Aplikasi web untuk belajar sambil main, dalam bahasa Indonesia. Tidak perlu buil
 - **Ruang Main**: 46 game sentuh untuk Math, Science, logika, dan bahasa.
 - **Jelajah 3D**: tata surya, laut, hutan, kota, tubuh manusia, dunia mikroskopis, budaya, negara, dan musim dalam three.js. 220 benda bisa dilihat dari dekat, dan setiap benda menampilkan foto aslinya. Musik dan suara alam mengikuti tempatnya.
 - **Math** dan **Science**: TK, SD, SMP, dan SMA. 163 materi dengan ilustrasi, teori, latihan, dan mini-test.
+- **Komputer** (SD): 36 materi mouse, touchpad, mengetik, file, internet, robot, dan kecerdasan buatan, dengan tugas praktik dan Balap ketik.
 - **Arab, Mandarin, Jepang**: masing-masing 14 materi dasar, 8 lanjut, dan 6 terapan, dengan kanvas untuk menebalkan huruf. Tiap tingkat terbuka setelah tingkat sebelumnya selesai.
 - **English**: 80 pelajaran grammar A1–C1 dan strategi ujian, kota 3D untuk latihan percakapan, serta latihan gaya TOEFL ITP, TOEIC, IELTS, dan CEFR.
 - **Korean**: 20 unit.
@@ -32,6 +33,8 @@ Materi terbuka berurutan setelah mini-test lulus, minimal 4 dari 5 benar. Check-
 | `js/potret.js`, `js/potret-*.js` | Foto benda dari Wikimedia Commons beserta pembuat dan lisensinya. Dimuat hanya saat bendanya diketuk |
 | `js/course.js` | Mesin materi: teori, latihan, mini-test, kunci, check-in |
 | `js/math.js`, `js/math-b.js`, `js/sains-a.js` sampai `sains-d.js` | Materi Math dan Science |
+| `js/komputer.js`, `js/komputer-b.js` | Materi Komputer kelas 1–4 dan 5–6 |
+| `js/komputer-lab.js`, `js/komputer-ketik.js` | Alat praktik Komputer, mesin mengetik, dan Balap ketik |
 | `js/lang-ar.js`, `js/lang-zh.js`, `js/lang-ja.js`, `js/langplus.js` | Materi Arab, Mandarin, Jepang |
 | `js/ui.js`, `js/theme.js` | Suara, efek, dan tampilan bersama |
 | `english.html`, `js/app.js`, `js/lessons*.js`, `js/exams.js`, `js/town*.js` | English |
@@ -43,13 +46,13 @@ Materi terbuka berurutan setelah mini-test lulus, minimal 4 dari 5 benar. Check-
 
 ```
 node tests/smoke.js
-node tests/courses.js
+node tests/courses.js   # sekaligus menjalankan tests/komputer.js
 node tests/games.js
 node tests/jelajah.js
 node tests/pra.js
 ```
 
-`tests/browser-smoke.js` dan `tests/browser-play.js` dijalankan di browser oleh GitHub Actions. `tests/browser-pra.js` memainkan 270 kegiatan Pre-school di browser.
+`tests/browser-smoke.js` dan `tests/browser-play.js` dijalankan di browser oleh GitHub Actions. `tests/browser-pra.js` memainkan 270 kegiatan Pre-school di browser, dan `tests/browser-komputer.js` memainkan semua tugas praktik Komputer.
 
 Progres disimpan di `localStorage` browser masing-masing pengguna.
 

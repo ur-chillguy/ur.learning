@@ -1,4 +1,4 @@
-/* Mesin kursus: teori → latihan → mini-test (lulus 4/5) → materi berikutnya. Dipakai Math, Science, Arab, Mandarin, Japanese. */
+/* Mesin kursus: teori → latihan → mini-test (lulus 4/5) → materi berikutnya. Dipakai Math, Science, Komputer, Arab, Mandarin, Japanese. */
 {
 const U=KK.ui,{esc,mix,rnd,pick,sfx}=U;
 const st=U.store('ur.learning-course-v1');
@@ -13,7 +13,7 @@ const units=c=>c.levels.flatMap(l=>l.units);
 const doneIn=(c,l)=>l.units.filter(u=>passed(c,u)).length;
 KK.courseStat=id=>{const c=KK.C[id],r=st.v[id];return {done:r&&r.p?Object.values(r.p).filter(n=>n>=PASS).length:0,total:c?units(c).length:null}};
 /* "Soal|benar|salah|salah#penjelasan" */
-const parse=s=>{const [a,e='']=s.split('#'),[q,...o]=a.split('|');return {q,o,e}};
+const parse=s=>{if(typeof s==='object')return s;const [a,e='']=s.split('#'),[q,...o]=a.split('|');return {q,o,e}};
 const uniq=(items,key)=>{const s=new Set();return items.filter(x=>{const k=key(x);if(s.has(k))return false;s.add(k);return true})};
 const three=(right,pool)=>[right,...mix([...new Set(pool)].filter(x=>x!==right)).slice(0,3)];
 const joinT=(c,s)=>c.space===false?s.replace(/ /g,''):s;
@@ -44,6 +44,7 @@ function langHard(c,u){
 }
 function make(c,u,n,hard){
  if(c.lang)return hard?langHard(c,u):langEasy(c,u,n);
+ if(hard&&u.uji)return u.uji();
  if(u.g){const out=[];for(let i=0;i<60&&out.length<n;i++){const q=u.g(hard,out.length);if(!out.some(x=>x.q===q.q&&x.vis===q.vis&&String(x.a??x.o[0])===String(q.a??q.o[0])))out.push(q)}return out}
  const bank=(hard?u.q:u.c).map(parse),r=rec(c.id),key=u.id+(hard?'!':'');r.seen=r.seen||{};
  const seen=r.seen[key]||[];const order=mix(bank).sort((a,b)=>seen.indexOf(a.q)-seen.indexOf(b.q));
@@ -75,20 +76,24 @@ const top=(back,label)=>'<nav class="crumbs"><a class="pill" href="#/'+back+'">�
 const note=(m)=>{const e=root.querySelector('#say');if(e)e.textContent=m};
 const sayIt=s=>{const ok=U.speak(joinT(C,s),C.lang||'id-ID',()=>note(C.lang?'Suara '+C.name+' belum terpasang di perangkat ini. Pakai cara baca latinnya dulu.':'Suara belum tersedia. Minta pendamping membacakan.'));return ok};
 
+/* tugas praktik (KK.labs) dihentikan saat soal berganti atau halaman ditinggalkan */
+let henti=null;KK.labStop=()=>{const f=henti;henti=null;if(f)f()};KK.labJaga=f=>{KK.labStop();henti=f};
 KK.renderCourse=(el,id,path)=>{
+ KK.labStop();
  root=el;C=KK.C[id];busy++;U.hush();root.onclick=null;root.style.setProperty('--c',C.col);root.style.setProperty('--c2',C.col2);
  const r=rec(id);
  if(path[0]==='cek')return daily();
+ if(C.sub&&C.sub[path[0]])return C.sub[path[0]](el,path.slice(1));
  const lv=C.levels.find(l=>l.id===path[0]);
  if(lv){const i=Number(path[1])-1;if(path[1]&&lv.units[i])return unit(lv,i);r.lv=lv.id;st.save()}
  home(lv||C.levels.find(l=>l.id===r.lv)||C.levels[0]);
 };
 function home(lv){
  const r=rec(C.id),many=C.levels.length>1,next=lv.units.findIndex(u=>!passed(C,u)),d=doneIn(C,lv),ciDone=r.ci.date===U.dkey();
- root.innerHTML='<section class="chead"><div class="wrap">'+(b=>top(b[0],b[1]))(/math|science/.test(C.id)?/sm[pa]/.test(lv.id)?['sekolah','Sekolah']:['kiddy','Kiddy']:['bahasa','Bahasa'])+'<div class="cheadin"><div><h1 tabindex="-1">'+C.title+'</h1><p>'+C.lead+'</p></div><div class="cglyph" aria-hidden="true">'+C.glyph+'</div></div></div></section><div class="wrap cbody">'+
+ root.innerHTML='<section class="chead"><div class="wrap">'+(b=>top(b[0],b[1]))(/math|science|komputer/.test(C.id)?/sm[pa]/.test(lv.id)?['sekolah','Sekolah']:['kiddy','Kiddy']:['bahasa','Bahasa'])+'<div class="cheadin"><div><h1 tabindex="-1">'+C.title+'</h1><p>'+C.lead+'</p></div><div class="cglyph" aria-hidden="true">'+C.glyph+'</div></div></div></section><div class="wrap cbody">'+
  (many?'<div class="seg" role="group" aria-label="Pilih jenjang">'+C.levels.map(l=>'<a href="#/'+C.id+'/'+l.id+'" '+(l===lv?'aria-current="true"':'')+'><b>'+l.t+'</b><small>'+doneIn(C,l)+'/'+l.units.length+'</small></a>').join('')+'</div>':'')+
  '<div class="ctop"><div class="nextup">'+(!open(C,lv,0)?'<div><small>'+lv.t+' masih terkunci</small><b>Selesaikan '+prevLv(C,lv).t+' dulu</b><span>Sudah '+doneIn(C,prevLv(C,lv))+' dari '+prevLv(C,lv).units.length+' materi.</span></div><a class="btn" href="#/'+C.id+'/'+prevLv(C,lv).id+'">Ke '+prevLv(C,lv).t+'</a>':next<0?'<div><small>'+lv.t+'</small><b>Semua materi lulus!</b><span>Ulangi kapan pun supaya tetap ingat.</span></div>'+b('open','Ulangi dari awal','btn','data-i="0"'):'<div><small>'+(d?'Lanjutkan':'Mulai dari sini')+'</small><b>'+esc(lv.units[next].t)+'</b><span>'+esc(lv.units[next].s)+'</span></div>'+b('open',d?'Lanjut':'Mulai','btn','data-i="'+next+'"'))+'</div>'+
- '<div class="daily"><div><small>Check-in harian</small><b>'+(!r.last.length?'Buka satu materi dulu':ciDone?'Skor hari ini '+r.ci.score+'/'+r.ci.n:'10–15 soal acak')+'</b><span>'+(r.ci.streak?r.ci.streak+' hari beruntun':'Fokus ke materi terakhirmu')+'</span></div>'+(r.last.length?'<a class="btn alt" href="#/'+C.id+'/cek">'+(ciDone?'Latihan lagi':'Check-in')+'</a>':'')+'</div></div>'+
+ '<div class="daily"><div><small>Check-in harian</small><b>'+(!r.last.length?'Buka satu materi dulu':ciDone?'Skor hari ini '+r.ci.score+'/'+r.ci.n:'10–15 soal acak')+'</b><span>'+(r.ci.streak?r.ci.streak+' hari beruntun':'Fokus ke materi terakhirmu')+'</span></div>'+(r.last.length?'<a class="btn alt" href="#/'+C.id+'/cek">'+(ciDone?'Latihan lagi':'Check-in')+'</a>':'')+'</div></div>'+(C.extra?C.extra():'')+
  '<ol class="path">'+lv.units.map((u,i)=>{const ok=passed(C,u),op=open(C,lv,i),s=r.p[u.id];return '<li class="'+(ok?'ok':op?'now':'lk')+'"><a href="#/'+C.id+'/'+lv.id+'/'+(i+1)+'"><i aria-hidden="true">'+(ok?tick:op?i+1:lock)+'</i><span><b>'+esc(u.t)+'</b><small>'+esc(u.s)+'</small></span><em>'+(ok?'Lulus '+s+'/5':op?(s!=null?'Coba lagi, '+s+'/5':'Terbuka'):'Terkunci')+'</em></a></li>'}).join('')+'</ol></div>';
  root.onclick=e=>{const x=e.target.closest('[data-a=open]');if(x)go(C.id+'/'+lv.id+'/'+(Number(x.dataset.i)+1))};
 }
@@ -107,13 +112,14 @@ function unit(lv,i){
  root.innerHTML='<div class="wrap narrow">'+top(C.id+'/'+lv.id,'Semua materi')+'<article class="panel lesson"><p class="where">'+(C.levels.length>1?lv.t+', materi ':'Materi ')+(i+1)+' dari '+lv.units.length+'</p><h1 tabindex="-1">'+esc(u.t)+'</h1><p class="lead">'+esc(u.s)+'</p>'+
  (C.lang?'':b('read',spk+' Bacakan','btn alt sm'))+(KK.gambarkan?KK.gambarkan(u.id,u.pic||KK.PICS[u.id]):u.pic?'<div class="fig">'+(typeof u.pic==='function'?u.pic():u.pic)+'</div>':'')+
  '<div class="theory">'+u.th.map(t=>'<p>'+bi(t)+'</p>').join('')+'</div>'+ex+(g?'<a class="labgo" href="#/main/'+u.lab+'"><b>Coba di Ruang Main: '+g+'</b><span>Pegang langsung konsepnya.</span></a>':'')+
- '<p id="say" role="status" class="saynote"></p><div class="go">'+b('prac','Latihan dulu','btn alt')+b('mini','Mini-test, 5 soal','btn')+'</div><p class="rule">Lulus dengan 4 dari 5 benar untuk membuka materi berikutnya.'+(r.p[u.id]!=null?' Nilai terbaikmu '+r.p[u.id]+'/5.':'')+'</p></article><section id="quiz"></section></div>';
+ '<p id="say" role="status" class="saynote"></p><div class="go">'+(u.lat?b('lab','Praktik dulu','btn alt')+b('prac','Latihan soal','btn alt'):b('prac','Latihan dulu','btn alt'))+b('mini','Mini-test, 5 '+(u.uji?'tugas':'soal'),'btn')+'</div><p class="rule">Lulus dengan 4 dari 5 benar untuk membuka materi berikutnya.'+(r.p[u.id]!=null?' Nilai terbaikmu '+r.p[u.id]+'/5.':'')+'</p></article><section id="quiz"></section></div>';
  const q=()=>root.querySelector('#quiz');
  root.onclick=e=>{const x=e.target.closest('[data-a]');if(!x||x.disabled)return;const a=x.dataset.a;
   if(a==='say'){sayIt(x.dataset.s)}
   if(a==='read')U.speak([u.t,u.s,...u.th].join('. ').replace(/<[^>]+>/g,''),'id-ID',()=>note('Suara belum tersedia di perangkat ini.'));
   if(a==='glyph')pad(u.v[x.dataset.i]);if(a==='wipe')pad();
   if(a==='prac')quiz(q(),make(C,u,5,false),{name:'Latihan',done:(s,n)=>({t:s+' dari '+n+' benar',p:s>=n-1?'Sudah siap untuk mini-test.':'Baca lagi teorinya, lalu coba sekali lagi.',btns:b('prac','Latihan lagi','btn alt')+b('mini','Mini-test')})});
+  if(a==='lab')quiz(q(),u.lat(),{name:'Praktik',done:(s,n)=>({t:s+' dari '+n+' tugas beres',p:s>=n-1?'Tanganmu sudah siap untuk mini-test.':'Coba sekali lagi pelan-pelan. Tidak ada batas waktu di sini.',btns:b('lab','Praktik lagi','btn alt')+b('mini','Mini-test')})});
   if(a==='mini')quiz(q(),make(C,u,5,true),{name:'Mini-test',done:s=>{
    const was=passed(C,u);r.p[u.id]=Math.max(r.p[u.id]||0,s);st.save();const ok=s>=PASS,nx=i+1<lv.units.length;
    if(ok&&!was)U.confetti();
@@ -151,27 +157,27 @@ function daily(){
 }
 /* ---- kuis ---- */
 function quiz(el,items,opt){
- const token=++busy;let i=0,score=0;U.hush();
+ const token=++busy;let i=0,score=0;U.hush();KK.labStop();
  const show=()=>{
-  const it=items[i],type=it.type||(it.a!=null?'num':'o');let ord=[],val='',locked=false;
+  KK.labStop();const it=items[i],type=it.type||(it.a!=null?'num':'o');let ord=[],val='',locked=false;
   const opts=type==='o'?mix(it.o.map((_,j)=>j)):type==='ord'?mix(it.a.map((_,j)=>j)):[];
   if(type==='ord'&&opts.length>1&&opts.every((x,j)=>x===j))opts.push(opts.shift());
   el.innerHTML='<div class="panel qz"><div class="qtop"><b>'+opt.name+'</b><div class="dots" aria-label="Soal '+(i+1)+' dari '+items.length+'">'+items.map((_,j)=>'<i class="'+(j<i?'d':j===i?'n':'')+'"></i>').join('')+'</div></div>'+(it.from?'<p class="from">'+esc(it.from)+'</p>':'')+
   (it.vis?'<div class="fig">'+it.vis+'</div>':'')+(it.show?'<div class="show">'+fl(it.show)+(it.sub?'<small>'+esc(it.sub)+'</small>':'')+'</div>':'')+'<h2 class="qq" tabindex="-1">'+(it.html?it.q:bi(esc(it.q)))+'</h2>'+(it.say?b('hear',spk+' Putar suara','btn alt sm'):'')+
   (type==='o'?'<div class="opts'+(it.big?' big':'')+(it.o.every(x=>String(x).length<9)?' short':'')+'">'+opts.map(j=>b('o',it.fl?fl(it.o[j]):(it.html?it.o[j]:bi(esc(it.o[j]))),'opt','data-i="'+j+'"')).join('')+'</div>':
-  type==='num'?'<output class="num" id="num">&nbsp;</output><div class="keys">'+['1','2','3','4','5','6','7','8','9','−','0','⌫'].map(k=>b('k',k,'key','data-k="'+k+'"'+(k==='⌫'?' aria-label="Hapus angka"':''))).join('')+'</div>'+b('chk','Periksa','btn wide'):
+  type==='num'?'<output class="num" id="num">&nbsp;</output><div class="keys">'+['1','2','3','4','5','6','7','8','9','−','0','⌫'].map(k=>b('k',k,'key','data-k="'+k+'"'+(k==='⌫'?' aria-label="Hapus angka"':''))).join('')+'</div>'+b('chk','Periksa','btn wide'):type==='lab'?'<div class="kx-t"></div>':
   '<div class="slot" id="slot" dir="'+(C.rtl?'rtl':'ltr')+'"></div><div class="toks" dir="'+(C.rtl?'rtl':'ltr')+'">'+opts.map(j=>b('t',fl(it.a[j]),'tok','data-i="'+j+'"')).join('')+'</div>'+b('undo','Batalkan satu','btn alt sm'))+
   '<div class="fb" role="status"></div></div>';
-  const $=s=>el.querySelector(s),end=ok=>{
+  const $=s=>el.querySelector(s),end=(ok,m)=>{
    if(locked)return;locked=true;if(ok){score++;sfx.ok()}else{sfx.no();U.buzz(40)}
    el.querySelectorAll('.opt,.key,.tok,[data-a=chk],[data-a=undo]').forEach(x=>x.disabled=true);
-   const ans=type==='o'?(it.html?String(it.o[0]).replace(/<[^>]+>/g,''):it.o[0]):type==='num'?String(it.a).replace('-','−'):joinT(C,it.a.join(' '));
-   $('.fb').innerHTML='<div class="'+(ok?'yes':'nope')+'"><p><b>'+(ok?pick(['Tepat!','Betul!','Mantap!','Yes, benar!']):'Belum tepat.')+'</b> '+(ok?'':'Jawabannya '+(type==='ord'||it.fl?fl(ans):bi(esc(ans)))+'. ')+(it.e?(it.html?it.e:bi(esc(it.e))):'')+'</p>'+b('nx',i+1<items.length?'Soal berikutnya':'Lihat hasil')+'</div>';
-   const n=$('[data-a=nx]');n.focus({preventScroll:true});$('.fb').scrollIntoView({block:'nearest',behavior:U.calm()?'auto':'smooth'});
+   const ans=type==='lab'?'':type==='o'?(it.html?String(it.o[0]).replace(/<[^>]+>/g,''):it.o[0]):type==='num'?String(it.a).replace('-','−'):joinT(C,it.a.join(' '));
+   $('.fb').innerHTML='<div class="'+(ok?'yes':'nope')+'"><p><b>'+(ok?pick(['Tepat!','Betul!','Mantap!','Yes, benar!']):(type==='lab'?'Belum berhasil.':'Belum tepat.'))+'</b> '+(ok||type==='lab'?'':'Jawabannya '+(type==='ord'||it.fl?fl(ans):bi(esc(ans)))+'. ')+(m?esc(m):it.e?(it.html?it.e:bi(esc(it.e))):'')+'</p>'+b('nx',i+1<items.length?'Soal berikutnya':'Lihat hasil')+'</div>';
+   const n=$('[data-a=nx]');if(type==='lab'){n.disabled=true;setTimeout(()=>{n.disabled=false;if(n.isConnected)n.focus({preventScroll:true})},600)}else n.focus({preventScroll:true});$('.fb').scrollIntoView({block:'nearest',behavior:U.calm()?'auto':'smooth'});
   };
   const paint=()=>{if(type==='num')$('#num').textContent=val.replace('-','−')||'\u00a0';if(type==='ord'){$('#slot').innerHTML=ord.map(j=>fl(it.a[j])).join('');el.querySelectorAll('.tok').forEach(x=>x.disabled=ord.includes(+x.dataset.i))}};
   el.onclick=e=>{const x=e.target.closest('[data-a]');if(!x||x.disabled||token!==busy&&!el.isConnected)return;const a=x.dataset.a;
-   if(['prac','mini'].includes(a))return;e.stopPropagation();
+   if(['prac','mini','lab'].includes(a))return;e.stopPropagation();
    if(a==='hear')U.speak(joinT(C,it.say),C.lang||'id-ID',()=>{$('.fb').textContent='Suara tidak tersedia. Kata tadi: '+joinT(C,it.say)});
    if(a==='o'){const j=+x.dataset.i;x.classList.add(j===0?'good':'bad');if(j)el.querySelector('.opt[data-i="0"]').classList.add('good');end(j===0)}
    if(a==='k'){sfx.tap();const k=x.dataset.k;if(k==='⌫')val=val.slice(0,-1);else if(k==='−')val=val[0]==='-'?val.slice(1):'-'+val;else if(val.length<8)val+=k;paint()}
@@ -181,6 +187,8 @@ function quiz(el,items,opt){
    if(a==='nx'){if(++i<items.length){show();return}const z=opt.done(score,items.length);st.save();if(score===items.length)sfx.win();
     el.innerHTML='<div class="panel mid result"><div class="score" style="--p:'+score/items.length+'"><b>'+score+'</b><small>/'+items.length+'</small></div><h2 tabindex="-1">'+z.t+'</h2><p>'+esc(z.p)+'</p><div class="go">'+z.btns+'</div></div>';el.querySelector('h2').focus({preventScroll:true})}
   };
+  /* alat praktik dipasang dulu supaya halaman sudah setinggi isinya sebelum digulir */
+  if(type==='lab')henti=KK.labPasang($('.kx-t'),it,end);
   if(!(opt.still&&i===0)){el.querySelector('.qq').focus({preventScroll:true});el.scrollIntoView({block:'start',behavior:i||U.calm()?'auto':'smooth'})}
   if(it.say)U.speak(joinT(C,it.say),C.lang||'id-ID');
  };

@@ -1,7 +1,7 @@
 /* Beranda, alamat #/..., dan pemuatan modul seperlunya. */
 if(window.KK&&KK.ui&&KK.renderCourse&&KK.startGame){
-const U=KK.ui,VER='2.4.2',$=s=>document.querySelector(s),home=$('#home'),view=$('#view');
-const FILES={pra:['kids-data','gambar','pra','pra-taman','pra-data'],play:['kids-data','gambar','play-1','play-2','play-3','play-4','play-5','play-6','play-7'],math:['kids-data','gambar','math','math-b','gambar-math'],science:['kids-data','gambar','sains-a','sains-b','sains-c','sains-d','gambar-sains'],arab:['kids-data','gambar','lang-ar','langplus','gambar-bahasa'],mandarin:['kids-data','gambar','lang-zh','langplus','gambar-bahasa'],jepang:['kids-data','gambar','lang-ja','langplus','gambar-bahasa'],jelajah:['suara','jelajah','jelajah-langit','jelajah-satwa','jelajah-laut','jelajah-darat','jelajah-kota','jelajah-anatomi','jelajah-tubuh','jelajah-badan','jelajah-satwa2','jelajah-tanaman','jelajah-kota2','jelajah-dunia','jelajah-mikro','jelajah-mikro2','jelajah-mikro3','jelajah-mikro4']};
+const U=KK.ui,VER='2.5.0',$=s=>document.querySelector(s),home=$('#home'),view=$('#view');
+const FILES={pra:['kids-data','gambar','pra','pra-taman','pra-data'],play:['kids-data','gambar','play-1','play-2','play-3','play-4','play-5','play-6','play-7'],math:['kids-data','gambar','math','math-b','gambar-math'],komputer:['kids-data','gambar','komputer-lab','komputer-ketik','komputer','komputer-b','gambar-komputer'],science:['kids-data','gambar','sains-a','sains-b','sains-c','sains-d','gambar-sains'],arab:['kids-data','gambar','lang-ar','langplus','gambar-bahasa'],mandarin:['kids-data','gambar','lang-zh','langplus','gambar-bahasa'],jepang:['kids-data','gambar','lang-ja','langplus','gambar-bahasa'],jelajah:['suara','jelajah','jelajah-langit','jelajah-satwa','jelajah-laut','jelajah-darat','jelajah-kota','jelajah-anatomi','jelajah-tubuh','jelajah-badan','jelajah-satwa2','jelajah-tanaman','jelajah-kota2','jelajah-dunia','jelajah-mikro','jelajah-mikro2','jelajah-mikro3','jelajah-mikro4']};
 /* three.js: APK membawa salinannya sendiri, web memakai CDN yang sama dengan kota English. */
 const three=()=>window.THREE?Promise.resolve():loads.three=loads.three||new Promise((ok,no)=>{const s=document.createElement('script');s.src=location.hostname==='appassets.androidplatform.net'?'js/three.min.js':'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';const f=()=>{delete loads.three;s.remove();no(Error('three'))};s.onload=()=>window.THREE?ok():f();s.onerror=f;document.head.appendChild(s)});
 const loads={};
@@ -27,7 +27,7 @@ function homeInfo(){const l=U.pref.v.last,c=$('#cont');if(l&&/^#\/(pra\/\d\/[abc
 const ingat=(h,t)=>{U.pref.v.last={h,t};U.pref.save()},ruang=k=>{if(U.pref.v.room!==k){U.pref.v.room=k;U.pref.save()}};
 async function route(){
  const t=++token,p=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean),k=p[0];
- if(k!=='jelajah'&&KK.J)KK.J.close();if(KK.pra)KK.pra.stop();KK.stopGame();U.hush();const R=KK.lobi.ada(k),known=R||k==='main'||FILES[k]&&k!=='play';
+ if(k!=='jelajah'&&KK.J)KK.J.close();if(KK.pra)KK.pra.stop();KK.labStop();KK.stopGame();U.hush();const R=KK.lobi.ada(k),known=R||k==='main'||FILES[k]&&k!=='play';
  home.hidden=known;view.hidden=!known;view.onclick=null;
  if(!known){view.innerHTML='';balls.stop();homeInfo();document.title='ur.learning: belajar sambil main';scrollTo(0,0);return}
  balls.stop();if(k!=='jelajah'&&k!=='pra'&&!(k==='main'&&KK.GAMES.some(g=>g.id===p[1])))KK.asal=location.hash;
@@ -40,7 +40,7 @@ async function route(){
   if(k==='pra'){if(/^[456]$/.test(p[1])&&/^[abc]$/.test(p[2]))ingat('#/pra/'+p[1]+'/'+p[2],'Pre-school '+p[1]+' tahun');document.title=KK.pra.open(view,p.slice(1))+' · ur.learning';scrollTo(0,0);const h=view.querySelector('h1');if(h)h.focus({preventScroll:true});return}
   if(k==='jelajah'){await KK.J.open(view,p.slice(1));return}
   if(k==='main'){const g=ready().find(x=>x.id===p[1]);if(g){document.title=g.t+' · ur.learning';KK.startGame(view,g.id);return}document.title='Ruang Main · ur.learning';hub(p[1])}
-  else{KK.renderCourse(view,k,p.slice(1));const h=view.querySelector('.lesson h1');document.title=KK.C[k].title+' · ur.learning';if(h)ingat('#/'+p.join('/'),KK.C[k].title);ruang(/math|science/.test(k)?/^(smp|sma)$/.test(p[1]||view.querySelector('.seg [aria-current]')?.getAttribute('href')?.split('/').pop())?'sekolah':'kiddy':'bahasa')}
+  else{KK.renderCourse(view,k,p.slice(1));const h=view.querySelector('.lesson h1');document.title=KK.C[k].title+' · ur.learning';if(h)ingat('#/'+p.join('/'),KK.C[k].title);ruang(k==='komputer'?'kiddy':/math|science/.test(k)?/^(smp|sma)$/.test(p[1]||view.querySelector('.seg [aria-current]')?.getAttribute('href')?.split('/').pop())?'sekolah':'kiddy':'bahasa')}
  }catch(e){if(t!==token)return;console.error(e);fail()}
  scrollTo(0,0);const h=view.querySelector('h1');if(h)h.focus({preventScroll:true});
 }
