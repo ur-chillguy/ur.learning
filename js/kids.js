@@ -56,7 +56,7 @@ const status=text=>{const el=document.getElementById('status');if(el)el.textCont
 const setTint=w=>root.style.setProperty('--tint',w?w.bg:'#f9e4a4');
 const focusTitle=()=>{const t=document.getElementById('screen-title');if(t)t.focus({preventScroll:true});window.scrollTo({top:0,behavior:'auto'})};
 const stopVoice=()=>{voiceOp++;clearTimeout(speechTimer);if(rec){const old=rec;rec=null;try{old.abort()}catch(_){}}};
-const stopAudio=()=>{ttsOp++;clearTimeout(audioWatch);if(player){player.pause();player=null}if(tts)try{speechSynthesis.cancel()}catch(_){}utterance=null};
+const stopAudio=()=>{ttsOp++;if(window.BICARA)BICARA.diam();clearTimeout(audioWatch);if(player){player.pause();player=null}if(tts)try{speechSynthesis.cancel()}catch(_){}utterance=null};
 function resetActivity(){epoch++;cancelGesture();stopVoice();stopAudio();notice=''}
 function goMap(){resetActivity();game=null;world=null;view='map';renderMap();focusTitle()}
 function goWorld(w){if(!w)return;resetActivity();game=null;world=w;view='world';renderWorld();focusTitle()}
@@ -99,7 +99,7 @@ function renderParent(){
  resetActivity();game=null;view='parent';setTint(null);
  root.innerHTML='<div class="crumb">'+btn('map','← Kembali','back')+'</div><section class="playpanel parent-panel">'+title('h1','Temani petualangan mereka')+
  '<p>Pilih TK atau kelas 1–6 SD sesuai kebutuhan anak. Permainan Inggris lama tersedia untuk semua jenjang. Untuk anak yang belum bisa membaca, dampingi saat memilih gambar dan mendengar kata. Balita, terutama di bawah 2 tahun, sebaiknya belajar lewat interaksi langsung bersama orang dewasa.</p><div class="tally"><div><b>'+stars()+' / '+maxStars+'</b>Bintang kegiatan</div><div><b>'+worlds.filter(w=>modes.some(m=>done(w.id,m.id))).length+' / '+worlds.length+'</b>Dunia dimainkan</div></div>'+
- classReport()+labReport()+'<h2>Privasi & suara</h2><ul><li>Tidak ada akun, iklan, atau pelacak di Kids. Progres kegiatan disimpan di browser ini saja.</li><li>Contoh kosakata memakai MP3 bawaan. Tombol Baca soal menggunakan suara browser sesuai dukungan perangkat. Tidak ada rekaman suara anak yang disimpan aplikasi.</li><li>Uji bicara otomatis bersifat opsional dan hanya berjalan jika browser mendukung pengenalan suara lokal di perangkat. Orang dewasa harus mengaktifkannya terlebih dahulu. Bila tidak tersedia, dampingi anak dan konfirmasi latihan secara manual.</li><li>Hasil uji bicara adalah kecocokan kata yang dikenali, bukan penilaian aksen atau diagnosis kemampuan berbahasa.</li></ul><p>Gunakan sesi pendek, ulangi kata dengan benda asli, dan berhenti saat anak ingin beristirahat.</p>'+
+ classReport()+labReport()+'<h2>Privasi & suara</h2><ul><li>Tidak ada akun, iklan, atau pelacak di Kids. Progres kegiatan disimpan di browser ini saja.</li><li>Suara dibacakan oleh browser, atau MP3 bawaan kalau suara yang enak tidak ada. Untuk suara online, browser mengirim teks soalnya ke penyedia suara seperti Google atau Microsoft, bukan data anak. Tidak ada rekaman suara anak yang disimpan aplikasi.</li><li>Uji bicara otomatis bersifat opsional dan hanya berjalan jika browser mendukung pengenalan suara lokal di perangkat. Orang dewasa harus mengaktifkannya terlebih dahulu. Bila tidak tersedia, dampingi anak dan konfirmasi latihan secara manual.</li><li>Hasil uji bicara adalah kecocokan kata yang dikenali, bukan penilaian aksen atau diagnosis kemampuan berbahasa.</li></ul><p>Gunakan sesi pendek, ulangi kata dengan benda asli, dan berhenti saat anak ingin beristirahat.</p>'+
  btn('reset','Hapus progres Kids','secondary')+'<p id="status" class="subtitle" role="status"></p></section>';
 }
 function start(mode){
@@ -139,6 +139,7 @@ function say(text,lang='en-US',onFail=()=>{}){
    synth.resume();synth.speak(u);
   }catch(_){onFail()}
  };
+ const clip=()=>{
  if(typeof window.Audio!=='function'){fallback();return false}
  try{
   const slug=text.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -150,6 +151,10 @@ function say(text,lang='en-US',onFail=()=>{}){
   const pending=a.play();if(pending&&pending.catch)pending.catch(fallback);
   return true;
  }catch(_){fallback();return false}
+ };
+ /* Suara alami perangkat lebih enak daripada klip lama; klip tetap jadi cadangan, termasuk saat luring dan di APK. */
+ if(window.BICARA&&BICARA.bagus(lang))return BICARA.ucap(text,lang,{r:.85,gagal:()=>{if(id===ttsOp)clip()}});
+ return clip();
 }
 function audioTarget(){
  if(!game)return;const g=game,w=current(),mode=actualMode();if(mode==='speak')stopVoice();
@@ -815,6 +820,7 @@ function readClass(){
  const story=q.story&&!q.story.startsWith('@')&&/[a-z]/i.test(q.story)?q.story:'';
  const english=/^(What|By what|Who|Why|How|Which|Find|Buddy|One|My|Yesterday|I have|The bridge)/;
  const parts=[[story,subject===0?'en-US':'id-ID'],[q.prompt,subject===0&&english.test(q.prompt)?'en-US':'id-ID']];
+ if(window.BICARA){BICARA.putar(parts.filter(p=>p[0]).map(([line,l])=>({t:line.replaceAll('___',' ... ').replaceAll('×',' kali ').replaceAll('−',' dikurangi '),l,r:l==='id-ID'?.96:.86,n:1.1})),{gagal:()=>{if(op===ttsOp)status('Suara belum tersedia. Minta pendamping membacakan soal.')}});return}
  try{
   for(const [line,lang] of parts){
    if(!line)continue;

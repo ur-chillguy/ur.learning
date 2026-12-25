@@ -25,6 +25,7 @@ if(tts){loadV();try{speechSynthesis.onvoiceschanged=loadV}catch(e){}}
 function speak(lines,done){
  if(!tts){done&&done();return}
  if(typeof lines==='string')lines=[['N',lines]];
+ if(window.BICARA){const f=()=>done&&done();BICARA.putar(lines.map(([s,t])=>({t:String(t).replace(/_{2,}/g,'blank').replace(/[()]/g,''),l:'en-US',r:.92,pria:s==='M'})),{selesai:f,gagal:f,putus:f});return}
  try{speechSynthesis.cancel()}catch(e){}
  const vm=voices.find(v=>/david|daniel|alex|fred|guy|male/i.test(v.name)&&!/female/i.test(v.name))||voices[0];
  const vw=voices.find(v=>/zira|samantha|susan|karen|aria|jenny|female/i.test(v.name))||voices[1]||voices[0];
@@ -249,7 +250,7 @@ function portrait(L){
  return s+'</svg>'}
 
 function show(wide){modal.hidden=false;sheet.className='sheet'+(wide?' wide':'');if(town)town.keys.clear()}
-function hide(){modal.hidden=true;sheet.innerHTML='';if(tts)try{speechSynthesis.cancel()}catch(e){}clearInterval(EXR.tid);EXR.on=false;renderTown();hud();if(view==='belajar')renderLearn();if(view==='ujian')renderExams()}
+function hide(){modal.hidden=true;sheet.innerHTML='';if(window.BICARA)BICARA.diam();if(tts)try{speechSynthesis.cancel()}catch(e){}clearInterval(EXR.tid);EXR.on=false;renderTown();hud();if(view==='belajar')renderLearn();if(view==='ujian')renderExams()}
 function openScene(p){
  const pool=Q[p.id][S.lvl],items=shuffle(shuffle(pool.filter(q=>q.o)).slice(0,4)).concat(shuffle(pool.filter(q=>q.s))[0]);
  show();
@@ -326,7 +327,7 @@ function exQ(){
   clearInterval(EXR.tid);endSec()};
  sheet.querySelectorAll('.qn').forEach(b=>b.onclick=()=>{EXR.qi=+b.dataset.q;exQ()});
  const f=sheet.querySelector('.opt[aria-pressed="true"]')||sheet.querySelector('.opt')||gi||wr||$('next');if(f)f.focus()}
-function endSec(){if(tts)try{speechSynthesis.cancel()}catch(e){}if(EXR.si<EXR.secs.length-1){EXR.si++;exIntro()}else exDone()}
+function endSec(){if(window.BICARA)BICARA.diam();if(tts)try{speechSynthesis.cancel()}catch(e){}if(EXR.si<EXR.secs.length-1){EXR.si++;exIntro()}else exDone()}
 const norm=v=>String(v||'').toLowerCase().replace(/[£$.,]/g,'').replace(/\s+/g,' ').trim();
 function isRight(it,v){if(v==null||v==='')return false;if(it.k==='err')return v===it.a;if(it.k==='mc')return v===it.cor;if(it.k==='gap')return it.g.includes(norm(v));return false}
 function scoreOf(ex,res){

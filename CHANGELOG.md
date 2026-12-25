@@ -2,6 +2,13 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v2.6.1 · 2026-12-25 · Suara yang lebih hidup
+- Semua ruang sekarang memilih suara perempuan yang alami kalau perangkatnya punya, misalnya Google Bahasa Indonesia di Chrome. Sebelumnya selalu memakai suara bawaan yang kaku.
+- Suara Indonesia dibacakan sedikit lebih cepat dan ceria.
+- Kelas Buddy memakai suara alami itu juga. Klip MP3 lama tetap ada sebagai cadangan.
+- Kalau internet mati atau suara online macet, aplikasi pindah sendiri ke suara bawaan perangkat.
+- Penjelasan panjang dibacakan per kalimat supaya tidak berhenti di tengah.
+
 ## v2.6.0 · 2026-12-25 · Bawa progres ke perangkat lain
 - **Simpan progres**: semua progres bisa disimpan jadi file atau kode, lalu dibuka di HP atau browser lain. Tautannya ada di bawah lobi. Tidak perlu akun, dan isinya tanpa nama.
 - **Digabung, bukan ditimpa**: nilai terbaik dari kedua perangkat yang dipakai. Penggabungan bisa dibatalkan.
