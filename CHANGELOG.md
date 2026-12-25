@@ -2,6 +2,14 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v2.5.0 · 2026-12-25 · Komputer untuk SD
+- **Pelajaran Komputer** di ruang Kiddy: 36 materi bergambar untuk kelas 1–2, 3–4, dan 5–6, dengan teori, praktik, latihan soal, mini-test, dan check-in harian.
+- **Praktik langsung**: mouse (klik, klik dua kali, klik kanan, seret, gulir), touchpad (satu jari, dua jari, cubit), mengenal keyboard, jendela dan folder, menyimpan file, piksel, pintasan, merapikan tulisan, tabel hitung, kata sandi, robot, biner, dan melatih mesin.
+- **Mengetik bertahap** dari huruf, kata, huruf besar, angka, kalimat, sampai paragraf. Tombol berwarna menunjukkan jari yang dipakai. Mini-test keterampilan memakai batas waktu.
+- **Balap ketik**: lomba melawan enam hewan, dari siput (5 kata per menit) sampai singa (30), dengan bacaan kata, kalimat, atau paragraf. Rekor tersimpan.
+- Bisa dipakai tanpa keyboard: tombol dan touchpad tiruan muncul di layar.
+- Progres lama tidak berubah. Rekor Balap ketik memakai kunci baru.
+
 ## v2.4.2 · 2026-12-25
 - Baju tokoh anak di Pre-school tidak lagi sewarna dengan latarnya.
 
