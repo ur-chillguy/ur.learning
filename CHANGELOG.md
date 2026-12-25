@@ -2,6 +2,10 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v2.5.2 · 2026-12-25
+- Game Rakit Atom bisa dimainkan lagi. Proton, neutron, dan elektron yang ditarik sekarang masuk ke atomnya.
+- Tes game sekarang meniru cara kerja mesin aslinya, jadi kesalahan seperti ini langsung ketahuan.
+
 ## v2.5.1 · 2026-12-25
 - Lobi tidak lagi berantakan setelah keluar dari Pre-school. Gaya Pre-school sekarang hanya hidup di ruangnya sendiri.
 - Daftar materi yang terkunci juga kembali rapi setelah keluar dari Pre-school.
