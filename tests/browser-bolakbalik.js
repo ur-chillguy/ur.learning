@@ -2,8 +2,8 @@
    Menangkap gaya satu ruang yang bocor ke ruang lain. Sudut h1 dilewati karena berubah saat judul mendapat fokus. Loaded only by a disposable local test harness. */
 (async()=>{
  const out=document.getElementById('result'),q=new URLSearchParams(location.search),W=+q.get('w')||1280,tidur=t=>new Promise(r=>setTimeout(r,t));
- const RUTE=['','#/pra','#/kiddy','#/sekolah','#/bahasa','#/tempat','#/pra/5/a','#/pra/5/a/6/1','#/main','#/main/anak','#/main/sekolah','#/komputer/mulai','#/komputer/balap/kata','#/komputer/mulai/ko9','#/math/tk','#/math/sd','#/science/sd','#/arab','#/jepang','#/mandarin'];
- const KOTOR=['#/pra','#/pra/5/a','#/pra/5/a/6/1','#/komputer/balap/kata','#/komputer/mulai/ko9','#/math/tk','#/science/sd','#/jepang','#/kiddy'];
+ const RUTE=['','#/pra','#/kiddy','#/sekolah','#/bahasa','#/tempat','#/pra/5/a','#/pra/5/a/6/1','#/main','#/main/anak','#/main/sekolah','#/komputer/mulai','#/komputer/balap/kata','#/komputer/mulai/ko9','#/math/tk','#/math/sd','#/science/sd','#/arab','#/jepang','#/mandarin','#/progres'];
+ const KOTOR=['#/pra','#/pra/5/a','#/pra/5/a/6/1','#/komputer/balap/kata','#/komputer/mulai/ko9','#/math/tk','#/science/sd','#/jepang','#/kiddy','#/progres'];
  const SIFAT=['display','position','paddingTop','paddingRight','paddingBottom','paddingLeft','marginTop','backgroundColor','backgroundImage','color','fontSize','fontWeight','gridTemplateColumns','flexDirection','alignItems','gap','borderRadius','borderTopWidth','textAlign','overflowX','minHeight','maxWidth'];
  const buka=u=>new Promise((ok,no)=>{const f=document.createElement('iframe');f.width=W;f.height=900;const t=setTimeout(()=>no(Error('timeout '+u)),15000);f.onload=()=>{clearTimeout(t);ok(f)};f.src='./index.html'+u;document.body.appendChild(f)});
  const tenang=async f=>{let a=-1,s=0;for(let i=0;i<60&&s<4;i++){await tidur(80);const n=f.contentDocument.body.innerHTML.length;s=Math.abs(n-a)<40?s+1:0;a=n}};
