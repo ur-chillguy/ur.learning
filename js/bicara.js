@@ -1,0 +1,69 @@
+/* Pemilih suara bersama untuk semua halaman. Mengutamakan suara perempuan yang alami (Google, Natural, Neural),
+   lalu kembali ke suara bawaan perangkat kalau sedang luring atau suara daringnya gagal mulai. */
+window.BICARA=(()=>{
+const S=window.speechSynthesis,ada=!!S&&'SpeechSynthesisUtterance' in window;
+const ALAMI=/google|natural|online|neural|premium|enhanced|siri/i;
+const CEWE=/female|us english|perempuan|wanita|gadis|damayanti|siti|zira|aria|jenny|ana\b|ava\b|emma|michelle|samantha|susan|karen|moira|tessa|sonia|libby|sunhi|sun-hi|heami|yuna|nanami|haruka|ayumi|kyoko|xiaoxiao|xiaoyi|huihui|yaoyao|tingting|ting-ting|zariyah|salma|laila|hoda/i;
+const COWO=/\bmale|andika|ardi|david|mark\b|guy\b|daniel|alex\b|fred|george|ryan|james|brian|andrew|christopher|eric|roger|steffan|injoon|hyunsu|keita|ichiro|yunxi|yunyang|yunjian|kangkang|hamed|shakir|naayf|maged/i;
+const LUCU=/eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|espeak/i;
+const HP=/android|iphone|ipad/i.test((window.navigator&&navigator.userAgent)||'');
+let mati=0,op=0,jaga=0,putus=null;const hidup=[];
+const norma=l=>String(l||'').replace('_','-').toLowerCase();
+const daftar=()=>{if(!ada)return [];try{return S.getVoices()||[]}catch(_){return []}};
+const daring=()=>(!window.navigator||navigator.onLine!==false)&&Date.now()>mati;
+const jenis=v=>CEWE.test(v.name)?'p':COWO.test(v.name)?'l':'';
+/* o.pria: cari suara laki-laki (dialog Inggris). o.lokal: hanya suara bawaan perangkat. */
+function pilih(lang,o={}){
+ const L=norma(lang),net=daring()&&!o.lokal;let best=null,top=-1e9;
+ for(const v of daftar()){
+  const l=norma(v.lang);if(l.slice(0,2)!==L.slice(0,2)||(v.localService===false&&!net))continue;
+  const j=jenis(v),n=(l===L?20:0)+(ALAMI.test(v.name)?30:0)+(j?(j==='l')===!!o.pria?25:-25:0)+(v.localService===false?2:0)-(LUCU.test(v.name)?80:0);
+  if(n>top){top=n;best=v}
+ }
+ return best;
+}
+/* Benar kalau perangkat punya suara yang lebih enak daripada klip MP3 lama. */
+const bagus=lang=>{const v=pilih(lang);return !!v&&!LUCU.test(v.name)&&(ALAMI.test(v.name)||HP)};
+/* Suara daring berhenti sendiri pada teks panjang, jadi dibacakan per kalimat. */
+function potong(t){
+ const out=[];let b='';
+ for(const k of String(t).replace(/\s+/g,' ').trim().match(/[^.!?…]+(?:[.!?…]+(?=\s|$)|[.!?…]|$)+\s*/g)||[]){
+  if(b&&(b+k).length>150){out.push(b.trim());b=''}b+=k;
+  while(b.length>190){let i=b.lastIndexOf(', ',180);if(i<60)i=b.lastIndexOf(' ',180);if(i<1)i=180;out.push(b.slice(0,i+1).trim());b=b.slice(i+1)}
+ }
+ if(b.trim())out.push(b.trim());return out;
+}
+const diam=()=>{const p=putus;putus=null;if(p)setTimeout(p,0);op++;clearTimeout(jaga);hidup.length=0;if(ada)try{S.cancel()}catch(_){}};
+/* isi: [{t:teks, l:bahasa, r:laju, n:nada, pria}] · o: {selesai, gagal, putus (dihentikan sebelum habis)} */
+function putar(isi,o={}){
+ const gagal=o.gagal||(()=>{}),selesai=o.selesai||(()=>{});
+ if(!ada){gagal();return false}
+ diam();const id=op,q=isi.flatMap(x=>potong(x.t).map(t=>({...x,t})));
+ if(!q.length){selesai();return true}
+ const punya=daftar().length;if(punya&&q.some(x=>!pilih(x.l,x))){gagal();return false}
+ let i=0;putus=o.putus||null;
+ const main=lokal=>{
+  if(id!==op)return;if(i>=q.length){hidup.length=0;putus=null;selesai();return}
+  const x=q[i],v=pilih(x.l,{pria:x.pria,lokal}),net=!!v&&v.localService===false;
+  if(punya&&!v){op++;gagal();return}
+  let usai=false;
+  const lanjut=()=>{if(usai||id!==op)return;usai=true;clearTimeout(jaga);i++;main(lokal)};
+  const jatuh=()=>{if(usai||id!==op)return;usai=true;clearTimeout(jaga);
+   if(net){mati=Date.now()+60000;try{S.cancel()}catch(_){}main(true)}else{op++;gagal()}};
+  try{
+   const u=new window.SpeechSynthesisUtterance(x.t);hidup.push(u);
+   u.lang=x.l;u.rate=x.r||.95;u.volume=1;u.pitch=x.n||1;if(v)u.voice=v;
+   u.onstart=()=>clearTimeout(jaga);u.onend=lanjut;
+   u.onerror=e=>{if(e&&(e.error==='canceled'||e.error==='interrupted')){if(!usai&&id===op){usai=true;clearTimeout(jaga);op++}return}jatuh()};
+   clearTimeout(jaga);if(net)jaga=setTimeout(jatuh,3500);
+   if(S.paused)S.resume();S.speak(u);
+  }catch(_){jatuh()}
+ };
+ main(false);return true;
+}
+/* Nada sedikit dinaikkan supaya ceria; suara laki-laki dibiarkan apa adanya karena jadi aneh kalau dinaikkan. */
+const ceria=l=>{const v=pilih(l);return v&&jenis(v)==='l'?1:1.12};
+const ucap=(t,l='id-ID',o={})=>putar([{t,l,r:o.r||.95,n:o.n||ceria(l)}],o);
+daftar();
+return {ada,pilih,bagus,potong,putar,ucap,diam};
+})();

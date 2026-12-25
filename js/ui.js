@@ -21,16 +21,12 @@ const sfx={pop:()=>tone(rnd(420,560),.09,'sine',.2,900),tap:()=>tone(300,.05,'tr
 const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(_){}};
 /* ---- suara baca ---- */
 const tts='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
-const voice=lang=>{if(!tts)return null;const p=lang.slice(0,2).toLowerCase();const vs=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(p));return vs.find(v=>v.localService&&v.lang.replace('_','-')===lang)||vs.find(v=>v.localService)||vs[0]||null};
-if(tts)try{speechSynthesis.getVoices()}catch(_){}
-let live=null;
+const voice=lang=>window.BICARA?BICARA.pilih(lang):null;
 function speak(text,lang='id-ID',fail=()=>{}){
- if(!tts){fail();return false}
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text),v=voice(lang);live=u;
-  if(!v&&speechSynthesis.getVoices().length){fail();return false}
-  u.lang=lang;u.rate=.84;if(v)u.voice=v;u.onerror=e=>{if(e.error!=='canceled'&&e.error!=='interrupted')fail()};speechSynthesis.speak(u);return true}catch(_){fail();return false}
+ if(!tts||!window.BICARA){fail();return false}
+ return BICARA.ucap(text,lang,{r:lang.startsWith('id')?.96:.84,gagal:fail});
 }
-const hush=()=>{if(tts)try{speechSynthesis.cancel()}catch(_){}};
+const hush=()=>{if(window.BICARA)BICARA.diam()};
 /* ---- kertas warna saat berhasil ---- */
 const COL=['#ff5a43','#ffc533','#2b6bff','#12a77a','#ff8fb1','#7a52f4'];
 function confetti(n=70){
