@@ -1,13 +1,14 @@
 /* Beranda, alamat #/..., dan pemuatan modul seperlunya. */
 if(window.KK&&KK.ui&&KK.renderCourse&&KK.startGame){
-const U=KK.ui,VER='2.5.0',$=s=>document.querySelector(s),home=$('#home'),view=$('#view');
+const U=KK.ui,VER='2.5.1',$=s=>document.querySelector(s),home=$('#home'),view=$('#view');
 const FILES={pra:['kids-data','gambar','pra','pra-taman','pra-data'],play:['kids-data','gambar','play-1','play-2','play-3','play-4','play-5','play-6','play-7'],math:['kids-data','gambar','math','math-b','gambar-math'],komputer:['kids-data','gambar','komputer-lab','komputer-ketik','komputer','komputer-b','gambar-komputer'],science:['kids-data','gambar','sains-a','sains-b','sains-c','sains-d','gambar-sains'],arab:['kids-data','gambar','lang-ar','langplus','gambar-bahasa'],mandarin:['kids-data','gambar','lang-zh','langplus','gambar-bahasa'],jepang:['kids-data','gambar','lang-ja','langplus','gambar-bahasa'],jelajah:['suara','jelajah','jelajah-langit','jelajah-satwa','jelajah-laut','jelajah-darat','jelajah-kota','jelajah-anatomi','jelajah-tubuh','jelajah-badan','jelajah-satwa2','jelajah-tanaman','jelajah-kota2','jelajah-dunia','jelajah-mikro','jelajah-mikro2','jelajah-mikro3','jelajah-mikro4']};
 /* three.js: APK membawa salinannya sendiri, web memakai CDN yang sama dengan kota English. */
 const three=()=>window.THREE?Promise.resolve():loads.three=loads.three||new Promise((ok,no)=>{const s=document.createElement('script');s.src=location.hostname==='appassets.androidplatform.net'?'js/three.min.js':'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';const f=()=>{delete loads.three;s.remove();no(Error('three'))};s.onload=()=>window.THREE?ok():f();s.onerror=f;document.head.appendChild(s)});
 const loads={};
 /* APK lama mengirim isi kosong untuk berkas yang belum pernah diunduh, jadi hasilnya diperiksa, bukan hanya onload. */
 const load=f=>loads[f]=loads[f]||new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/'+f+'.js?v='+VER;s.onload=ok;s.onerror=()=>{delete loads[f];s.remove();no(Error(f))};document.head.appendChild(s)});KK.load=load;
-const need=async(k,has,min=has)=>{if(has())return;for(const f of FILES[k])await load(f);if(!has()){for(const f of FILES[k])delete loads[f];if(!min())throw Error('kosong '+k)}};
+/* langplus dipakai tiga bahasa dan hanya mengisi bahasa yang sudah ada, jadi dijalankan lagi untuk tiap bahasa */
+const need=async(k,has,min=has)=>{if(has())return;for(const f of FILES[k]){if(f==='langplus')delete loads[f];await load(f)}if(!has()){for(const f of FILES[k])delete loads[f];if(!min())throw Error('kosong '+k)}};
 /* Kalau sebagian berkas game belum terunduh, game yang sudah ada tetap bisa dimainkan. */
 const ready=()=>KK.GAMES.filter(g=>KK.G.list[g.id]),gamesReady=()=>ready().length===KK.GAMES.length,someGames=()=>ready().length>7;
 const star=n=>n?'<span class="st" aria-label="'+n+' bintang">'+'★'.repeat(n)+'</span>':'';
@@ -25,19 +26,21 @@ function hub(u){
 }
 function homeInfo(){const l=U.pref.v.last,c=$('#cont');if(l&&/^#\/(pra\/\d\/[abc]|[a-z]+\/[a-z]+\/\d+)$/.test(l.h||'')){c.href=l.h;c.textContent='Lanjutkan '+l.t;c.hidden=false}}
 const ingat=(h,t)=>{U.pref.v.last={h,t};U.pref.save()},ruang=k=>{if(U.pref.v.room!==k){U.pref.v.room=k;U.pref.save()}};
+/* gaya Pre-school hanya hidup di ruangnya, supaya tidak menimpa lobi dan ruang lain */
+const gayaPra=on=>document.querySelectorAll('.gaya-pra').forEach(s=>s.media=on?'all':'not all');
 async function route(){
  const t=++token,p=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean),k=p[0];
- if(k!=='jelajah'&&KK.J)KK.J.close();if(KK.pra)KK.pra.stop();KK.labStop();KK.stopGame();U.hush();const R=KK.lobi.ada(k),known=R||k==='main'||FILES[k]&&k!=='play';
+ if(k!=='jelajah'&&KK.J)KK.J.close();if(KK.pra)KK.pra.stop();if(k!=='pra')gayaPra(false);KK.labStop();KK.stopGame();U.hush();const R=KK.lobi.ada(k),known=R||k==='main'||FILES[k]&&k!=='play';
  home.hidden=known;view.hidden=!known;view.onclick=null;
  if(!known){view.innerHTML='';balls.stop();homeInfo();document.title='ur.learning: belajar sambil main';scrollTo(0,0);return}
  balls.stop();if(k!=='jelajah'&&k!=='pra'&&!(k==='main'&&KK.GAMES.some(g=>g.id===p[1])))KK.asal=location.hash;
  if(R){ruang(k);document.title=KK.lobi.buka(view,k,{game:()=>need('play',gamesReady,someGames).then(ready),kartu:card,thumbs})+' · ur.learning';const b=$('#balls');if(b)balls.start(b);scrollTo(0,0);view.querySelector('h1').focus({preventScroll:true});return}
  try{
-  const has=k==='main'?gamesReady:k==='jelajah'?()=>!!(window.THREE&&KK.J&&['surya','laut','hutan','kota','tubuh'].every(x=>KK.J.DEF[x])):k==='pra'?()=>!!(KK.pra&&KK.PRA):()=>!!(KK.C&&KK.C[k]);
+  const has=k==='main'?gamesReady:k==='jelajah'?()=>!!(window.THREE&&KK.J&&['surya','laut','hutan','kota','tubuh'].every(x=>KK.J.DEF[x])):k==='pra'?()=>!!(KK.pra&&KK.PRA):()=>!!(KK.C&&KK.C[k]&&(!FILES[k].includes('langplus')||KK.C[k].levels.some(l=>l.id==='terapan')));
   if(!has())view.innerHTML='<div class="load" role="status"><p>Menyiapkan…</p></div>';
   if(k==='jelajah')await three();
-  await need(k==='main'?'play':k,has,k==='main'?someGames:has);if(t!==token)return;
-  if(k==='pra'){if(/^[456]$/.test(p[1])&&/^[abc]$/.test(p[2]))ingat('#/pra/'+p[1]+'/'+p[2],'Pre-school '+p[1]+' tahun');document.title=KK.pra.open(view,p.slice(1))+' · ur.learning';scrollTo(0,0);const h=view.querySelector('h1');if(h)h.focus({preventScroll:true});return}
+  await need(k==='main'?'play':k,has,k==='main'?someGames:()=>has()||!!(KK.C&&KK.C[k]));if(t!==token)return;
+  if(k==='pra'){gayaPra(true);if(/^[456]$/.test(p[1])&&/^[abc]$/.test(p[2]))ingat('#/pra/'+p[1]+'/'+p[2],'Pre-school '+p[1]+' tahun');document.title=KK.pra.open(view,p.slice(1))+' · ur.learning';scrollTo(0,0);const h=view.querySelector('h1');if(h)h.focus({preventScroll:true});return}
   if(k==='jelajah'){await KK.J.open(view,p.slice(1));return}
   if(k==='main'){const g=ready().find(x=>x.id===p[1]);if(g){document.title=g.t+' · ur.learning';KK.startGame(view,g.id);return}document.title='Ruang Main · ur.learning';hub(p[1])}
   else{KK.renderCourse(view,k,p.slice(1));const h=view.querySelector('.lesson h1');document.title=KK.C[k].title+' · ur.learning';if(h)ingat('#/'+p.join('/'),KK.C[k].title);ruang(k==='komputer'?'kiddy':/math|science/.test(k)?/^(smp|sma)$/.test(p[1]||view.querySelector('.seg [aria-current]')?.getAttribute('href')?.split('/').pop())?'sekolah':'kiddy':'bahasa')}

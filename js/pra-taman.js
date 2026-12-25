@@ -48,7 +48,7 @@ const buka=(el,D)=>{
   const a=e.target.closest('.ag');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;
   e.preventDefault();if(a.classList.contains('lompat'))return;a.classList.add('lompat');U.sfx.ok();setTimeout(()=>{if(a.isConnected)location.hash=a.getAttribute('href')},matchMedia('(prefers-reduced-motion:reduce)').matches?0:430)});
 };
-const css=document.createElement('style');css.textContent=`
+const css=document.createElement('style');css.className='gaya-pra';css.media='not all';css.textContent=`
 .tmn{--rpt:#a5df7d;background:#bfe8ff;overflow:hidden;min-height:100vh;display:flex;flex-direction:column}
 .lgt{position:relative;padding-top:16px;min-height:270px}.lgt .wrap{position:relative;z-index:2;pointer-events:none}.lgt .wrap a{pointer-events:auto}.tmn h1{font-size:clamp(50px,8vw,96px);font-weight:850;letter-spacing:-.05em;line-height:1;margin-top:16px}.tmn .led{font-size:21px;margin-top:8px;max-width:17em}.lgt .btn{margin-top:14px}
 .bd{position:absolute;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}.bd svg{display:block;width:100%;height:auto;overflow:visible}.bd:active svg{transform:scale(.94)}

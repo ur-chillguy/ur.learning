@@ -2,6 +2,13 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v2.5.1 · 2026-12-25
+- Lobi tidak lagi berantakan setelah keluar dari Pre-school. Gaya Pre-school sekarang hanya hidup di ruangnya sendiri.
+- Daftar materi yang terkunci juga kembali rapi setelah keluar dari Pre-school.
+- Level Terapan di Arab, Mandarin, dan Jepang tidak lagi hilang saat membuka bahasa kedua.
+- Kotak soal susun kata di Pre-school tidak lagi memakai latar milik ruang Sekolah.
+- Tes baru membandingkan tiap halaman sebelum dan sesudah keluar-masuk ruang lain.
+
 ## v2.5.0 · 2026-12-25 · Komputer untuk SD
 - **Pelajaran Komputer** di ruang Kiddy: 36 materi bergambar untuk kelas 1–2, 3–4, dan 5–6, dengan teori, praktik, latihan soal, mini-test, dan check-in harian.
 - **Praktik langsung**: mouse (klik, klik dua kali, klik kanan, seret, gulir), touchpad (satu jari, dua jari, cubit), mengenal keyboard, jendela dan folder, menyimpan file, piksel, pintasan, merapikan tulisan, tabel hitung, kata sandi, robot, biner, dan melatih mesin.
