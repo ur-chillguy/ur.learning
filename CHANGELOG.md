@@ -2,6 +2,13 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v2.6.0 · 2026-12-25 · Bawa progres ke perangkat lain
+- **Simpan progres**: semua progres bisa disimpan jadi file atau kode, lalu dibuka di HP atau browser lain. Tautannya ada di bawah lobi. Tidak perlu akun, dan isinya tanpa nama.
+- **Digabung, bukan ditimpa**: nilai terbaik dari kedua perangkat yang dipakai. Penggabungan bisa dibatalkan.
+- Di APK, progres dipindah dengan kode salin-tempel.
+- Tautan ur.learning sekarang punya gambar dan keterangan saat dibagikan di chat atau media sosial.
+- Progres lama tidak berubah.
+
 ## v2.5.2 · 2026-12-25
 - Game Rakit Atom bisa dimainkan lagi. Proton, neutron, dan elektron yang ditarik sekarang masuk ke atomnya.
 - Tes game sekarang meniru cara kerja mesin aslinya, jadi kesalahan seperti ini langsung ketahuan.

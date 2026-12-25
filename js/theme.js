@@ -51,3 +51,5 @@ button:focus-visible{outline-color:#2b6bff;outline-offset:2px}
 }[page];
 if(css){const s=document.createElement('style');s.textContent=css;document.head.append(s)}
 })();
+/* Setelah progres digabung atau dibatalkan di tab lain, halaman ini dimuat ulang supaya tidak menulis data lamanya. */
+(()=>{if(!window.addEventListener)return;const K="ur.learning-sebelum-v1",b=()=>{try{return localStorage.getItem(K)}catch(_){return null}},a=b(),c=()=>{if(b()!==a)location.reload()};window.addEventListener("storage",e=>{if(e.key===K)c()});window.addEventListener("pageshow",e=>{if(e.persisted)c()})})();

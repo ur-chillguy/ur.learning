@@ -17,4 +17,4 @@ for(const c of Object.values(KK.C)){const ids=new Set();for(const u of T.units(c
  T.rec(c.id).last=[...T.rec(c.id).last,u.id].slice(-7);const k=T.checkin(c);if(k.length<10||k.length>15)E('ci',u.id,k.length)}}
 console.log({units:nu,authored:nq,bad,courses:Object.fromEntries(Object.values(KK.C).map(c=>[c.id,c.levels.map(l=>l.id+':'+l.units.length).join(' ')]))});
 if(bad)process.exit(1);
-require('child_process').execFileSync(process.execPath,[require('path').join(__dirname,'komputer.js')],{stdio:'inherit'});
+for(const f of ['komputer.js','cadangan.js'])require('child_process').execFileSync(process.execPath,[require('path').join(__dirname,f)],{stdio:'inherit'});

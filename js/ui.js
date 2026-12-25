@@ -42,3 +42,5 @@ function confetti(n=70){
 const dkey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 return {esc,mix,rnd,pick,store,calm,sfx,buzz,speak,hush,voice,tts,confetti,dkey,pref,COL,tone};
 })();
+/* Setelah progres digabung atau dibatalkan di tab lain, halaman ini dimuat ulang supaya tidak menulis data lamanya. */
+(()=>{if(!window.addEventListener)return;const K="ur.learning-sebelum-v1",b=()=>{try{return localStorage.getItem(K)}catch(_){return null}},a=b(),c=()=>{if(b()!==a)location.reload()};window.addEventListener("storage",e=>{if(e.key===K)c()});window.addEventListener("pageshow",e=>{if(e.persisted)c()})})();
