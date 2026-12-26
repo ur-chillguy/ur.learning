@@ -2,6 +2,12 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v2.7.1 · 2026-12-26 · Suara tidak lagi dicegat pengunduh
+- Rekaman suara tidak lagi memunculkan jendela unduhan dari Internet Download Manager dan aplikasi sejenis.
+- Suara baru sekarang ikut di dalam **APK** dan tetap berbunyi tanpa internet.
+- APK baru cukup satu macam: isinya dibawa di dalam aplikasi, lalu diperbarui sendiri saat ada internet. Aplikasi ini terpasang di samping APK lama, jadi progres di APK lama tidak tersentuh. Pindahkan progresnya lewat **Simpan progres**.
+- Progres lama tidak berubah.
+
 ## v2.7.0 · 2026-12-25 · Suara cewek yang ceria untuk anak
 - Semua petunjuk, cerita, pujian, huruf, dan angka di **Pre-school** sekarang memakai rekaman suara AI perempuan yang ceria. Bunyinya sama di semua browser, jadi tidak lagi tergantung suara bawaan perangkat.
 - Kata bahasa Inggris di **Kelas Buddy** direkam ulang dengan suara yang sama, menggantikan klip lama yang seperti robot.

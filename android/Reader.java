@@ -10,16 +10,36 @@ import java.io.*;
 public final class Reader extends Activity {
  private WebView web;
  private static final String ORIGIN="https://appassets.androidplatform.net/";
- private static final boolean SYNC=false;
+ /* versi web yang dibawa di dalam APK, diisi oleh build.sh */
+ private static final String VERSI="0";
  private static final String SITE="https://ur-chillguy.github.io/ur.learning/";
  private volatile boolean disconnected=false;
  private boolean page(String path){
   return path!=null&&path.matches("/(index|english|korean|kids)[.]html|/");
  }
+ /* Benar kalau halaman di web lebih tua daripada yang dibawa APK; saat itu yang dipakai salinan di APK. */
+ private static boolean lama(String html){
+  java.util.regex.Matcher m=java.util.regex.Pattern.compile("[?]v=([0-9]+)[.]([0-9]+)[.]([0-9]+)").matcher(html);
+  if(!m.find())return true;
+  String[] v=VERSI.split("[.]");
+  for(int i=0;i<3;i++){int a=Integer.parseInt(m.group(i+1)),b=Integer.parseInt(v[i]);if(a!=b)return a<b;}
+  return false;
+ }
+ /* Setelah APK diperbarui, salinan web lama dibuang supaya tidak menutupi isi APK yang lebih baru. Progres tidak tersentuh. */
+ private void segarkan(){
+  android.content.SharedPreferences app=getSharedPreferences("app",0);
+  if(VERSI.equals(app.getString("versi","")))return;
+  for(File dir:new File[]{getFilesDir(),new File(getFilesDir(),"js")}){
+   File[] isi=dir.listFiles();
+   if(isi!=null)for(File f:isi)if(f.isFile()&&(f.getName().endsWith(".html")||f.getName().endsWith(".js")||f.getName().endsWith(".tmp")))f.delete();
+  }
+  getSharedPreferences("versions",0).edit().clear().apply();
+  app.edit().putString("versi",VERSI).apply();
+ }
  private InputStream content(String path)throws IOException{
   String name=path.substring(1);
   if(name.length()==0)name="index.html";
-  if(!SYNC||name.equals("js/three.min.js")||name.startsWith("audio/"))return getAssets().open(name);
+  if(name.equals("js/three.min.js"))return getAssets().open(name);
   File file=new File(getFilesDir(),name);
   if(!disconnected){
    java.net.HttpURLConnection conn=(java.net.HttpURLConnection)new java.net.URL(SITE+name).openConnection();
@@ -43,6 +63,7 @@ public final class Reader extends Activity {
      }
      if(bytes.size()<10)throw new IOException("Incomplete content");
      byte[] data=bytes.toByteArray();
+     if(name.endsWith(".html")&&lama(new String(data,"UTF-8")))throw new IOException("Older than the bundled copy");
      if(name.equals("english.html")||name.equals("js/kids.js"))data=new String(data,"UTF-8").replace("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js","js/three.min.js").replace("window.print()","window.alert(\"print-sheet\")").getBytes("UTF-8");
      File dir=file.getParentFile();dir.mkdirs();
      File tmp=File.createTempFile("web", ".tmp",dir);
@@ -57,6 +78,7 @@ public final class Reader extends Activity {
  }
  @Override public void onCreate(Bundle state){
   super.onCreate(state);
+  segarkan();
   FrameLayout frame=new FrameLayout(this);
   web=new WebView(this);
   frame.addView(web);
@@ -78,10 +100,9 @@ public final class Reader extends Activity {
    }
    @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest req){
     String path=req.getUrl().getPath();
-    if(req.getUrl().toString().startsWith(ORIGIN)&&path!=null&&(page(path)||path.matches("/(js/[a-zA-Z0-9_-]+[.]js|js/three[.]min[.]js|audio/kids/[a-z0-9-]+[.]mp3)"))){
+    if(req.getUrl().toString().startsWith(ORIGIN)&&path!=null&&(page(path)||path.matches("/(js/[a-zA-Z0-9_-]+[.]js|js/three[.]min[.]js)"))){
      if(req.isForMainFrame())disconnected=false;
-     boolean mp3=path.endsWith(".mp3");
-     try{return new WebResourceResponse(mp3?"audio/mpeg":path.endsWith(".js")?"application/javascript":"text/html",mp3?null:"UTF-8",content(path));}
+     try{return new WebResourceResponse(path.endsWith(".js")?"application/javascript":"text/html","UTF-8",content(path));}
      catch(IOException ignored){}
     }
     return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));

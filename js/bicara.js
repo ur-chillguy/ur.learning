@@ -64,29 +64,35 @@ function putar(isi,o={}){
 /* Nada sedikit dinaikkan supaya ceria; suara laki-laki dibiarkan apa adanya karena jadi aneh kalau dinaikkan. */
 const ceria=l=>{const v=pilih(l);return v&&jenis(v)==='l'?1:1.12};
 const ucap=(t,l='id-ID',o={})=>putar([{t,l,r:o.r||.95,n:o.n||ceria(l)}],o);
-/* ---- rekaman suara AI yang ikut di dalam aplikasi (daftarnya di rekaman.js), jadi sama di semua perangkat dan jalan di APK ---- */
-const VR='2.7.0',alamat=k=>'audio/kids/'+k+'.mp3?v='+VR;
-/* nama berkas panjang dipotong dan diberi kode, supaya tidak melewati batas panjang alamat di Windows */
+/* ---- rekaman suara AI yang ikut di dalam aplikasi, jadi sama di semua perangkat dan jalan di APK. Daftarnya di rekaman.js,
+   isinya di rekaman-N.js dan bukan .mp3, karena pengunduh seperti IDM mencegat setiap permintaan .mp3 ---- */
+const VR='2.7.1',isi={},paket={};
+/* nama panjang dipotong dan diberi kode, supaya tidak melewati batas panjang alamat di Windows */
 const ringkas=k=>{if(k.length<=44)return k;let h=0;for(const c of k)h=h*31+c.charCodeAt(0)>>>0;return k.slice(0,36)+'-'+h.toString(36)};
 const nama=(t,l)=>{const s=String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),k=ringkas((norma(l).slice(0,2)==='id'?'id-':'')+s);return s&&window.REKAMAN&&window.REKAMAN.has(k)?k:''};
+const pak=o=>{Object.assign(isi,o)};
+/* APK mengirim isi kosong untuk berkas yang tidak ada, jadi isinya yang diperiksa, bukan hanya onload. */
+const ambil=k=>{if(isi[k])return Promise.resolve();const n=window.REKAMAN.get(k);
+ return paket[n]=paket[n]||new Promise((ok,no)=>{const s=document.createElement('script'),f=()=>{delete paket[n];s.remove();no(Error('rekaman '+n))};
+  s.src='js/rekaman-'+n+'.js?v='+VR;s.async=true;s.onload=()=>isi[k]?ok():f();s.onerror=f;document.head.appendChild(s)})};
 /* Putar rekaman kalau ada. Kalau tidak ada, gagal dimuat, atau macet, dibacakan suara perangkat. */
 function klip(t,l='id-ID',o={}){
  const k=nama(t,l);if(!k||typeof window.Audio!=='function')return ucap(t,l,o);
  diam();const id=op,batal=()=>{if(id===op)ucap(t,l,o)};
- try{
+ const main=()=>{if(id!==op)return;try{
   const a=pita||(pita=new window.Audio());
   a.onplaying=()=>{if(id===op)clearTimeout(jaga)};a.onended=()=>{if(id===op){clearTimeout(jaga);if(o.selesai)o.selesai()}};a.onerror=batal;
-  a.src=alamat(k);jaga=setTimeout(batal,4000);const p=a.play();if(p&&p.catch)p.catch(batal);
- }catch(_){batal()}
+  a.src='data:audio/mpeg;base64,'+isi[k];const p=a.play();if(p&&p.catch)p.catch(batal);
+ }catch(_){batal()}};
+ jaga=setTimeout(batal,4000);if(isi[k])main();else ambil(k).then(main,batal);
  return true;
 }
 /* Ambil rekaman lebih dulu supaya langsung bunyi saat diketuk. */
-const sudah=new Set();
-const siap=(isi,l='id-ID')=>{if(typeof window.fetch!=='function'||window.navigator&&navigator.connection&&navigator.connection.saveData)return;
- for(const t of isi){const k=nama(t,l);if(!k||sudah.has(k))continue;sudah.add(k);window.fetch(alamat(k),{priority:'low'}).then(r=>r.ok&&r.arrayBuffer()).catch(()=>sudah.delete(k))}};
+const siap=(teks,l='id-ID')=>{if(!window.document||window.navigator&&navigator.connection&&navigator.connection.saveData)return;
+ for(const t of teks){const k=nama(t,l);if(k)ambil(k).catch(()=>{})}};
 /* iPhone dan iPad baru mengizinkan suara otomatis setelah pemutarnya dipakai sekali lewat sentuhan. */
 if(window.document&&window.navigator&&(/iphone|ipad/i.test(navigator.userAgent)||/macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1))
  document.addEventListener('click',()=>{if(pita)return;try{pita=new window.Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');const p=pita.play();if(p&&p.catch)p.catch(()=>{})}catch(_){}},{once:true,capture:true});
 daftar();
-return {ada,pilih,bagus,potong,putar,ucap,klip,siap,nama,diam};
+return {ada,pilih,bagus,potong,putar,ucap,klip,siap,nama,pak,diam};
 })();
