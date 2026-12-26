@@ -41,6 +41,7 @@ Materi terbuka berurutan setelah mini-test lulus, minimal 4 dari 5 benar. Check-
 | `english.html`, `js/app.js`, `js/lessons*.js`, `js/exams.js`, `js/town*.js` | English |
 | `korean.html` | Korean |
 | `kids.html`, `js/kids*.js`, `js/school.js` | Kids |
+| `js/mundur.js` | Aturan tombol kembali di APK: naik satu tingkat, dan keluar dari lobi |
 | `android/` | Pembungkus APK. `bash android/build.sh` membuat `out/ur.learning-<versi>.apk`; pakai `UR_KUNCI` supaya APK berikutnya bisa memperbarui yang sudah terpasang |
 
 ## Tes
@@ -53,7 +54,7 @@ node tests/jelajah.js
 node tests/pra.js
 ```
 
-`tests/browser-smoke.js` dan `tests/browser-play.js` dijalankan di browser oleh GitHub Actions. `tests/browser-pra.js` memainkan 270 kegiatan Pre-school di browser, dan `tests/browser-komputer.js` memainkan semua tugas praktik Komputer.
+`tests/browser-smoke.js` dan `tests/browser-play.js` dijalankan di browser oleh GitHub Actions. `tests/browser-mundur.js` memastikan tombol kembali selalu sampai keluar, `tests/browser-pra.js` memainkan 270 kegiatan Pre-school di browser, dan `tests/browser-komputer.js` memainkan semua tugas praktik Komputer.
 
 Progres disimpan di `localStorage` browser masing-masing pengguna.
 
