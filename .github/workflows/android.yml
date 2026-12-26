@@ -17,10 +17,9 @@ jobs:
           java-version: 17
       - name: Build and verify test APK
         run: |
-          bash android/build.sh Offline
-          bash android/build.sh Sync
+          bash android/build.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: ur-learning-1.15-android
+          name: ur-learning-android
           path: out/*.apk
           if-no-files-found: error
