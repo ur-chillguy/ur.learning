@@ -2,6 +2,13 @@
 
 Semua perubahan dicatat dari yang terbaru. Tanggal memakai format tahun-bulan-hari.
 
+## v2.7.2 · 2026-12-26 · Kembali dan keluar di APK
+- Tombol atau geseran kembali di **APK** sekarang naik satu tingkat, misalnya dari soal ke daftar materi, lalu ke ruang, lalu ke lobi. Dari lobi, sekali kembali langsung keluar. Sebelumnya aplikasi mengulang semua halaman yang pernah dibuka.
+- Tombol kembali yang ditahan lama langsung keluar dari halaman mana pun.
+- Jendela soal, foto, dan kartu benda 3D ditutup dulu sebelum pindah halaman. Ujian tetap bertanya sebelum ditinggalkan.
+- Tombol ← di Jelajah 3D tetap jalan saat tempatnya masih dimuat.
+- Progres tidak berubah. APK ini bisa dipasang langsung di atas APK 2.7.1.
+
 ## v2.7.1 · 2026-12-26 · Suara tidak lagi dicegat pengunduh
 - Rekaman suara tidak lagi memunculkan jendela unduhan dari Internet Download Manager dan aplikasi sejenis.
 - Suara baru sekarang ikut di dalam **APK** dan tetap berbunyi tanpa internet.

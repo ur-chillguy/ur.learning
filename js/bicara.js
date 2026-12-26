@@ -66,7 +66,7 @@ const ceria=l=>{const v=pilih(l);return v&&jenis(v)==='l'?1:1.12};
 const ucap=(t,l='id-ID',o={})=>putar([{t,l,r:o.r||.95,n:o.n||ceria(l)}],o);
 /* ---- rekaman suara AI yang ikut di dalam aplikasi, jadi sama di semua perangkat dan jalan di APK. Daftarnya di rekaman.js,
    isinya di rekaman-N.js dan bukan .mp3, karena pengunduh seperti IDM mencegat setiap permintaan .mp3 ---- */
-const VR='2.7.1',isi={},paket={};
+const VR='2.7.2',isi={},paket={};
 /* nama panjang dipotong dan diberi kode, supaya tidak melewati batas panjang alamat di Windows */
 const ringkas=k=>{if(k.length<=44)return k;let h=0;for(const c of k)h=h*31+c.charCodeAt(0)>>>0;return k.slice(0,36)+'-'+h.toString(36)};
 const nama=(t,l)=>{const s=String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),k=ringkas((norma(l).slice(0,2)==='id'?'id-':'')+s);return s&&window.REKAMAN&&window.REKAMAN.has(k)?k:''};

@@ -169,7 +169,8 @@ function pick(it,fly=true){const c=cur;if(!c)return;c.sel=it||null;if(it){found(
  else if(!it){c.foc=null;c.v.min=c.home.min}}
 const reset=()=>{const c=cur;c.foc=null;c.sel=null;card(null);c.v.min=c.home.min;c.g.p.copy(c.home.p);c.g.d=c.home.d;c.g.ph=c.home.ph;c.g.th=c.c.th+(((c.home.th-c.c.th)%TAU+TAU*1.5)%TAU-Math.PI)};
 const href=(p)=>{location.hash='#/jelajah/'+p};
-const up=()=>{const d=cur&&cur.def;if(d&&d.up){const u=typeof d.up==='function'?d.up(cur.arg):d.up;href(u)}else location.hash='#/tempat'};
+/* dihitung dari alamat, bukan dari tempat yang tampil, supaya tetap benar selagi tempat baru dimuat */
+const up=()=>{const [id,arg]=location.hash.split('/').slice(2),d=DEF[id];if(d&&d.up){const u=typeof d.up==='function'?d.up(arg):d.up;href(u)}else location.hash='#/tempat'};
 /* tekanan ekstra di batas zoom = pindah tingkat */
 let push=0,pushT=0;
 function zoom(f){const c=cur;if(!c||c.lock)return;const g=c.g,d=g.d*f,mn=c.v.min||1,mx=c.v.max||100,now=performance.now();if(now-pushT>900)push=0;pushT=now;
@@ -202,7 +203,7 @@ function bind(){const P=new Map();let dn=null,drag=null,pinch=0,mid=null;const p
  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);cv.addEventListener('contextmenu',e=>e.preventDefault());
  cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY*(e.deltaMode?18:1),-160,160)*.0016))},{passive:false});
  cv.addEventListener('keydown',e=>{const c=cur;if(!c)return;const k=e.key,g=c.g;if(k==='ArrowLeft')g.th-=.15;else if(k==='ArrowRight')g.th+=.15;else if(k==='ArrowUp')g.ph=clamp(g.ph-.1,c.v.p0||.12,c.v.p1||3.02);else if(k==='ArrowDown')g.ph=clamp(g.ph+.1,c.v.p0||.12,c.v.p1||3.02);else if(k==='+'||k==='=')zoom(.88);else if(k==='-')zoom(1.14);else if(k==='Escape')cur.sel?pick(null):up();else return;e.preventDefault()});
- host.addEventListener('click',e=>{const b=e.target.closest('[data-j],[data-pin],[data-tool],[data-act],[data-li],[data-to]');if(!b||!cur)return;const c=cur,d=b.dataset;
+ host.addEventListener('click',e=>{const b=e.target.closest('[data-j],[data-pin],[data-tool],[data-act],[data-li],[data-to]');if(!b)return;/* selama tempat baru masih dimuat, tombol kembali tetap jalan */if(!cur){if(b.dataset.j==='up')up();return}const c=cur,d=b.dataset;
   if(d.to!=null)href(d.to);else if(d.pin!=null){if(e.detail&&Math.abs(performance.now()-pinT)<500)return;const it=c.items[d.pin];if(c.ask)answer(it);else if(c.sel===it&&it.go)href(it.go);else{it.nm='';pick(it)}}
   else if(d.li!=null){ui.list.hidden=true;pick(c.items[d.li])}
   else if(d.act!=null){const a=c.sel.act[d.act];a.f(c.sel,b)}

@@ -123,7 +123,25 @@ public final class Reader extends Activity {
   });
   web.loadUrl(ORIGIN+"index.html");
  }
- @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
+ /* Halaman yang menentukan (js/mundur.js): naik satu tingkat, atau false kalau sudah di lobi dan aplikasi boleh dikecilkan.
+    Halaman yang tidak menjawab tidak boleh mengurung pengguna, jadi setelah 1,5 detik aplikasi tetap dikecilkan. */
+ private int mundur=0;
+ private void keluar(){moveTaskToBack(true);}
+ @Override public void onBackPressed(){
+  final int ini=++mundur;
+  final Runnable macet=()->{if(ini==mundur){mundur++;keluar();}};
+  web.postDelayed(macet,1500);
+  web.evaluateJavascript("window.URMUNDUR?URMUNDUR():null",jawab->{
+   web.removeCallbacks(macet);
+   if(ini!=mundur)return;
+   if(!"true".equals(jawab))keluar();
+  });
+ }
+ /* tombol kembali yang ditahan lama langsung mengecilkan aplikasi dari halaman mana pun */
+ @Override public boolean onKeyLongPress(int kode,android.view.KeyEvent e){
+  if(kode!=android.view.KeyEvent.KEYCODE_BACK)return super.onKeyLongPress(kode,e);
+  keluar();return true;
+ }
  @Override public void onPause(){web.onPause();super.onPause();}
  @Override public void onResume(){super.onResume();web.onResume();}
  @Override public void onDestroy(){web.destroy();super.onDestroy();}
